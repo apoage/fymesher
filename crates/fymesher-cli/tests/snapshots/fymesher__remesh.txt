@@ -1,0 +1,49 @@
+Remesh to one output: feature-preserving isotropic triangles (--mode tri, the default) or one quad LOD (--mode quad|quad-dominant)
+
+Usage: fymesher remesh [OPTIONS] --output <OUTPUT> <INPUT>
+
+Arguments:
+  <INPUT>  Input mesh (.obj, .glb, .gltf, .ply)
+
+Options:
+  -o, --output <OUTPUT>
+          Output mesh (.obj / .glb). In quad modes: a directory (created if missing; existing files with the same names are overwritten)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --target-edge <TARGET_EDGE>
+          Target edge length in mesh units; at least the edge that gives max(1e7, input faces) faces
+      --target-faces <TARGET_FACES>
+          Approximate output face budget, at most max(1e7, input faces)
+      --target-rel <TARGET_REL>
+          Target edge length as a fraction of the bounding-box diagonal (default 0.01); at least the fraction that gives max(1e7, input faces) faces
+      --iterations <ITERATIONS>
+          Isotropic remesh passes (default 10), at most 1000
+      --feature-angle <FEATURE_ANGLE>
+          Feature angle in degrees (default 35); 40 with --guarded
+      --guides <GUIDES>
+          Guide file (strokes / loops / density / symmetry / poles), docs/API.md §guides
+      --weld <WELD>
+          Vertex weld before remeshing (default 0): <=0 welds exact duplicates only (a negative value behaves like 0), >0 welds within that distance
+      --mode <MODE>
+          Output kind: tri = isotropic triangle remesh (-o is a .obj/.glb file); quad = all-quad mesh; quad-dominant = quads plus a few triangles. Both quad modes write one LOD into the directory -o (<out>/lod0_*) and need --target-faces [default: tri]
+      --features <FEATURES>
+          Feature detector (default voting, dihedral with --guarded): "voting" (M1: multi-ring voting + hysteresis + chain filter) or "dihedral" (M0)
+      --predecimate <PREDECIMATE>
+          Crease-aware QEM pre-decimation to this many faces before the isotropic remesh (0 = off). Default: automatic, max(40 x the target faces, 60000) (--guarded: clamp(4 N, 2000, max(2 N, 120000))) when the input is bigger than that
+      --budget-iterations <BUDGET_ITERATIONS>
+          With --target-faces: re-runs with a corrected edge length until the face count is within 10 %; at most this many re-runs (default 3); 5 with --guarded; at most 1000
+      --guarded
+          FYM-RM1, opt-in, needs --target-faces: the guarded budget remesh (FYM-D2, the settings of builtin:remesh-budget with 10 passes): sub-resolution parts retired, guarded split / collapse / flip / relax, bracketed edge-length controller and a final QEM trim, so the face count lands near N where the default stalls above it. Repairs non-manifold / inconsistent input first (unless --no-repair) and exits 3 (output written) when a closed shell's orientation changed against its source shell (report orientation_check)
+      --no-repair
+          With --guarded: refuse non-manifold / inconsistently oriented / degenerate input (exit 2) instead of repairing it first (clean::repair_manifold). Without --guarded such input is always refused (exit 2)
+      --backend <BACKEND>
+          Quad extraction backend when --mode is quad|quad-dominant: route-a (permissive) | route-b (GPL patch-layout) [default: route-a]
+      --allow-open
+          Accept an output that breaks the WATERTIGHT RULE (closed input, open output): exit 0 instead of 3 (the `watertight_check` fields still say so)
+      --allow-over-budget
+          Accept an output with more faces than its budget x (1 + tolerance): exit 0 instead of 4 (the `budget_missed` / `budget_check` fields still say so; FYM-BH1)
+  -h, --help
+          Print help
+
+Example:
+  fymesher remesh model.glb -o out.obj --target-faces 5000

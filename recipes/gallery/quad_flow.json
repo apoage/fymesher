@@ -1,0 +1,139 @@
+{
+  "recipe": 1,
+  "id": "quad-flow",
+  "doc": "EXPERIMENTAL (not recommended; regularity pass line vs Blender QuadriFlow not met — irregular share <= QuadriFlow on 14/27 cells, 10/21 closed cells < 100% quads, 6.1-145.8x slower [median 23.8x]; 0/30 torn or non-manifold after FYM-Q3v tear fallback; see docs/QUADS.md §FYM-Q3): closed-input flow recipe combining quad_organic's clean -> vis-QEM -> 48k isotropic remesh -> smooth curvature-aligned field with route A integer_solver \"flow\" (QuadriFlow-style Stages A-D + tear fallback), pole_ops (Tarini et al. 2010 local valence ops), an 11-rung scale ladder down to 0.7, and ladder_closest. For open scans use quad_scan_open with the same four --set keys; for CAD use quad_hardsurface.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 60000,
+        "crease_deg": 55.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 48000,
+        "iterations": 6,
+        "features": "dihedral",
+        "feature_angle": 55.0,
+        "predecimate": 0,
+        "budget_iterations": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": {
+        "features": "voting",
+        "feature_angle": 55.0,
+        "feature_params": {
+          "angle_hi": 60.0,
+          "angle_lo": 35.0
+        },
+        "thin_bands": 8,
+        "parallel_nms": 1.5,
+        "params": {
+          "hard_features": false,
+          "w_curv": 0.35,
+          "curv_smooth": 8,
+          "proxy_smooth": 4
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad",
+        "work_mode": "as_is",
+        "high_ref": "high",
+        "use_field_slot": true,
+        "feature_angle": 55.0,
+        "ridge_angle": 0.0,
+        "pos": {
+          "orient_smooth": 20,
+          "snap_features": false
+        },
+        "scale_ladder": [
+          1.0,
+          0.97,
+          0.94,
+          0.91,
+          0.88,
+          0.85,
+          0.82,
+          0.79,
+          0.76,
+          0.73,
+          0.7
+        ],
+        "extract": {
+          "pair_min_quality": 0.1,
+          "pair_fold_deg": 60.0
+        },
+        "walk_guards": [
+          {
+            "min_quality": 0.25,
+            "max_fold_deg": 35.0
+          },
+          {
+            "min_quality": 0.1,
+            "max_fold_deg": 50.0
+          },
+          {
+            "min_quality": 0.05,
+            "max_fold_deg": 65.0
+          }
+        ],
+        "relax_iters": 8,
+        "refit": {
+          "rounds": 8,
+          "spring": 0.025
+        },
+        "integer_solver": "flow",
+        "pole_ops": true,
+        "ladder_closest": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

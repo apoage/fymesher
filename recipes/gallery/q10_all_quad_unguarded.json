@@ -1,0 +1,101 @@
+{
+  "recipe": 1,
+  "id": "q10-all-quad-unguarded",
+  "doc": "Full chain with mode=quad and unguarded strip walk (walk_guards=[]) to test pure-quad conversion vs quality trade-off",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 60000,
+        "crease_deg": 35.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 48000,
+        "iterations": 6,
+        "features": "dihedral",
+        "feature_angle": 40.0,
+        "predecimate": 0,
+        "budget_iterations": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": {
+        "features": "voting",
+        "feature_angle": 35.0,
+        "thin_bands": 8,
+        "parallel_nms": 1.0,
+        "params": {
+          "w_curv": 0.1,
+          "curv_smooth": 6,
+          "proxy_smooth": 2
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad",
+        "work_mode": "as_is",
+        "high_ref": "high",
+        "use_field_slot": true,
+        "ridge_angle": 0.0,
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "walk_guards": [],
+        "relax_iters": 8,
+        "refit": {
+          "rounds": 8,
+          "spring": 0.04
+        }
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

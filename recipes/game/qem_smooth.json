@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "id": "game-qem-smooth",
+  "doc": "Smooth organic QEM: high crease threshold, light crease weight, 2 deg sliver guard",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 2.0,
+        "min_angle_deg": 2.0,
+        "max_normal_turn_deg": 50.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

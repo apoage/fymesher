@@ -1,0 +1,19 @@
+M4 gate check of one output against a guide file: exact loops exist, flow-stroke alignment, poles, mirror identity
+
+Usage: fymesher guide-check [OPTIONS] --guides <GUIDES> --surface <SURFACE> --s0 <S0> <MESH>
+
+Arguments:
+  <MESH>  The output mesh: a quads OBJ (lod<k>_quads_v01.obj) or a GLB (triangles: alignment only means something on quads)
+
+Options:
+      --guides <GUIDES>    Guide file to check against (strokes / loops / poles / symmetry / seams / density), docs/API.md §guides
+      --progress <T>       Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --surface <SURFACE>  Surface the guide lines are projected on (the run's work_v01.glb)
+      --s0 <S0>            LOD0 quad edge of the run (quad_report.json report.guides.s0): resampling + extra-loop spacing. An edge length: > 0, within 1e-4 x .. 1e6 x the surface's bounding-box diagonal
+      --params <PARAMS>    GuideParams as JSON (partial)
+      --report <REPORT>    The run's quad_report.json (rework-2): a symmetry its gate skipped is not checked, and with --lod the loops the run released on that LOD are not required
+      --lod <LOD>          With --report: the LOD (0-based) of that report whose released loops are not required. Needs --report
+  -h, --help               Print help
+
+Example:
+  fymesher guide-check quad_out/lod0_quads_v01.obj --guides guides.json --surface quad_out/work_v01.glb --s0 0.02

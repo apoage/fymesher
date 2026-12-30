@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "id": "spec-r44-ue4-end-of-chain-100tri",
+  "doc": "[R44] End-of-chain clean-up (~100 tri last LOD): analysis.visibility(32) -> decimate.qem_vis(crease_weight=25, max_normal_turn=90, w_floor=0.05). Missing: per-LOD engine flags (shadow/collision/translucency).",
+  "budget": {
+    "tris": 100
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 32
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 45.0,
+        "crease_weight": 25.0,
+        "max_normal_turn_deg": 90.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

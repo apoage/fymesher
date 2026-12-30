@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "id": "spec-r39-simplygon-billboard-cloud",
+  "status": "blocked",
+  "card": "R39",
+  "title": "Billboard cloud for foliage (Simplygon)",
+  "doc": "[R39] Blocked: requires plane-fitting billboard cloud generator (BillboardDensity 0.5, MaxPlaneCount 10) + 1024^2 texture baker.",
+  "missing": [
+    "impostor_billboard",
+    "uv_bake"
+  ],
+  "source_url": "https://documentation.simplygon.com/SimplygonSDK_10.2.11500.0/overview/concepts/impostor.html",
+  "steps": []
+}

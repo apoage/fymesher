@@ -1,0 +1,571 @@
+{
+  "schema": "fymesher-recipe-tree-v1",
+  "branch": "uv",
+  "date": "2026-12-12",
+  "lane": "FYM-U4v-validate",
+  "source_doc": "docs/research/UV_SPIKE_v01.md",
+  "evidence_root": "Round 3 re-measured in FYM-U4v (2026-12-12; defaults unchanged and 22/22 SHA-256 byte-identical to 21ecde4; opt-in U4 knobs --pack-split-rounds 3 --area-relax-iters 60 --area-relax-angle-cap 1.5 --max-area-p95 1.8 patched with exact 2D-grid SAT self-overlap rollback so 0 overlap @1024 and @4096 on 44/44 ours runs, 0 strict flips, 3/3 bit-identical repeats on 33/33, fresh 8-view EEVEE PSNR; Round 3 metrics + top-3 sheets under out/uv_v03/, Round 2 full 11-sheet history under out/uv_v02/)",
+  "results_csv": "out/uv_v03/metrics.csv",
+  "results_status": "verified re-measured Round 3 (FYM-U4v, 2026-12-12): all 11 models x 6 arms (66 rows in out/uv_v03/metrics.csv), 3/3 bit-identical repeats, 22/22 default+fold byte-identity vs 21ecde4, and top-3 biggest-change contact sheets (<350 KB each) under out/uv_v03/ (Round 2 history intact in out/uv_v02/)",
+  "results_json": "out/uv_v03/results.json",
+  "root": "uv_entry",
+  "measurable_properties": [
+    "fold_opt_in (bool, default false: CLI --fold / fold=False; opt-in texture-space optimization flag, off by default; optional --fold-offset-u shifts mirrored copies +1 U on export, default off)",
+    "u4_bake_quality_opt_in (opt-in knobs, all off by default so default outputs stay byte-identical: --pack-split-rounds 0, --pack-split-frac 0.15, --pack-grid-res 192, --pack-rotations 2, --area-relax-iters 0, --area-relax-angle-cap 1.35, --max-area-p95 2.6)",
+    "has_base_color_texture (bool: embedded baseColorTexture or non-constant COLOR_0)",
+    "color_only_edge_share (fraction of CIE Lab Delta-E >= 12 boundary length on smooth/non-crease faces)",
+    "planar_area_share (S2 coplanar patch area share >= 1% area)",
+    "n_components_and_materials (connected components and distinct material slots)",
+    "global_symmetry_p98 (S2 mirror distance / diag; exact if <= 0.015; only evaluated when fold_opt_in == true)",
+    "repetition_groups (S2 congruent rigid/mirrored component groups; only evaluated when fold_opt_in == true)",
+    "texture_congruence_gate (CIE Lab gate on opt-in --fold: global percentiles med<=8.5/9.5, p90<=18/20, p98<=26/28, frac>20<=1.5%/3% AND worst edge-connected region with dE>15 covering <=0.02% of surface area with coarse-triangle refinement; plus fold_invalid / fold_invalid_faces aligned-stack overlap/flip guards)",
+    "hero_face_flag (ring landmarks detected or user hero-character flag: forbids nose-center mirror seam)",
+    "has_long_plane_spanning_slivers (edges crossing symmetry plane with max vertex dist > 0.028*diag: opt-in --fold degrades without edge bisection)",
+    "target_use (hero_or_mid_lod | far_proxy_bake | decimate_keep_uvs | game_ready_lod)",
+    "seam_junction_budget_ratio (locked seam junctions / target_faces; when > ~0.4 direct UV carry stalls — fall back to decimate + re-unwrap + bake)"
+  ],
+  "nodes": [
+    {
+      "id": "uv_entry",
+      "question": "target_use: keep existing UVs/textures through QEM decimation without re-bake (25%–10% on clean-seam assets), build a far proxy/HLOD atlas, or re-unwrap a hero/mid-LOD asset with inconspicuous seams?",
+      "branches": [
+        {
+          "when": "target_use == 'game_ready_lod' AND has_base_color_texture == true (reduced mesh that looks like the textured original; FYM-B3/B3v + FYM-B4/B4v studies)",
+          "node": "leaf_game_ready_lod"
+        },
+        {
+          "when": "target_use == 'decimate_keep_uvs' AND has_base_color_texture == true AND budget_ratio >= 0.10 AND seam_junction_budget_ratio <= 0.40",
+          "node": "leaf_textured_decimate_attributes"
+        },
+        {
+          "when": "target_use == 'far_proxy_bake' AND has_base_color_texture == true AND reuse_not_required",
+          "node": "leaf_far_proxy_xatlas"
+        },
+        {
+          "when": "otherwise (hero / mid-LOD / structured / character / untextured authoring, or <10% / dense auto-atlas fallback requiring re-bake)",
+          "node": "uv_texture_signal_branch"
+        }
+      ]
+    },
+    {
+      "id": "uv_texture_signal_branch",
+      "question": "has_base_color_texture: does the mesh carry a baseColor texture or vertex colour to extract CIE Lab landmarks, prefer invisible colour-edge seams, and gate opt-in --fold?",
+      "branches": [
+        {
+          "when": "has_base_color_texture == true",
+          "node": "uv_textured_class"
+        },
+        {
+          "when": "has_base_color_texture == false",
+          "node": "uv_untextured_class"
+        }
+      ]
+    },
+    {
+      "id": "uv_textured_class",
+      "question": "textured_geometry_class: is the textured asset an organic/character scan (planar_area_share < 0.12) or a structured/multi-part prop?",
+      "branches": [
+        {
+          "when": "planar_area_share < 0.12 (organic character or facial scan: spar3d_fox, lincoln_mask)",
+          "node": "leaf_textured_organic_colour_seams"
+        },
+        {
+          "when": "planar_area_share >= 0.12 OR n_components_and_materials >= 3 (painted hard-surface / cylinder / multi-part: boombox, water_bottle, milk_truck, gas_stove)",
+          "node": "leaf_textured_structure_seams"
+        }
+      ]
+    },
+    {
+      "id": "uv_untextured_class",
+      "question": "untextured_geometry_class: is this a character/head with ring landmarks, a multi-part assembly, a CAD mesh with plane-spanning slivers, or a clean structured/primitive shape?",
+      "branches": [
+        {
+          "when": "planar_area_share < 0.12 AND ring_landmarks_present (e.g. syn_face)",
+          "node": "leaf_untextured_face_ring_seams"
+        },
+        {
+          "when": "n_components_and_materials >= 10 (multi-part assembly: e.g. flight_helmet)",
+          "node": "leaf_untextured_multipart"
+        },
+        {
+          "when": "planar_area_share >= 0.12 AND has_long_plane_spanning_slivers == true (clean CAD with long flat slivers: e.g. gopro_clamp)",
+          "node": "leaf_cad_plane_slivers"
+        },
+        {
+          "when": "planar_area_share >= 0.12 (structured voxel/CAD primitives: syn_box_boss, syn_l_extrusion)",
+          "node": "leaf_untextured_structure"
+        }
+      ]
+    },
+    {
+      "id": "leaf_textured_organic_colour_seams",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_structure_color_seams",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["spar3d_fox", "lincoln_mask"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 (defaults unchanged & 22/22 byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, gap 8.1-13.9 px): default spar3d_fox 11 ch, seam 5.26/3.82, pack 66.6%, dens p5 0.48, PSNR 39.10 dB (best vs 38.91 S / 38.58 X); lincoln_mask 303 ch, seam 19.04/6.49, pack 59.1%, dens p5 0.46, PSNR 44.85 dB (best vs 40.86 S / 44.78 X). Opt-in U4 knobs keep both wins (spar3d_fox 11 ch, seam 5.26, pack 64.9%, dens p5 0.53, a95 2.19->1.97, PSNR 39.04 dB; lincoln_mask 301 ch, seam 19.04, pack 59.1%, PSNR 44.84 dB).",
+            "sheet_paths": [
+              "out/uv_v02/spar3d_fox_sheet.jpg",
+              "out/uv_v02/lincoln_mask_sheet.jpg"
+            ]
+          }
+        },
+        {
+          "arm_id": "baseline:xatlas_normalized",
+          "recipe_id": "ext:xatlas",
+          "file": "scripts/spikes/uv/baselines.py",
+          "opt_in": false,
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["lincoln_mask", "spar3d_fox"],
+            "metrics_vs_baseline": "Lower distortion (a95 1.17-1.23 vs 2.19-2.23), at the cost of 2.6-72x more charts, 2.2-10.7x longer seams across faces, 30 ovl tx on lincoln_mask, and slightly lower PSNR on both (spar3d_fox 38.58 vs 39.10; lincoln_mask 44.78 vs 44.85).",
+            "sheet_paths": ["out/uv_v02/lincoln_mask_sheet.jpg"]
+          }
+        },
+        {
+          "arm_id": "baseline:blender_smart_uv",
+          "recipe_id": "ext:blender_smart_uv",
+          "file": "scripts/spikes/uv/blender_uv_worker.py",
+          "opt_in": false,
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["lincoln_mask", "spar3d_fox"],
+            "metrics_vs_baseline": "Shatters lincoln_mask into 2,357 crumbs (21.9% pack, 124 ovl tx, 40.86 dB = -3.99 dB vs Ours) and spar3d_fox into 275 islands (16 ovl tx, 5.0-5.4x longer seams, 38.91 vs 39.10 dB).",
+            "sheet_paths": ["out/uv_v02/lincoln_mask_sheet.jpg"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_textured_structure_seams",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_structure_color_seams",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["boombox", "water_bottle", "milk_truck", "gas_stove"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 default non-overlapping (unchanged & 22/22 byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, raw reuse 1.0000, gap 9.0-13.0 px): boombox 28 ch, seam 3.18/1.93, pack 69.0%, p5 0.52, PSNR 38.38 vs 39.62/38.62; water_bottle 8 ch, seam 1.18/0.73, pack 33.7%, p5 0.72, PSNR 48.05 vs 50.76/50.38; milk_truck 101 ch, seam 28.87/16.35, pack 47.6%, p5 0.93, PSNR 27.67 vs 27.63/27.68; gas_stove 107 ch, seam 21.41/12.57, pack 39.9%, p5 1.00, PSNR 38.91 vs 41.28/39.98.",
+            "sheet_paths": [
+              "out/uv_v03/water_bottle_sheet.jpg",
+              "out/uv_v03/gas_stove_sheet.jpg",
+              "out/uv_v03/boombox_sheet.jpg",
+              "out/uv_v02/milk_truck_sheet.jpg"
+            ]
+          }
+        },
+        {
+          "arm_id": "spike:uv_structure_u4_bake_quality",
+          "recipe_id": "ext:uv_spike --pack-split-rounds 3 --area-relax-iters 60 --area-relax-angle-cap 1.5 --max-area-p95 1.8",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--pack-split-rounds",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": ["water_bottle", "gas_stove", "boombox", "milk_truck"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 opt-in bake-quality knobs (patched SAT self-overlap rollback; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, gap 9.0-12.7 px): water_bottle 17 ch (vs 60/50), seam 3.87 (vs 12.92/11.76), pack 33.7->71.3%, p5 0.72->0.90, PSNR 48.05->51.47 dB (+3.42 dB, beats both 50.76 S / 50.38 X); gas_stove 115 ch, seam 21.41->19.55, pack 39.9->57.1%, PSNR 38.91->39.25 dB (still trails 41.28 S / 39.98 X); boombox 28 ch, seam 2.98, pack 67.6%, p5 0.52->0.69, ang 1.140->1.345, PSNR 38.38->37.38 dB (-1.00 dB regression from angle shear on speaker grille); milk_truck 101 ch, pack 47.6%, p5 0.99, PSNR 27.66 dB. 6-model mean PSNR 39.49->39.94 dB (beats Smart UV 39.84, -0.06 behind xatlas 40.00; wins both on 3/6).",
+            "sheet_paths": [
+              "out/uv_v03/water_bottle_sheet.jpg",
+              "out/uv_v03/gas_stove_sheet.jpg",
+              "out/uv_v03/boombox_sheet.jpg"
+            ]
+          }
+        },
+        {
+          "arm_id": "spike:uv_structure_color_gated_fold",
+          "recipe_id": "ext:uv_spike --fold",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": ["milk_truck", "water_bottle", "gas_stove", "boombox"],
+            "metrics_vs_baseline": "Opt-in texture-space optimization (off by default; worst-region dE>15 >0.02% + percentile + fold_invalid guards; bitmask, 3/3 identical, 0 unintended ovl @1024/4096, 0 flips, gap 8.0-13.0 px; 22/22 byte-identical to 21ecde4): water_bottle refuses both symmetry planes (0.171% logo, dE 60; 0 folded); milk_truck refuses symmetry world_x (1.034%, dE 50) + 1 fold_invalid, folds 7 wheel charts (1.0302x raw reuse, pack 47.1%, twin dE mean 0.35 / max 17.91, rebake mean 0.52 / max 17.81, PSNR 27.74 best); gas_stove refuses 3 repetition instances + 1 symmetry plane (0.262%, dE 21), folds 11 charts (1.0027x, twin dE mean 2.23 / max 11.21, rebake 2.74 / 11.68, PSNR 39.39); boombox folds 1 chart (1.0008x, twin dE mean 6.48 / max 7.56, rebake 6.43 / 7.62, PSNR 38.30). Combined --fold + U4 knobs reaches 39.98 dB 6-model mean with 0 ovl @1024/4096.",
+            "sheet_paths": [
+              "out/uv_v02/milk_truck_sheet.jpg",
+              "out/uv_v03/water_bottle_sheet.jpg",
+              "out/uv_v03/gas_stove_sheet.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_untextured_structure",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_structure_analytic_unfolded",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["syn_box_boss", "syn_l_extrusion"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 default non-overlapping (unchanged & byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, raw reuse 1.0000, gap 12.0-14.0 px, ang=1.000): syn_box_boss 15 ch vs 39 Smart UV / 514 xatlas, plain/vis seam 7.07/6.38 vs 7.94/7.03 & 34.11/32.14, a95 1.05, pack 67.3%; syn_l_extrusion 8 ch vs 12/205, plain/vis seam 6.6294/6.2093 (strict +0.065%/+0.019% vs Smart UV 6.6251/6.2081), a95 1.02, pack 68.4%. Note: opt-in U4 pack-splitting adds CAD seams (syn_box_boss 21 ch, seam 8.29 > Smart UV 7.94, pack 70.2%; syn_l_extrusion 10 ch, seam 7.01 > Smart UV 6.63, pack 70.8%), so keep defaults off on clean planar CAD.",
+            "sheet_paths": [
+              "out/uv_v02/syn_box_boss_sheet.jpg",
+              "out/uv_v02/syn_l_extrusion_sheet.jpg"
+            ]
+          }
+        },
+        {
+          "arm_id": "spike:uv_structure_analytic_fold",
+          "recipe_id": "ext:uv_spike --fold",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": ["syn_box_boss", "syn_l_extrusion"],
+            "metrics_vs_baseline": "Re-measured U3v/U4v opt-in --fold (off by default, byte-identical to 21ecde4; bitmask, 3/3 identical, 0 unintended ovl @1024/4096, 0 flips, gap 13.0 px, in [0,1]): trades extra symmetry seams for high raw reuse. syn_box_boss: 28 ch (20 grps), plain/vis seam 9.57/8.70, pack 66.9%, 1.7690x raw reuse (118.4% eff util vs 74.8%/62.9%; 539,780 intended tx), ang/a95 1.007/1.06; syn_l_extrusion: 14 ch (7 grps), plain/vis seam 9.61/8.84, pack 71.1%, 1.9534x raw reuse (138.9% eff util vs 55.8%/59.6%; 710,779 intended tx), ang/a95 1.008/1.09.",
+            "sheet_paths": [
+              "out/uv_v02/syn_box_boss_sheet.jpg",
+              "out/uv_v02/syn_l_extrusion_sheet.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_cad_plane_slivers",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_structure_unfolded",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["gopro_clamp"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 default non-overlapping (byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, raw reuse 1.0000, gap 11.0 px): 26 ch vs 251 Smart UV / 354 xatlas, plain/vis seam 12.79/8.66 vs 26.10/18.83 & 34.20/25.91, ang/a95 1.002/1.13, pack 33.1%. With opt-in U4 knobs (patched SAT rollback): 31 ch, seam 13.61/9.19, pack 37.2%, p5 0.95, 0 ovl @1024/4096, gap 10.0 px.",
+            "sheet_paths": []
+          }
+        },
+        {
+          "arm_id": "spike:uv_structure_partial_fold",
+          "recipe_id": "ext:uv_spike --fold",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "tested-opt-in-weak",
+          "evidence": {
+            "models": ["gopro_clamp"],
+            "metrics_vs_baseline": "Re-measured U3v/U4v opt-in --fold (bitmask, 3/3 identical, 0 unintended ovl @1024/4096, 0 flips, gap 8.0 px) without edge bisection still shatters CAD slivers: 312 ch (298 grps, 10 folded, 2 fold_invalid + 1 fold_invalid_faces), plain/vis seam 23.66/15.30, pack 28.7%, 1.2149x raw reuse (34.9% eff util vs 33.1% default pack, at 12.0x more charts). Do not opt in until symmetry-plane bisection lands.",
+            "sheet_paths": []
+          }
+        },
+        {
+          "arm_id": "rust:symmetry_plane_bisect_then_fold",
+          "recipe_id": "planned:P6-uv-bisect --fold",
+          "file": "docs/research/UV_SPIKE_v01.md",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "blocked(needs mesh edge-bisection along symmetry plane before opt-in UV fold)",
+          "evidence": {
+            "models": ["gopro_clamp"],
+            "metrics_vs_baseline": "Splitting triangles that cross the 2 exact symmetry planes unlocks 2x-4x opt-in CAD folding and clean rectangular packing without long diagonal strips.",
+            "sheet_paths": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_untextured_multipart",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_structure_multipart_unfolded",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["flight_helmet"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 default non-overlapping (byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, raw reuse 1.0000, gap 8.0 px): 1,041 ch vs 3,171 Smart UV / 2,051 xatlas, plain/vis seam 47.69/14.59, ang/a95 1.038/1.53, pack 23.2%, p5 0.70. With opt-in U4 knobs: 1,024 ch, seam 46.44/14.51, pack 23.5%, p5 0.83, a95 1.25, 0 ovl @1024/4096.",
+            "sheet_paths": ["out/uv_v02/flight_helmet_sheet.jpg"]
+          }
+        },
+        {
+          "arm_id": "spike:uv_structure_rep_fold",
+          "recipe_id": "ext:uv_spike --fold",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": ["flight_helmet"],
+            "metrics_vs_baseline": "Re-measured U3v/U4v opt-in --fold (off by default, byte-identical to 21ecde4; bitmask, 3/3 identical, 0 unintended ovl @1024/4096, 0 flips, gap 8.0 px): 1,050 ch (961 grps, 43 folded, 2 fold_invalid + 2 fold_invalid_faces), plain/vis seam 47.72/14.60, pack 24.2%, 1.0116x raw reuse (2,930 intended tx; higher reuse blocked by independent per-part decimation jitter breaking congruence).",
+            "sheet_paths": ["out/uv_v02/flight_helmet_sheet.jpg"]
+          }
+        },
+        {
+          "arm_id": "rust:instance_aware_decimate_then_uv",
+          "recipe_id": "planned:P6-uv-instanced --fold",
+          "file": "docs/research/UV_SPIKE_v01.md",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "blocked(needs P3-io wedge table + prototype-first instanced decimation)",
+          "evidence": {
+            "models": ["flight_helmet"],
+            "metrics_vs_baseline": "Decimating each S2 repetition prototype once before copying preserves exact congruence across all 15 groups (36/82 parts, 13.8% surface area) for opt-in --fold.",
+            "sheet_paths": ["out/uv_v02/flight_helmet_sheet.jpg"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_untextured_face_ring_seams",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "spike:uv_ring_hidden_spoke_unfolded",
+          "recipe_id": "ext:uv_spike",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["syn_face"],
+            "metrics_vs_baseline": "Re-measured U4v Round 3 default non-overlapping hero-face layout (byte-identical to 21ecde4; bitmask, 3/3 identical, 0 ovl @1024/4096, 0 flips, raw reuse 1.0000, gap 16.0 px): 1 single chart vs 87 Smart UV / 18 xatlas, plain/vis seam 0.94/0.90, pack 49.5%, p5 0.55, ang/a95 1.106/2.05. Opt-in U4 keeps 1 chart and seam 0.94/0.90 while raising p5 0.55->0.61 and dropping a95 2.05->1.69 (ang 1.173, pack 48.0%).",
+            "sheet_paths": ["out/uv_v02/syn_face_sheet.jpg"]
+          }
+        },
+        {
+          "arm_id": "spike:uv_ring_symmetric_fold",
+          "recipe_id": "ext:uv_spike --fold",
+          "file": "scripts/spikes/uv/run_uv_spike.py",
+          "opt_in": true,
+          "opt_in_flag": "--fold",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": ["syn_face"],
+            "metrics_vs_baseline": "Re-measured U3v/U4v opt-in --fold (off by default, byte-identical to 21ecde4; only when hero_face_flag == false; bitmask, 3/3 identical, 0 unintended ovl @1024/4096, 0 flips, in [0,1], gap 16.0 px): 2 ch (1 stacked group, 785,489 intended tx), plain/vis seam 2.14/2.02 vs 10.04/8.67 & 8.85/7.98 (4.0-4.7x shorter), pack 75.5% (bitmask; vs 53.6%/54.5%), 1.9921x raw reuse (150.4% eff util), ang/a95 1.037/1.32, at the cost of a centerline face seam.",
+            "sheet_paths": ["out/uv_v02/syn_face_sheet.jpg"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_far_proxy_xatlas",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "baseline:xatlas_normalized",
+          "recipe_id": "ext:xatlas",
+          "file": "scripts/spikes/uv/baselines.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": ["gas_stove", "water_bottle", "boombox", "lincoln_mask", "milk_truck", "spar3d_fox"],
+            "metrics_vs_baseline": "When seams and opt-in folding do not matter (far proxy re-bake), unit-normalized xatlas still achieves the highest 6-model mean PSNR (40.00 dB vs Opt-in U4+fold 39.98 / Opt-in U4 39.94 / Smart UV 39.84 / Ours default 39.49 / Ours --fold 39.57; U4v Round 3 fresh re-measurement), high packing (52-68%), tight stretch (ang 1.001-1.007, area95 1.04-1.23), and 0 strict flips. Must normalize mesh coordinates to unit diag first (raw 0.02 m BoomBox broke to 8.3% pack).",
+            "sheet_paths": [
+              "out/uv_v03/gas_stove_sheet.jpg",
+              "out/uv_v03/boombox_sheet.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_textured_decimate_attributes",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "arm_id": "rust:run_decimate_qem_attributes_slide",
+          "recipe_id": "cli:run --attributes (weld-only clean.t210 + decimate.qem attributes.seam_mode=slide)",
+          "file": "crates/fymesher-core/src/attrs/decimate.rs",
+          "opt_in": true,
+          "opt_in_flag": "--attributes + attributes.seam_mode=\"slide\"",
+          "status": "tested-best",
+          "evidence": {
+            "models": [
+              "khr-water-bottle",
+              "khr-lantern",
+              "khr-boombox",
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "arena-spar3d-fox",
+              "obja-diane-iv-louvre-museum-84dbfc",
+              "si-shuttle-discovery"
+            ],
+            "metrics_vs_baseline": "Validated across 8 public textured GLBs x 25%/10%/4% (6 views @ 768 px, 0.2 dB tie band; FYM-W1/W1v carries TEXCOORD_0..3 & verbatim glTF materials/textures/images/samplers/extensions embedded into .glb by default with 0 Khronos validator errors on 48/48 cells and 0.00 dB written-vs-rebound delta; pre-A6 out/attrs_v04/, post-A6 out/attrs_v06/, post-A8v out/attrs_v07/validate/, post-E1v out/errbound_v01/validate/, post-A9v out/attrs_v09/validate/): 0 UV flips and 0 opened seams on 24/24 cells (vs Blender Decimate tearing open 3D seam cracks on 22/24 cells, incl. 3331/2452/1486 open edges on watertight spar3d-fox). With FYM-A8/A8v default normal_fix=repair + normals=carry + FYM-E1/E1v default stall_guard (normal_weight=0 default; out <= in on 24/24, 0 normal refusals, 0/160 false stops): budget reached 7/8 @25%, 5/8 @10%, 3/8 @4% (recovering water-bottle@4% 248->180 faces +2.63 dB, chair-damask@10% 1351->1010, shuttle 56248->45744/45760, and diane@25% W); scores 7W/2T/15L vs Blender (mean PSNR 24.68 vs 26.71 dB guarded, +0.76 dB over unguarded 23.92 vs 26.67 dB; lantern@10/4% 20.48->27.09 dB; up from A6 refuse 6W/3T/15L, 23.88 vs 26.88 dB). Opt-in normal_weight=0.03 (FYM-A9/A9v Hoppe 1999 normal-field wedge quadric, default kept 0 pending FYM-OQ-20) reaches 11W/1T/12L vs Blender unguarded on the 24 study cells (mean 25.73 vs 26.67 dB) while preserving authored shading (<=0.005 deg), and scores 6W/5T/7L (11/18 < 12/18 W+T, +0.51 dB mean, 0 losses > 1 dB, haus_vis > 1.5x on 2/18; 10W/0T/8L 26.62 vs Bl 25.42 dB) vs weight 0 on 18 held-out cells. Opt-in normals=rederive (normals_crease_deg=30, default kept carry pending FYM-OQ-19 to preserve authored custom/face-weighted/smooth-across-crease shading) reaches 10W/2T/12L vs Blender unguarded (mean 25.23 vs 26.67 dB; lantern@25% 27.86->35.74 vs Bl 32.31, traffic-cone +6..+7 dB). Opt-in normal_creases=cost (FYM-A7/A7v, default stays lock pending FYM-OQ-18) drops lantern locked junctions 366 -> 170 and lantern@10% slide 1212 -> 680 faces under refuse. Proposed as default seam_mode (locked remains default pending owner decision FYM-OQ-17).",
+            "sheet_paths": [
+              "out/attrs_v04/arena-spar3d-fox_sheet.jpg",
+              "out/attrs_v04/khr-water-bottle_sheet.jpg",
+              "out/attrs_v04/khr-traffic-cone_sheet.jpg",
+              "out/attrs_v04/khr-chair-damask_sheet.jpg"
+            ]
+          }
+        },
+        {
+          "arm_id": "rust:run_decimate_qem_attributes",
+          "recipe_id": "cli:run --attributes (weld-only clean.t210 + decimate.qem, default seam_mode=locked)",
+          "file": "crates/fymesher-core/src/attrs/decimate.rs",
+          "opt_in": true,
+          "opt_in_flag": "--attributes",
+          "status": "tested-opt-in",
+          "evidence": {
+            "models": [
+              "khr-water-bottle",
+              "khr-lantern",
+              "khr-boombox",
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "arena-spar3d-fox",
+              "obja-diane-iv-louvre-museum-84dbfc",
+              "si-shuttle-discovery"
+            ],
+            "metrics_vs_baseline": "FYM-A3v/A3w default seam_mode=locked across the same 8 public textured GLBs x 25%/10%/4% (out/attrs_v03/): 0 UV flips and 0 opened seams on 24/24 cells; staged error-gated relaxation reaches budget on 7/8 @25%, 6/8 @10%, 3/8 @4%. Beats Blender PSNR on traffic-cone @25%/4% (45.61/32.54 vs 41.29/31.61 dB) and spar3d-fox @25%/10% (35.57/23.77 vs 33.45/22.86 dB), losing overall 4W/20L, mean 22.96 vs 26.63 dB (median -2.10 dB; -1.38 dB median excl. lantern & shuttle). Beats seam_mode=slide on 3/24 cells (traffic-cone @25% 45.61 vs 40.47 dB, chair-damask @10%/4% 15.65/14.62 vs 14.59/14.35 dB) and trails slide on 20/24 cells.",
+            "sheet_paths": [
+              "out/attrs_v03/khr-water-bottle_sheet.jpg",
+              "out/attrs_v03/khr-boombox_sheet.jpg",
+              "out/attrs_v03/khr-traffic-cone_sheet.jpg",
+              "out/attrs_v03/arena-spar3d-fox_sheet.jpg",
+              "out/attrs_v03/obja-diane-iv-louvre-museum-84dbfc_sheet.jpg",
+              "out/attrs_v03/khr-chair-damask_sheet.jpg",
+              "out/attrs_v03/khr-lantern_sheet.jpg",
+              "out/attrs_v03/si-shuttle-discovery_sheet.jpg"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_game_ready_lod",
+      "question": null,
+      "branches": [],
+      "note": "Honest state (FYM-B3/B3v 8-model study, 27/27 sample cells re-measured within 0.03 dB, docs/perf/study/bake_study_v01.csv with 16/111 face-mismatch cells > 1 % flagged, + FYM-B4/B4v 5-map PBR bake on the 7 bakeable models, 36 cells re-measured to 0.000 dB delta): with the 5-map PBR bake (B1n: basecolor+alpha, normal, AO, metalrough, emission; carries KHR_texture_transform & TEXCOORD_1), fymesher decimate + Smart UV + scripts/bake beats Blender Decimate COLLAPSE keeping UVs (A2) lit on 4W/0T/3L @25 %, 4W/0T/3L @10 %, 3W/0T/4L @4 % (old 3-map bake B1 was 1W/0T/6L, 1W/0T/6L, 2W/0T/5L; equal-face 1W/0T/5L, 1W/0T/5L, 2W/0T/4L), and unlit is unchanged at 4W/1T/2L @25 %, 5W/0T/2L @10 %, 5W/0T/2L @4 % (equal-face <= 1 %: 4W/1T/1L, 5W/0T/1L, 5W/0T/1L; B1n vs B1 unlit 0W/7T/0L). Keep original UVs (A2, or cli:run --attributes on clean-seam assets >= 10 %) when the source relies on unbaked glTF extensions (khr-chair-damask sheen/specular; khr-traffic-cone specular + unlit bulb + large ground-plane atlas detail loss), has no baseColorTexture (obja-diane emissiveTexture with black baseColorFactor: bake refuses exit 2; unlit pass renders black silhouettes), or is a thin multi-part assembly where free decimation collapses (si-shuttle-discovery @10/4 %: IoU 0.77, budget not reached).",
+      "candidates": [
+        {
+          "arm_id": "bake:fymesher_decimate_smartuv_pbr_bake",
+          "recipe_id": "fymesher decimate (router, else builtin:decimate) + scripts/bake --unwrap smart (5-map PBR: basecolor+alpha, normal, ao, metalrough, emission; B1n)",
+          "file": "scripts/bake/bake.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": [
+              "khr-water-bottle",
+              "khr-lantern",
+              "khr-boombox",
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "arena-spar3d-fox",
+              "si-shuttle-discovery"
+            ],
+            "results_csv": "docs/perf/study/bake_study_v01.csv",
+            "sheet_paths": [
+              "out/bake_study_v02/khr-water-bottle_10.jpg",
+              "out/bake_study_v02/khr-lantern_10.jpg",
+              "out/bake_study_v02/khr-boombox_10.jpg",
+              "out/bake_study_v02/arena-spar3d-fox_10.jpg"
+            ],
+            "method": "FYM-B3/B3v (8 models, docs/perf/study/bake_study_v01.csv) + FYM-B4/B4v (7 bakeable public GLBs x 25/10/4 %, 2048 px, 6 views @ 768 px, A3 scene, lit + unlit, tie band 0.2 dB)",
+            "metrics_vs_baseline": "FYM-B4 / FYM-B4v validated (4 models x 3 budgets = 36 cells re-measured in B4v to 0.000 dB delta; 4096 px RSS +1.46 % / +1.27 % --orm): B1n vs A2 (Blender Decimate keeping UVs) lit 4W/0T/3L @25 %, 4W/0T/3L @10 %, 3W/0T/4L @4 % (old 3-map bake B1: 1W/0T/6L, 1W/0T/6L, 2W/0T/5L); B1n vs B1 lit 7W/0T/0L, 6W/1T/0L, 6W/1T/0L; unlit unchanged (B1n vs A2 4W/1T/2L, 5W/0T/2L, 5W/0T/2L; equal-face <= 1 %: 4W/1T/1L, 5W/0T/1L, 5W/0T/1L; B1n vs B1 0W/7T/0L). 1024 px is within 0.36 dB unlit of 4096 px at 768 px views (water-bottle 29.07 vs 29.43 dB, boombox 19.82 vs 19.65 dB @10 %). Best for standard PBR metallic/roughness/emission/alpha (incl. KHR_texture_transform & TEXCOORD_1, carried): water-bottle +11.2/+9.6/+7.2 dB over A2, lantern +4.8/+4.9 @25/10 %, boombox +5.0/+2.7/+3.6 dB, fox +6.2/+11.2/+10.1 dB. Still loses on unbaked extensions (chair-damask sheen/specular -6.8/-3.2/-2.0 dB; traffic-cone specular/unlit + ground-plane atlas detail -10.8/-6.6/-1.1 dB), collapsed multi-part decimation (shuttle @10/4 % 10.83 vs 28.02/22.78 dB), coarse 4 % lantern (-2.2 dB), and no-basecolor models (obja-diane refused exit 2)."
+          }
+        },
+        {
+          "arm_id": "baseline:blender_decimate_keep_uvs",
+          "recipe_id": "Blender Decimate COLLAPSE keeping UVs + original textures (A2)",
+          "file": "scripts/bake/study/_blender_study.py",
+          "opt_in": false,
+          "status": "tested-best",
+          "evidence": {
+            "models": [
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "si-shuttle-discovery",
+              "obja-diane-iv-louvre-museum-84dbfc"
+            ],
+            "results_csv": "docs/perf/study/bake_study_v01.csv",
+            "sheet_paths": [
+              "out/bake_study_v01/khr-chair-damask.jpg",
+              "out/bake_study_v01/khr-traffic-cone.jpg",
+              "out/bake_study_v01/si-shuttle-discovery.jpg",
+              "out/bake_study_v01/obja-diane-iv-louvre-museum-84dbfc.jpg"
+            ],
+            "metrics_vs_baseline": "Best lit arm when the source uses unbaked glTF extensions (sheen, specular, unlit, clearcoat, transmission), has no baseColorTexture (obja-diane), or is a thin multi-part mesh where free decimation collapses (si-shuttle @10/4 %: 28.02/22.78 vs B1n 10.83 dB), and wins 4/7 bakeable models at 4 % (incl. khr-lantern 22.80 vs 20.64 dB)."
+          }
+        },
+        {
+          "arm_id": "bake:fymesher_decimate_ouruv_bake",
+          "recipe_id": "B1 mesh + scripts/spikes/uv + scripts/bake (B2)",
+          "file": "scripts/bake/study/uv_ours.py",
+          "opt_in": false,
+          "status": "tested-ok",
+          "evidence": {
+            "models": [
+              "khr-water-bottle",
+              "khr-lantern",
+              "khr-boombox",
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "arena-spar3d-fox",
+              "si-shuttle-discovery"
+            ],
+            "results_csv": "docs/perf/study/bake_study_v01.csv",
+            "sheet_paths": [
+              "out/bake_study_v01/khr-water-bottle.jpg",
+              "out/bake_study_v01/khr-lantern.jpg",
+              "out/bake_study_v01/khr-boombox.jpg",
+              "out/bake_study_v01/khr-chair-damask.jpg",
+              "out/bake_study_v01/khr-traffic-cone.jpg",
+              "out/bake_study_v01/arena-spar3d-fox.jpg",
+              "out/bake_study_v01/si-shuttle-discovery.jpg"
+            ],
+            "metrics_vs_baseline": "Measured in FYM-B3/B3v: no advantage over Smart UV (B1) — lit 2W/4T/1L, 0W/7T/0L, 0W/7T/0L; unlit 2W/4T/1L, 2W/5T/0L, 0W/6T/1L; median 1.17x (range 0.42–4.93x) slower and regresses khr-boombox @25 % unlit by -9.0 dB; Smart UV remains the bake default."
+          }
+        },
+        {
+          "arm_id": "rust:run_decimate_qem_attributes",
+          "recipe_id": "cli:run --attributes (A1)",
+          "file": "crates/fymesher-core/src/attrs/decimate.rs",
+          "opt_in": true,
+          "opt_in_flag": "--attributes",
+          "status": "tested-ok",
+          "evidence": {
+            "models": [
+              "khr-water-bottle",
+              "khr-lantern",
+              "khr-boombox",
+              "khr-chair-damask",
+              "khr-traffic-cone",
+              "arena-spar3d-fox",
+              "obja-diane-iv-louvre-museum-84dbfc",
+              "si-shuttle-discovery"
+            ],
+            "results_csv": "docs/perf/study/bake_study_v01.csv",
+            "sheet_paths": [
+              "out/bake_study_v01/khr-water-bottle.jpg",
+              "out/bake_study_v01/khr-lantern.jpg",
+              "out/bake_study_v01/khr-boombox.jpg",
+              "out/bake_study_v01/khr-chair-damask.jpg",
+              "out/bake_study_v01/khr-traffic-cone.jpg",
+              "out/bake_study_v01/arena-spar3d-fox.jpg",
+              "out/bake_study_v01/obja-diane-iv-louvre-museum-84dbfc.jpg",
+              "out/bake_study_v01/si-shuttle-discovery.jpg"
+            ],
+            "metrics_vs_baseline": "Rust-only UV- and PBR-material-keeping decimate (no Blender needed; FYM-W1/W1v embeds textures/images in .glb by default; stored A3v outputs in default seam_mode=locked); beats A2 lit on khr-traffic-cone and arena-spar3d-fox @25 %; otherwise loses to A2 (4W/0T/20L in default locked; opt-in seam_mode=slide is 7W/2T/15L vs A2 under default normal_fix=repair + normals=carry + stall_guard + normal_weight=0 [24.68 vs 26.71 dB guarded, 23.92 vs 26.67 dB unguarded; 11W/1T/12L unguarded on study / 6W/5T/7L held-out vs 0 with opt-in normal_weight=0.03 pending FYM-OQ-20, 10W/2T/12L unguarded with opt-in normals=rederive pending FYM-OQ-19, 6W/3T/15L under A6 refuse]; see leaf_textured_decimate_attributes)."
+          }
+        }
+      ]
+    }
+  ]
+}

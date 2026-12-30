@@ -1,0 +1,53 @@
+{
+  "recipe": 1,
+  "id": "spec-r30-kitbash-vdb-wrap-closest",
+  "doc": "[R30] Kitbash wrap (Houdini VDB -> PolyReduce); closest router chain without voxel.remesh module: clean.t210(passes=3, seal=true) -> analysis.visibility -> decimate.qem_vis(w_floor=0.05). Missing: voxel.remesh router module (winding-number VDB wrap; CLI fymesher voxel exists).",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 3,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 50.0,
+        "w_floor": 0.05,
+        "vis_low": 0.02,
+        "vis_high": 0.25
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

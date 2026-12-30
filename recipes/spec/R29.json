@@ -1,0 +1,48 @@
+{
+  "recipe": 1,
+  "id": "spec-r29-houdini-labs-gameres",
+  "doc": "[R29] Houdini Labs GameRes (voting creases -> quality-guarded QEM -> metric): features.voting -> decimate.qem(crease_weight=50, min_angle=5) -> metric.quality. Missing: auto-UV, texture baking, Instant Meshes toggle.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "feat",
+      "module": "features.voting",
+      "params": {
+        "angle_hi": 35.0,
+        "angle_lo": 20.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 50.0,
+        "min_angle_deg": 5.0
+      },
+      "inputs": {
+        "creases": "feat"
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

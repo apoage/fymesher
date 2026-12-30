@@ -1,0 +1,302 @@
+{
+ "schema": "fymesher.purpose_rules/1",
+ "purpose": "low_poly",
+ "lane": "FYM-RT6",
+ "source_doc": "docs/research/TOPOLOGY_BY_PURPOSE_v01.md",
+ "text": "Game environment, low poly (the owner's target, FYM-OQ-15): hundreds to a few thousand triangles; silhouette first; the modeller interprets the shape, relief falls into the texture. Built ONLY from cards that are sourced or owner-stated and measurable today (or with the small python M2 check). Guards: all kept except the contour tolerance, which is taken at the screen size; 'overlapping shells' (LP_OVERLAP_OK_STATIC) and 'capped holes' (LP_CAP_HOLES) are NOT relaxed (open owner questions).",
+ "want": "tris",
+ "families": {
+  "allowed": [
+   "qem",
+   "qem_vis",
+   "voxel",
+   "multipart",
+   "structure"
+  ],
+  "card": "LP_SILHOUETTE_PER_TRIANGLE; LF_REMESH_PROXY; LP_DELETE_HIDDEN",
+  "evidence": "docs/research/TOPOLOGY_BY_PURPOSE_v01.md section 6 table 'Which recipes fit which purpose today': qem / qem_vis / voxel / multipart / structure serve low_poly; work_tuned and clean_remesh_decimate (families work, remesh) are listed for static_prop only; quad is not a triangle low-poly output; structure (the function search arm, in the CLI default pool since FYM-FS1b; --families -structure opts out): the owner's low-poly rule 'if something looks like a box it might be box' (design decisions FYM-OQ-15, 2026-12-13 18:35; FYM-FS1b)",
+  "not_allowed": {
+   "work": "design table lists work_tuned for static_prop only",
+   "remesh": "design table lists clean_remesh_decimate for static_prop only",
+   "quad": "--want quads output; low_poly is triangles (LP_BUDGET_IN_TRIANGLES)"
+  }
+ },
+ "inner_parts": {
+  "policy": "drop",
+  "card": "LP_DELETE_HIDDEN",
+  "why": "For low-poly game assets, aggressive simplification preserves the outer shape and silhouette but removes hidden interiors (card LP_DELETE_HIDDEN).",
+  "lane": "FYM-K1"
+ },
+ "guards": [
+  {
+   "id": "usable",
+   "rule": "status ok, 0 < tris_out <= 1.02 x budget, mean_vis present",
+   "card": "G_CLEAN_MANIFOLD; LP_BUDGET_IN_TRIANGLES",
+   "evidence": "route.usable_row; LP_BUDGET_IN_TRIANGLES [PC-POLY], [KILA]",
+   "change": "kept"
+  },
+  {
+   "id": "manifold_kept",
+   "rule": "input manifold -> output manifold",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "watertight_kept",
+   "rule": "input watertight -> output watertight",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "opened",
+   "rule": "the arm's watertight_check: input watertight and output not, without open_by_design -> fail (fymesher run exits 3)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "FYM-WT1 (project goals WATERTIGHT RULE); route.opened_unlabelled + crates/fymesher-core/src/watertight.rs",
+   "change": "kept"
+  },
+  {
+   "id": "hidden_area_share",
+   "rule": "hidden_area_share <= input + 0.05 (score.HIDDEN_DELTA)",
+   "card": "SP_DELETE_HIDDEN / LP_DELETE_HIDDEN",
+   "evidence": "[BYF2], [KILA]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "sliver_area_share",
+   "rule": "sliver_area_share <= input + 0.02 (score.SLIVER_AREA_DELTA)",
+   "card": "SP_NO_SLIVERS / LP_NO_SLIVERS",
+   "evidence": "[BYF2], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "sliver_tri_share",
+   "rule": "sliver_tri_share <= input + 0.05 (score.SLIVER_TRI_DELTA)",
+   "card": "SP_NO_SLIVERS / LP_NO_SLIVERS",
+   "evidence": "[BYF2], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "boundary_edges",
+   "rule": "boundary_edges <= 1.10 x input + 8 (blocks rim holes)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "area_ratio",
+   "rule": "visible-area ratio in [0.80, 1.25] and total area ratio <= 1.25",
+   "card": "LF_THIN_PARTS (parts must not vanish)",
+   "evidence": "[UNITY-MLODT]; FYM-MP1 (score.area_ratio_visible)",
+   "change": "kept"
+  },
+  {
+   "id": "component_coverage",
+   "rule": "component_coverage >= input - 0.05",
+   "card": "LF_THIN_PARTS",
+   "evidence": "[UNITY-MLODT], [SG-IMP]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "normal_dev_vis_deg",
+   "rule": "normal_dev_vis_deg <= min(comparator + 5, 45) deg",
+   "card": "LF_NORMALS",
+   "evidence": "[UNITY-MLODT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_haus_vis",
+   "rule": "haus_vis <= 1.10 x builtin:decimate (when the comparator passes its own absolute guards)",
+   "card": "SP_ERROR_FIRST",
+   "evidence": "[UE-AUTOLOD]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_sil_iou_min",
+   "rule": "sil_iou_min >= builtin:decimate - 0.01",
+   "card": "LP_SILHOUETTE_PER_TRIANGLE / SP_ERROR_FIRST",
+   "evidence": "[PC-TOPO], [GD-LP], [UE-AUTOLOD]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_sil_contour_px_max",
+   "rule": "sil_contour_px_max <= builtin:decimate + 1.0 px (512 px frame)",
+   "card": "LP_ENOUGH_SIDES",
+   "evidence": "[MARMO], [KILA]; score.comparative_guard_reasons",
+   "change": "screen_scaled",
+   "why_change": "LP_ENOUGH_SIDES checks the contour AT THE TARGET SCREEN SIZE and LF_SCREEN_ERROR_1PX ([GODOT-LOD], [SG-REMESH]) calls a deviation below 1 px free: the tolerance becomes 1 px at --screen-px (= 1.0 x (512 / 1.1) / N frame px; N = 256 -> 1.82 frame px, N = 465 -> 1.0 = today, N > 465 -> stricter than today)"
+  },
+  {
+   "id": "cmp_pinch_vertices",
+   "rule": "pinch_vertices <= builtin:decimate",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_components_out",
+   "rule": "components_out <= builtin:decimate (no new loose / overlapping shells)",
+   "card": "LP_OVERLAP_OK_STATIC (NOT relaxed: open owner question)",
+   "evidence": "LP_OVERLAP_OK_STATIC is UNSOURCED; the only fetched statement [KILA] forbids overlap for rigged characters",
+   "change": "kept"
+  },
+  {
+   "id": "abs_pinch_vertices",
+   "rule": "comparator absent: pinch_vertices <= input",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO]; GLM-R8 F3",
+   "change": "kept"
+  },
+  {
+   "id": "abs_components_out",
+   "rule": "comparator absent: components_out <= input",
+   "card": "LP_OVERLAP_OK_STATIC (NOT relaxed: open owner question)",
+   "evidence": "LP_OVERLAP_OK_STATIC is UNSOURCED; GLM-R8 F3",
+   "change": "kept"
+  },
+  {
+   "id": "abs_shape",
+   "rule": "comparator absent: haus_vis <= 0.12 and sil_iou_min >= 0.65",
+   "card": "SP_ERROR_FIRST",
+   "evidence": "score.abs_shape_guard_reasons (FYM-I3)",
+   "change": "kept"
+  },
+  {
+   "id": "abs_selfcheck",
+   "rule": "comparator absent: back-facing <= input + 0.20; not (normal dev > 15 deg and haus_vis < 5 x mean_vis)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "score.abs_selfcheck_guard_reasons (FYM-RT5)",
+   "change": "kept"
+  }
+ ],
+ "select": {
+  "mode": "lexicographic",
+  "method": "lexicographic semiorder (Tversky 1969): key 1 first; values within the band of the best count as equal and the next key decides; earliest row breaks a final tie",
+  "keys": [
+   {
+    "measure": "budget_reached",
+    "band": 0,
+    "card": "LP_BUDGET_IN_TRIANGLES",
+    "evidence": "[PC-POLY], [KILA]: the budget is counted in triangles and set first",
+    "note": "every guard-passing row has it (guard usable); kept for the readable order"
+   },
+   {
+    "measure": "sil_iou_min",
+    "band": 0.01,
+    "card": "LP_SILHOUETTE_PER_TRIANGLE",
+    "evidence": "[PC-TOPO], [GD-LP]: at low budgets the outline is what reads; band 0.01 = the comparative guard's own 'same silhouette' tolerance (score.comparative_guard_reasons sil_iou_tol)",
+    "note": "bench-score worst view of 32 directions at 512 px (the brief's '26 directions' = M1 of silhouette_budget.py, not measured online; the CLI value is used)"
+   },
+   {
+    "measure": "contour_px_at_screen",
+    "band": 1.0,
+    "card": "LP_ENOUGH_SIDES; LF_SCREEN_ERROR_1PX",
+    "evidence": "[MARMO], [KILA]: curved silhouettes need enough sides, judged at the target screen size; [GODOT-LOD], [SG-REMESH]: 1 px screen error is the invisible limit -> below 1 px = 0, band 1 px"
+   },
+   {
+    "measure": "m2_free_share",
+    "band": 0.05,
+    "card": "LP_SILHOUETTE_PER_TRIANGLE",
+    "evidence": "[PC-TOPO] 'every edge there for a reason', [GD-LP]; measure M2 of docs/research/TOPOLOGY_BY_PURPOSE_v01.md section 3; band 0.05 stated a priori (UNSOURCED number)",
+    "note": "lower = fewer triangles that buy no silhouette; computed only on rows still tied after keys 1-3, only on meshes <= 2000 triangles (python cost), skipped when any tied row is unmeasured"
+   },
+   {
+    "measure": "mean_vis",
+    "band": 0,
+    "card": "LP_INTERPRET_NOT_REPRESENT",
+    "evidence": "OWNER-STATED (FYM-OQ-15); [KILA], [MARMO]: vertices may leave the true surface, relief falls into the texture -> surface distance only breaks ties"
+   }
+  ]
+ },
+ "cards": [
+  {
+   "id": "LP_SILHOUETTE_PER_TRIANGLE",
+   "measure": "select keys sil_iou_min + m2_free_share; guard cmp_sil_iou_min",
+   "src": "[PC-TOPO], [GD-LP]"
+  },
+  {
+   "id": "LP_INTERPRET_NOT_REPRESENT",
+   "measure": "select: mean_vis demoted to the last key",
+   "src": "O; [KILA], [MARMO]"
+  },
+  {
+   "id": "LP_BUDGET_IN_TRIANGLES",
+   "measure": "guard usable + select key budget_reached",
+   "src": "[PC-POLY], [KILA]"
+  },
+  {
+   "id": "LP_VERTEX_SPLITS",
+   "measure": null,
+   "src": "[PC-POLY], [BYF2]",
+   "note": "no render-vertex metric"
+  },
+  {
+   "id": "LP_ENOUGH_SIDES",
+   "measure": "select key contour_px_at_screen; guard cmp_sil_contour_px_max (screen_scaled)",
+   "src": "[MARMO], [KILA]"
+  },
+  {
+   "id": "LP_NO_SLIVERS",
+   "measure": "guards sliver_area_share / sliver_tri_share (kept)",
+   "src": "[BYF2], [PC-GRT]"
+  },
+  {
+   "id": "LP_DELETE_HIDDEN",
+   "measure": "guard hidden_area_share (kept); qem_vis family allowed",
+   "src": "[BYF2], [KILA]"
+  },
+  {
+   "id": "LP_TRIANGULATE_FOR_BAKE",
+   "measure": null,
+   "src": "[PC-POLY], [MARMO]",
+   "note": "tri output; diagonal choice not measured (no baking in this lane)"
+  },
+  {
+   "id": "LP_BEVEL_OR_TEXTURE",
+   "measure": null,
+   "src": "[MARMO]",
+   "note": "no texel-size input"
+  },
+  {
+   "id": "LP_CAP_HOLES",
+   "measure": null,
+   "src": "[MARMO]",
+   "note": "guard policy, NOT relaxed: open owner question (today's guards stay)"
+  },
+  {
+   "id": "LP_FACE_WEIGHTED_NORMALS",
+   "measure": null,
+   "src": "[PC-VN]",
+   "note": "attrs knob, not a router measure"
+  },
+  {
+   "id": "LP_RING_MATCH_POW2",
+   "measure": null,
+   "src": "O; [TG-HAND]",
+   "note": "loop_counts.py works on quad outputs only"
+  },
+  {
+   "id": "LP_PRIMITIVE_BY_EFFICIENCY",
+   "measure": "covered by select key m2_free_share (same measure)",
+   "src": "O (image 01); [PC-SPHERE]"
+  },
+  {
+   "id": "LP_ALPHA_CARDS",
+   "measure": null,
+   "src": "O (image 05)",
+   "note": "needs materials"
+  },
+  {
+   "id": "LP_OVERLAP_OK_STATIC",
+   "measure": null,
+   "src": "U",
+   "note": "guard policy, NOT relaxed: open owner question (cmp/abs components_out kept)"
+  },
+  {
+   "id": "LF_SCREEN_ERROR_1PX",
+   "measure": "the 1 px free rule of contour_px_at_screen and of the screen_scaled guard",
+   "src": "[GODOT-LOD], [SG-REMESH], [SG-RED]"
+  }
+ ]
+}

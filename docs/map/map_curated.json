@@ -1,0 +1,3248 @@
+{
+  "schema": "fymesher.map_curated/1",
+  "meta": {
+    "title": "fymesher — Internal Decision Map & Architecture",
+    "subtitle": "Pipeline · Unified Routing Tree & Search (MCTS / Arbiter) · Function Search & Templates · Stage Modules & Recipes · Plan / Status Overlay",
+    "honesty_note": "Built from live repository facts (CLI modules/recipes JSON + recipes/tree/*.json) plus curated status of unmerged branches and running lanes. Numbers marked IN-SAMPLE, UNREVIEWED, or WORKER-REPORTED are flagged honestly in each box's panel."
+  },
+  "states": {
+    "main-rust": {
+      "label": "On main (Rust)",
+      "short": "MAIN · RUST",
+      "fill": "#0c2920",
+      "stroke": "#22c55e",
+      "accent": "#4ade80",
+      "dash": ""
+    },
+    "main-spike": {
+      "label": "On main (Python spike)",
+      "short": "MAIN · SPIKE",
+      "fill": "#0c272c",
+      "stroke": "#14b8a6",
+      "accent": "#2dd4bf",
+      "dash": ""
+    },
+    "on-branch": {
+      "label": "On branch (not merged)",
+      "short": "ON BRANCH",
+      "fill": "#0d233a",
+      "stroke": "#38bdf8",
+      "accent": "#7dd3fc",
+      "dash": ""
+    },
+    "running": {
+      "label": "Running lane",
+      "short": "RUNNING",
+      "fill": "#2d1f09",
+      "stroke": "#f59e0b",
+      "accent": "#fbbf24",
+      "dash": "7,3"
+    },
+    "planned": {
+      "label": "Planned (L6-L14 / SPINE)",
+      "short": "PLANNED",
+      "fill": "#1f1536",
+      "stroke": "#a78bfa",
+      "accent": "#c4b5fd",
+      "dash": "4,3"
+    },
+    "idea": {
+      "label": "Idea / Future line",
+      "short": "IDEA",
+      "fill": "#171c30",
+      "stroke": "#818cf8",
+      "accent": "#a5b4fc",
+      "dash": "2,4"
+    },
+    "parked": {
+      "label": "Parked / Wall",
+      "short": "PARKED",
+      "fill": "#1e1a22",
+      "stroke": "#64748b",
+      "accent": "#94a3b8",
+      "dash": "3,3"
+    }
+  },
+  "layers": [
+    {
+      "id": "pipeline",
+      "name": "1 · Pipeline",
+      "color": "#3b82f6",
+      "description": "End-to-end flow: entry points, IO loader (what stays & drops), repair, analysis, router, recipes/modules, glue, bench-score, writers, UV/bake attach"
+    },
+    {
+      "id": "decision",
+      "name": "2 · Decision Map",
+      "color": "#06b6d4",
+      "description": "Unified routing tree (merged recipes/tree/*.json), cut values, ranked leaves, routing_v0 (in-sample), Best-of-N Arbiter, MCTS/UCT search, Self-play"
+    },
+    {
+      "id": "funcsearch",
+      "name": "3 · Function Search",
+      "color": "#a855f7",
+      "description": "CSG program search, deformed sweeps & 4D lifting, ring landmarks, 9-template library, UV plan & opt-in folding, colour landmarks, Bridge vs Voxel glue"
+    },
+    {
+      "id": "modules",
+      "name": "4 · Modules + Recipes",
+      "color": "#10b981",
+      "description": "Every registered Rust stage module (id, kind, slots in/out), IO loaders/writers, all 21 builtin recipe chains, and 46 spec + branch recipe families"
+    },
+    {
+      "id": "status",
+      "name": "4b · Status Board",
+      "color": "#e879f9",
+      "description": "19 lane-level status boxes: controls, flow stage, ring mesher, toposcore, recipe search, attributes, bake, Blender nodes, protected decimation, UV, router v1, MCP, add-on, function search, one-tree, goals, worker pipeline, what changed, game-ready LOD chain"
+    },
+    {
+      "id": "plan",
+      "name": "5 · Plan / Status Overlay",
+      "color": "#f59e0b",
+      "description": "Color boxes by build state + show project decisions, open questions, maths problems P1-P5, and known red defect marks"
+    }
+  ],
+  "maths_problems": {
+    "P1": {
+      "id": "P1",
+      "title": "Visible-Weighted Surface Distance (mean_vis)",
+      "status": "ANSWERED x2 + CROSS-CHECKED (2026-12-08)",
+      "target_node": "pipe_score",
+      "summary": "Can a single scalar satisfy classic reduction (R1), H-invariance (R2), no-hiding (R3), and area-continuity (R4)? Two proofs show this is impossible ({R1,R4} dust conflict, {R1,R3} literal conflict). Cross-check recommends keeping main's coverage-split formula K=min(K_a,K_b) and catching micro-debris via win-rule guards (P2).",
+      "lanes": [
+        "PROBLEM-P1-carbon",
+        "PROBLEM-P1-opus",
+        "CHECK-P1-answers",
+        "FYM-L2at"
+      ],
+      "caveat": "The cross-check was not fully independent of the two proofs."
+    },
+    "P2": {
+      "id": "P2",
+      "title": "Degenerate-Proof Win Rule & Open-Sheet Fairness",
+      "status": "ANSWERED + NUMERICALLY CHECKED (GLM-P1, usable with corrections)",
+      "target_node": "pipe_score",
+      "summary": "Smallest O(n log n) guard set separating flipped orientation, sub-pixel boundary holes, and folded-away area: Q1 two-sided signed normal disagreement, Q2 oriented boundary-tangent disagreement, Q3 visibility-folding guard. Truth-relative reference r = max(best baseline, V) fixes open-sheet unfairness against voxel slabs.",
+      "lanes": [
+        "PROBLEM-P2-neon",
+        "GLM-P1",
+        "FYM-L2b",
+        "FYM-L2c"
+      ],
+      "caveat": "Checked numerically in GLM-P1 (2026-12-10): Q1/Q2/Q3 values & reference rule confirmed by two independent implementations, while 'separates (iii)' and general 'honest approximations pass Q2' were refuted (asymmetric chamfers fail Q2; inward rooms break Q3). Harness L2b/L2c on main."
+    },
+    "P3": {
+      "id": "P3",
+      "title": "Deformed Generators: (Base Function, Deformer) Recovery",
+      "status": "ANSWERED + NUMERICALLY CHECKED (GLM-P1, usable with corrections)",
+      "target_node": "fs_sweeps",
+      "summary": "Rotation-minimising-frame (RMF) sweeps along curved spines on cylinders/tori, junction cubes at branches, MDL vs quadric null surface, 4-gate decline rule so search refuses noise rather than hallucinating sweeps.",
+      "lanes": [
+        "PROBLEM-P3-carbon",
+        "GLM-P1"
+      ],
+      "caveat": "Checked numerically in GLM-P1 (2026-12-10): Theorem 1, RMF holonomy & Jacobian confirmed; 'conformal', 'subdivision-stable', 'scale-invariant' and the four-gate rule were refuted. Not implemented or benchmarked on real meshes."
+    },
+    "P4": {
+      "id": "P4",
+      "title": "Higher-Dimensional Lifting (R^4..R^6) for Trivial Quad Grids",
+      "status": "ANSWERED + NUMERICALLY CHECKED (GLM-P1, usable with corrections)",
+      "target_node": "fs_sweeps",
+      "summary": "Embed surface S into R^4..R^6 and cut by a simple lattice: claims 0 singularities on tori/torus-knots in R^4, 2 for Y-branch, 4 for genus-2 in R^5, quad-count spacing formula, and 5 explicit failure cases.",
+      "lanes": [
+        "PROBLEM-P4-carbon",
+        "GLM-P1"
+      ],
+      "caveat": "Checked numerically in GLM-P1 (2026-12-10): Pluecker norm, generic-position budget law, dichotomy & constructions confirmed; generic-position tie rule missing and 'strictly expands minimal-singularity realization over R^3' overstated (real gain is lattice-exactness). Not implemented."
+    },
+    "P5": {
+      "id": "P5",
+      "title": "Ring Landmarks: Concentric Quad Layout Around Surface Landmarks",
+      "status": "ANSWERED + NUMERICALLY CHECKED (GLM-P1) + SPIKES FYM-K1/K3/K4 ON MAIN",
+      "target_node": "fs_rings",
+      "summary": "Landmarks = persistent extrema of screened curvature-Poisson + boundary/handle cuts; pants decomposition via harmonic separators; 4(2g+k-2) valence-5 and 4(k_s+k_p) valence-3 poles (none >= 6). Spikes FYM-K1/K3/K4 built working all-quad versions on main.",
+      "lanes": [
+        "PROBLEM-P5-carbon",
+        "GLM-P1",
+        "FYM-K1",
+        "FYM-K3",
+        "FYM-K4"
+      ],
+      "caveat": "Checked numerically in GLM-P1 (2026-12-10): pole counts, Gauss-Bonnet & flux identity confirmed on 10-12 independent constructions; F_min=32 refuted and noise claim weaker. K3 re-measured in GLM-R2; K4 worker-reported."
+    }
+  },
+  "owner_questions": [
+    {
+      "id": "FYM-OQ-1/2/3",
+      "target_node": "entry_cli",
+      "status": "Pre-publication (non-blocking)",
+      "summary": "Default CLI links GPL-3.0+ fymesher-quadwild (--no-default-features = permissive build); repo URL, MIT copyright line, and README History quote stay pre-pub only per 2026-12-06 offline research direction."
+    },
+    {
+      "id": "FYM-OQ-11",
+      "target_node": "pipe_score",
+      "status": "Non-blocking lead decision",
+      "summary": "Keep coverage-split two-sided mean_vis (K = min(K_a, K_b)) on main, or adopt simpler 20%-faster truth-side-only mean_vis in ROUTER_v03 (candidate side only in haus/p99/silhouettes)?"
+    },
+    {
+      "id": "FYM-OQ-12",
+      "target_node": "pipe_score",
+      "status": "Non-blocking lead decision",
+      "summary": "Harness win rule is FAIL-CLOSED (no real row wins until section 5.4 deviation guard lands); vclust keeps 1.02x budget slack; exact-QEM planar synth items stay as do-no-harm rows."
+    },
+    {
+      "id": "OQ-QEM-DEFAULT",
+      "target_node": "dec_routing_v0",
+      "status": "Open (from B1 / R4b)",
+      "summary": "Legacy builtin:decimate (crease_weight=100) loses 5W/24L vs Blender; lowering to cw=0.5 (B1) or L07 silhouette creases cw=5 (21/30 wins) changes legacy goldens. Also: split boundary_weight from crease_weight?"
+    },
+    {
+      "id": "OQ-CSG-BACKEND",
+      "target_node": "fs_csg",
+      "status": "Open (from FYM-S2)",
+      "summary": "For Rust structure.emit: link Apache-2.0 manifold C++ via FFI (guaranteed watertight, zero-sliver Booleans) or build/use a pure-Rust BSP/CSG crate?"
+    },
+    {
+      "id": "OQ-T2-SCOPE",
+      "target_node": "fs_templates",
+      "status": "Open (from FYM-T2)",
+      "summary": "Keep quadruped_body/animal_head in default template library (0/4 real cross-species hits), or scope templates to human/studio classes and route animals to FYM-K1 ring landmarks?"
+    },
+    {
+      "id": "OQ-UV-BISECT",
+      "target_node": "fs_uv",
+      "status": "Open (from FYM-U1)",
+      "summary": "Should P6-uv-seams bisect CAD triangles crossing exact symmetry planes (unlocks 2-4x folding on gopro_clamp) or leave mesh topology untouched?"
+    },
+    {
+      "id": "FYM-OQ-13",
+      "target_node": "st_flow",
+      "status": "CLOSED by the owner 2026-12-11: NO (identifiers renamed in FYM-T37 b2339aa; FYM-QF2 uses external executable)",
+      "summary": "The upstream QuadriFlow C++ (BSD-3 plus the grant-back clause) is not vendored, not even behind an optional feature; the Rust re-implementation (FYM-QF3, 97d24f7) is the in-tree route, and FYM-QF2's opt-in crates/fymesher-quadriflow (--features quadriflow, MIT OR Apache-2.0) runs an out-of-tree upstream executable with zero vendored C++. Upstream-only identifiers flagged in GLM-R6 addendum were renamed in FYM-T37 (b2339aa)."
+    },
+    {
+      "id": "FYM-OQ-14",
+      "target_node": "st_nodes",
+      "status": "Licence part ANSWERED YES 2026-12-11; GUI session still open",
+      "summary": "The Blender add-on may declare GPL-3.0-or-later and ship on extensions.blender.org while the core stays MIT OR Apache-2.0 (lane N2 unblocked). Still open: one owner GUI session following docs/blender/NODES.md."
+    },
+    {
+      "id": "OQ-TOPOSCORE-NEXT",
+      "target_node": "st_toposcore",
+      "status": "Open design question (no lane planned)",
+      "summary": "Topology score v1.2 is not usable for selection (held-out agreement at most 12 of 34). No v1.3 is planned: is another score design wanted, or is selection left to bench-score + guards?"
+    },
+    {
+      "id": "FYM-OQ-18",
+      "target_node": "st_attr",
+      "status": "Open owner question (from FYM-A7 / A7v; default kept \"lock\")",
+      "summary": "Keep attributes.normal_creases default as \"lock\" (byte-identical --attributes output under refuse, preserves hard shading edges: lantern@25% keeps 253/368 creases vs 82 with cost) or flip default to \"cost\" (halves lantern@10% stall 1212->680 faces, +0.10..+1.03 dB on non-stall lantern/boombox cells)?"
+    },
+    {
+      "id": "FYM-OQ-19",
+      "target_node": "st_attr",
+      "status": "Open owner question (from FYM-A8 / A8v; normal_fix=\"repair\", normals=\"carry\" default)",
+      "summary": "Keep attributes.normals default as \"carry\" (preserves authored smooth-across-crease 6-gon cylinder 0.00 deg, face-weighted bevelled box 0.00 deg, and authored crease on smooth sphere 0.14 deg; slide vs Blender 7W/2T/15L, mean 23.92 dB) or flip default to \"rederive\" (slide vs Blender 10W/2T/12L, mean 25.23 dB, lantern@25% +7.42 dB & traffic-cone +6..+7 dB, at the cost of faceting 60-deg smooth cylinders 30.00 deg, face-weighted bevels 54.74 deg, and custom smooth-surface creases 20.40 deg)?"
+    },
+    {
+      "id": "FYM-OQ-20",
+      "target_node": "st_attr",
+      "status": "Open owner question (from FYM-A9 / A9v; normal_weight=0 default kept after held-out check)",
+      "summary": "Keep attributes.normal_weight default as 0 (byte-identical A8 --attributes output, lower geometric mean_vis on curved walls, 112.6 MB shuttle RSS) or flip default to 0.03 (Hoppe 1999 carried-normal wedge quadric: preserves coplanar bevel support loops & authored shading <=0.005 deg, lifts 24-cell slide study 7W/2T/15L 23.92 dB -> 11W/1T/12L 25.73 dB vs Blender 26.67 dB, and scores 6W/5T/7L [11/18 W+T, +0.51 dB mean, 0 losses >1 dB; 10W/0T/8L 26.62 vs Bl 25.42 dB] vs weight 0 on 18 held-out cells, at the cost of mean_vis >1.1x on 7/24 study & 10/18 held-out cells, haus_vis >1.5x on 2/18 held-out cells, and +21% RSS / +16% wall time)?"
+    },
+    {
+      "id": "FYM-OQ-21",
+      "target_node": "st_flow",
+      "status": "Open owner question (from FYM-Q3 / Q3v; integer_solver=\"greedy\" default kept)",
+      "summary": "Keep integer_solver=\"greedy\" as default and recipes/gallery/quad_flow.json marked EXPERIMENTAL until Stage A-D field/position singularity pairing and ladder runtime improve: FYM-Q3v closed all flow tears (0/30 torn or non-manifold, SHAPE 27W/1T/2L vs Blender QuadriFlow), but irregular vertex share <= QuadriFlow is 14/27 (pass line 18/27), 10/21 closed cells remain < 100% quads, QUAD is 6W/9T/15L, and the 11-rung ladder is 6.1-145.8x (median 23.8x) slower."
+    }
+  ],
+  "pipeline_nodes": [
+    {
+      "id": "entry_cli",
+      "group": "grp_entry",
+      "layer": "pipeline",
+      "title": "CLI: fymesher",
+      "subtitle": "19 cmds · JSON stdout · exit 2",
+      "state": "main-rust",
+      "x": 38,
+      "y": 72,
+      "w": 208,
+      "h": 40,
+      "description": "Standalone Rust CLI binary. Every subcommand prints one JSON object on stdout; errors go to stderr with exit code 2. Includes legacy commands (clean, decimate, remesh, field, quad, visibility, voxel, bench-score) plus router commands (modules, recipes, run).",
+      "evidence": [
+        "19 subcommands verified via refresh_facts.py; 0 release warnings & 19-subcommand / 118-flag help snapshot test (FYM-G14, f08bb30; validator-verified)",
+        "195 legacy golden invocations pinned by hash (L1a)",
+        "Median usable reduction: 0.47s / 23.7 MB vs Blender 2.15s / 391.9 MB (FYM-B1, 4.6x faster, 16.5x less RAM; worker-reported)"
+      ],
+      "files": [
+        "crates/fymesher-cli/src/main.rs",
+        "docs/API.md"
+      ],
+      "lanes": [
+        "M0",
+        "FYM-T20",
+        "FYM-T23",
+        "FYM-T32",
+        "FYM-L1b-3",
+        "FYM-G14"
+      ],
+      "owner_questions": [
+        "FYM-OQ-1/2/3"
+      ]
+    },
+    {
+      "id": "entry_python",
+      "group": "grp_entry",
+      "layer": "pipeline",
+      "title": "Python PyO3 + JAX",
+      "subtitle": "numpy in/out · jax_fields",
+      "state": "main-rust",
+      "x": 38,
+      "y": 118,
+      "w": 208,
+      "h": 40,
+      "description": "PyO3 native extension (crates/fymesher-py: remesh_isotropic, topology_report, feature_edges, feature_edges_voting, cross_field, quality, face_visibility) plus JAX differentiable cross-field prototype (python/jax_fields, agrees <1 deg with Rust faer solve).",
+      "evidence": [
+        "7 PyO3 numpy functions exposed (f64 verts, i64 faces); all 7 documented & claim-checked verbatim (FYM-G11 / G11v, 98b8ab8; validator-verified, review pending)",
+        "Rust faer vs JAX 4-RoSy field agrees < 1 deg per face (M2)"
+      ],
+      "files": [
+        "crates/fymesher-py/src/lib.rs",
+        "python/jax_fields/"
+      ],
+      "lanes": [
+        "M0",
+        "M2",
+        "FYM-V1",
+        "FYM-G11"
+      ],
+      "defects": [
+        "Python face_visibility with |x|=1e300 returns nulls without error (D3 P3)",
+        "crates/fymesher-py/src/lib.rs:2 doc says int32/uint32 while code takes int64 (T18u N2)"
+      ]
+    },
+    {
+      "id": "entry_blender",
+      "group": "grp_entry",
+      "layer": "pipeline",
+      "title": "Blender 5.3 Add-on",
+      "subtitle": "strokes · loops · poles · live",
+      "state": "main-rust",
+      "x": 38,
+      "y": 164,
+      "w": 208,
+      "h": 40,
+      "description": "Blender 5.3 add-on for drawing guide files (surface flow strokes, exact/soft loops, pole empties, density paint, symmetry plane) and live low-budget preview calling the fymesher CLI.",
+      "evidence": [
+        "Headless smoke on Blender 5.3: smoke_addon 13/13, smoke_m4_v01 17/17 exit 0 (FYM-G12 / G12v, f08bb30; validator-verified, review pending); GUI never exercised"
+      ],
+      "files": [
+        "blender_addon/",
+        "blender_addon/README.md"
+      ],
+      "lanes": [
+        "M4",
+        "FYM-T19",
+        "FYM-T16u",
+        "FYM-N1",
+        "FYM-G12"
+      ]
+    },
+    {
+      "id": "entry_mcp",
+      "group": "grp_entry",
+      "layer": "pipeline",
+      "title": "MCP Server (stdio)",
+      "subtitle": "6 live tools + 2 M5 stubs · goal G11 CHECKED",
+      "state": "main-rust",
+      "x": 38,
+      "y": 210,
+      "w": 208,
+      "h": 40,
+      "description": "Model Context Protocol server over stdio exposing 6 live CLI-backed tools (remesh, quad incl. the flow option, info, score, validate_guides, visibility); every tool is documented with a checked example (FYM-G11, 98b8ab8). The two M5 VLM painter stubs (render_views, propose_guides) are not built. Hostile arguments return structured tool errors (T21).",
+      "evidence": [
+        "G11 CHECKED 98b8ab8: 8 MCP tools (6 live + 2 stubs) + 7 PyO3 functions documented, claim-checked verbatim (FYM-G11 + validator FYM-G11v; review pending)",
+        "Hostile arguments (NUL bytes, leading-dash paths) return structured tool errors (T21)"
+      ],
+      "files": [
+        "mcp/fymesher_mcp/server.py",
+        "mcp/fymesher_mcp/tools.py",
+        "mcp/README.md"
+      ],
+      "lanes": [
+        "M0",
+        "FYM-T11",
+        "FYM-T16",
+        "FYM-T21",
+        "FYM-G11",
+        "FYM-G11v"
+      ],
+      "notes": [
+        "M5 VLM painter (render_views, propose_guides) stays PARKED / stubbed."
+      ]
+    },
+    {
+      "id": "pipe_io",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "1 · Input & Loader",
+      "subtitle": "OBJ (ear-clip D3) / glTF / GLB\nDefault: pos+tris · --attributes 1-3e+W1+SK1",
+      "state": "main-rust",
+      "x": 286,
+      "y": 92,
+      "w": 222,
+      "h": 118,
+      "description": "One checked loader (io::load_checked + Asset::load) with regular-file/FIFO guards, URI scope confinement, no glTF image decoding, 4 weld modes (raw, exact, tol, keep_faces), and 2D ear-clipping for concave OBJ n-gons up to 4096 verts (D3). DEFAULT PATH keeps welded positions + triangles only (byte-identical) and drops attributes. OPT-IN `run --attributes` (fymesher_core::attrs) carries per-corner UV0..3 (`TEXCOORD_0..3`), normals, vertex colours, per-face materials, verbatim glTF `materials`/`textures`/`images`/`samplers`/extensions (embedded into `.glb` by default or `--link-images`) + OBJ `.mtl` statements, and single-skin glTF rigs (`JOINTS_0..1`/`WEIGHTS_0..1`, `IBM * W^-1`, node hierarchy, TRS animations; FYM-SK1/SK1v) through load/write passthrough (FYM-A1, FYM-W1/W1v, FYM-SK1/SK1v), clean.t210/weld (FYM-A2), and decimate.qem (FYM-A3..A9v + FYM-E1/E1v: staged relaxation, default `stall_guard`, opt-in seam sliding, opt-in `normal_creases=cost`, default `normal_fix=repair` + `normals=carry`, opt-in `normals=rederive`, opt-in Hoppe 1999 `normal_weight`, kept-endpoint skin carry; Asset::content_hash covers non-empty wedges incl. skin); morph targets, `TEXCOORD_4+`, extra colour sets, and `TANGENT` are not carried (warned/noted).",
+      "evidence": [
+        "Registered loaders: obj (.obj), gltf (.glb, .gltf); PLY/STL planned (L13)",
+        "D3 ear-clip removes concave n-gon webs; tris & convex polys byte-identical",
+        "Attributes behind --attributes: step 1+W1v PBR/UV0..3 passthrough (FYM-A1, FYM-W1/W1v) + step 2 clean/weld (FYM-A2) + steps 3-3e+E1v decimate.qem (FYM-A3..A9v, FYM-E1/E1v; Asset::content_hash)"
+      ],
+      "files": [
+        "crates/fymesher-core/src/io.rs",
+        "crates/fymesher-core/src/attrs/mod.rs",
+        "crates/fymesher-core/src/attrs/decimate.rs",
+        "crates/fymesher-core/src/asset.rs",
+        "crates/fymesher-core/src/drivers/base_io.rs"
+      ],
+      "lanes": [
+        "L1b-2",
+        "FYM-T18",
+        "FYM-T25",
+        "FYM-T32",
+        "FYM-D3",
+        "FYM-A1",
+        "FYM-A2",
+        "FYM-A3 / A3v",
+        "Planned: L13"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-06",
+          "text": "Check generated assets for implausible topology and incorrect relationships between parts."
+        }
+      ],
+      "defects": [
+        "Default loader drops UV0..3, NORMAL, COLOR_0, materials, skins; --attributes carries UV0..3, NORMAL, COLOR_0, verbatim glTF/OBJ materials/textures/images, and single-skin glTF rigs (JOINTS_0..1/WEIGHTS_0..1, nodes, animations) through passthrough, clean.t210/weld, and decimate.qem (A1-A9v, E1v, W1v, SK1v), while decimate.qem_vis / qem_multipart / remesh / quad / voxel / close refuse and morph targets / multi-skin / TEXCOORD_4+ / TANGENT remain omitted",
+        "glTF instancing/allocation amplification inside caps (600 B file -> 6.3 GB; D3 P3)",
+        "Tiny-scale inputs (<=1e-6 diag) overflow i64 lattice index in quad or silently return 0 faces (D4 P3)",
+        "Default non-attributes loader rejects extensionsRequired (e.g. EXT_texture_webp without L13a); --attributes accepts passthrough material/texture extensionsRequired (FYM-W1v)"
+      ]
+    },
+    {
+      "id": "pipe_clean",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "2 · Repair & Clean",
+      "subtitle": "clean.t210 · pinch · repair_mf\ncull hidden/crumbs · outer voxel",
+      "state": "main-rust",
+      "x": 534,
+      "y": 92,
+      "w": 218,
+      "h": 118,
+      "description": "Turns messy double-shelled, non-manifold AI/photogrammetry soups into clean manifold surfaces. Includes T210 shell clean (visibility drop, confetti strip, Liepa seal; carries WedgeAttrs behind run --attributes since FYM-A2 3167775), non-destructive manifold repair (D2), pinch-vertex split, component-level hidden & crumb culls (D1), and outer-shell voxel closing (L4a).",
+      "evidence": [
+        "M1 memory pass (FYM-M1hs, server measurement): 21-31M tri clean peak RSS cut 0.61-0.62x (9.9 GB -> 6.0 GB, 34/34 identity)",
+        "FYM-G7 / G7h (no-copy BVH, clean hands its arrays to the BVH; re-measured 2026-12-13): clean 205 -> 153 B/tri at 31 M (6.16 -> 4.60 GB), visibility -8 %, outputs byte-identical",
+        "D1 component cull drops 48 hidden interior parts on deltic_engine (FYM-D1, worker-reported); D2 repair_manifold yields 0 NM edges across 24/24 gallery runs (FYM-D2, worker-reported)",
+        "FYM-A2 (3167775, on main): clean.t210/weld carry per-corner UV/normal/colour/material behind --attributes via exact face-origin threading (FYM-A2v validator-verified, review pending); FYM-T37 (b2339aa) fixed k2=0 panic & min_escapes=0"
+      ],
+      "files": [
+        "crates/fymesher-core/src/clean.rs",
+        "crates/fymesher-core/src/attrs/clean.rs",
+        "crates/fymesher-core/src/multipart.rs",
+        "crates/fymesher-core/src/voxel/"
+      ],
+      "lanes": [
+        "M1",
+        "FYM-M1h",
+        "FYM-L4a",
+        "FYM-D1",
+        "FYM-D2",
+        "FYM-T37",
+        "FYM-A2",
+        "Planned: P1-solid"
+      ],
+      "defects": [
+        "clean.t210 is NOT translation/scale invariant (+1e5 offset breaks closure; D3 P2)",
+        "clean.t210 deletes large visible parts on multi-part open props (drill_press iou 0.672) & creates 45.7% slivers on open skirts (coast_rocks; Gallery #6)"
+      ]
+    },
+    {
+      "id": "pipe_analysis",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "3 · Analysis & Signals",
+      "subtitle": "info · visibility · features · sym\n+ structure / PCA / colour spikes",
+      "state": "main-rust",
+      "x": 778,
+      "y": 92,
+      "w": 218,
+      "h": 118,
+      "description": "Computes measurable properties that drive routing decisions and module inputs. On main (Rust): topology/quality (metric.info), ray-escape visibility & hidden share (analysis.visibility), dihedral & multi-ring voting creases (features.*), mirror asymmetry (metric.mirror_asym), 4-RoSy cross-field (field.cross). In Python spikes: planar_area_share, flat_dihedral_share, PCA extent ratios, curvature persistence, and CIE Lab texture colour landmarks.",
+      "evidence": [
+        "fymesher visibility on 2.6M double-shell: 380 MB RSS, exact 0.4848 inner-shell hidden area",
+        "Missing in Rust today: planar_area_share, crease35_share, pca_extents, thin_shell_thickness, self-intersections, UV/skin flags"
+      ],
+      "files": [
+        "crates/fymesher-core/src/visibility.rs",
+        "crates/fymesher-core/src/features.rs",
+        "crates/fymesher-core/src/field.rs"
+      ],
+      "lanes": [
+        "M1",
+        "M2",
+        "FYM-V1",
+        "FYM-S2",
+        "FYM-K1",
+        "FYM-U1"
+      ]
+    },
+    {
+      "id": "pipe_router",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "4 · THE ROUTER",
+      "subtitle": "Script on main: v2 18/30 closest · 15/30 rank\nv1 23/30 (in-sample) · Linear Rust · L9 planned",
+      "state": "main-rust",
+      "x": 1022,
+      "y": 92,
+      "w": 224,
+      "h": 118,
+      "description": "Core orchestrator of algorithm modules. BUILT ON MAIN: (1) Rust linear recipe executor (L1b-3/L1b-4: recipe/bind/live/exec, static typed slot bindings, liveness eviction <=+3% RSS on 2.6M tris, 21 builtin recipes); (2) Python explicit-tree router + measured selection over the CLI (FYM-RT1..RT5v: scripts/router/route.py + recipes/tree/router_v1.json, 34-arm pool, 9 CLI properties, shrunk per-model ranking, default --pick diverse round-robin over recipe families + family-diverse --widen-m 3 wave + --second-try closest within-family second try [max 2 runs; rule committed in aeb1a90 before v2; v1 +2W in-sample for rule choice, v2 +1W held-out on top of RT4's 1-bit diverse default], explained route.json branches, shared score.py visible-area + shape + static self-check guards). PLANNED IN RUST (L9): conditional when/choose, per-region claims, seam negotiation. DESIGN RULE: one explicit readable tree + measured selection — NEVER a black-box neural net.",
+      "evidence": [
+        "Out-of-family set v2 (34 arms, tree fitted on v1 only): default --pick diverse --second-try closest k=3 18W/1T/11L (22/30 pass, 183 runs, +1W held-out over --second-try off 17W/1T/12L / 21/30 / 168 runs, on top of RT4's 1-bit diverse default; k=5 17W/1T/12L; live 6/6 match; --second-try off byte-equal to main on 6/6; untuned voxel br>0.10 cost chair-damask@2496); --pick rank k=3 15W/1T/14L (17/30, 2 compW), k=5 16W/0T/14L; static 13W/0T/17L; oracle 21W/0T/9L (24/30, 6 unsolv)",
+        "Set v1 LOMO vs F2 re-scored Blender (34 arms, --widen-m 3): static 19W/2T/9L, k=3 21W/2T/7L (rank/off) -> 23W/2T/5L (closest, 26/30, 150 runs — in-sample for the rule choice), k=5 23W/2T/5L closest / 22W/1T/7L rank, oracle 25W/2T/3L (27/30, 3 unsolv); static self-checks reject 42/42 D7 broken cases (0 honest v1 arms lost; weak <=1% noise / 10% open flips / 0.95x shrink pass)",
+        "18 legacy-equivalent Rust builtins match legacy output hashes byte-for-byte; 2.6M double-shell peak RSS overhead <= +0.1% (docs/perf/router_rss_*.csv); L9 conditional/region routing NOT built in Rust yet"
+      ],
+      "files": [
+        "crates/fymesher-core/src/router/",
+        "scripts/router/route.py",
+        "scripts/router/fit_tree.py",
+        "recipes/tree/router_v1.json",
+        "docs/design/ROUTER_v03.md",
+        "docs/BEAT_BLENDER.md",
+        "docs/SPINE.md"
+      ],
+      "lanes": [
+        "L1b-1..4",
+        "FYM-T32",
+        "FYM-M1",
+        "FYM-RT1 / RT1v (main 7d16708)",
+        "FYM-I3 / FYM-RT4 / RT4v / RT5 / RT5v",
+        "GLM-D1",
+        "Planned: L9"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-06",
+          "text": "Route game assets through specialised geometry solvers, preserve the topology of recognised functions and voxel-remesh only the residual."
+        },
+        {
+          "date": "2026-12-10",
+          "text": "Accept new mathematical methods when measurements support them, but keep the router explicit rather than using a neural network."
+        }
+      ]
+    },
+    {
+      "id": "pipe_recipes",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "5 · Recipes & Modules",
+      "subtitle": "21 Rust modules · 21 builtin\n129 file recipes (6 families)",
+      "state": "main-rust",
+      "x": 1272,
+      "y": 92,
+      "w": 218,
+      "h": 118,
+      "description": "Declarative JSON recipes chain registered modules (QEM, vis-QEM, multipart QEM, guarded isotropic remesh, 4-RoSy field, Route-A quad, plus opt-in quad.quadriflow behind --features quadriflow) and external/planned function-search solvers (CSG, Templates, Ring Landmarks). Each stage declares typed input slots, provided analyses, cost, and deterministic contracts.",
+      "evidence": [
+        "Main: 21 default registered Rust modules (incl. topo.drop_hidden, voxel.remesh; +1 opt-in quad.quadriflow behind --features quadriflow) and 21 builtin recipes",
+        "File recipes on main: 46 spec (38 runnable, 8 blocked), 29 game (+4 MP1/MP1v), 26 gallery (incl. experimental quad_flow + opt-in quad_quadriflow), 16 found, 7 crowd, 5 longshot"
+      ],
+      "files": [
+        "crates/fymesher-core/src/modules/",
+        "crates/fymesher-core/recipes/",
+        "recipes/spec/"
+      ],
+      "lanes": [
+        "L1b-3",
+        "L1b-4",
+        "L5a",
+        "FYM-D1",
+        "FYM-D2",
+        "FYM-R4a",
+        "FYM-I1",
+        "FYM-QF3",
+        "GLM-C1"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Prioritise delivering a usable mesh before refining the remaining defects."
+        }
+      ]
+    },
+    {
+      "id": "pipe_glue",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "6 · Glue / Join",
+      "subtitle": "Bridge (G2) for simple gaps\nVoxel (L4b) + Seam Stitch (L10)",
+      "state": "planned",
+      "x": 1516,
+      "y": 92,
+      "w": 220,
+      "h": 118,
+      "description": "Joins solved function/template patches with residual regions into one watertight manifold output. Two complementary glues per owner 2026-12-10: (1) Bridge Solver (FYM-G2 + FYM-R5 + GLM-V1 spikes on main) fills small/planar gaps between solved loops with exact quad patterns (3-to-1, grid fill) & relaxes onto S; (2) Voxel Glue (L4a/L4b) cooks amorphous/high-hidden remainders; (3) Seam Stitch (T2 spike on main / L10 planned) welds shared seam IDs with 0 T-junctions.",
+      "evidence": [
+        "T2 binormal seam stitcher cuts helen_keller_bust mvis 59.5x (0.095 -> 0.0016, 0 T-junc, 0 NM; not watertight: 65 open edges, review R4)",
+        "L4b voxel region pull-back + L10 Rust stitch.seam (ST1-ST7 test cases) designed in ROUTER_v02, not built yet"
+      ],
+      "files": [
+        "docs/design/ROUTER_v02.md",
+        "scripts/spikes/template/"
+      ],
+      "lanes": [
+        "FYM-G2",
+        "FYM-R5",
+        "GLM-V1",
+        "FYM-T2",
+        "Planned: L4b, L10"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Reserve voxels for unstructured regions and bridge tractable gaps between solved patches with suitable faces followed by relaxation."
+        }
+      ]
+    },
+    {
+      "id": "pipe_score",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "7 · Bench-Score & Gates",
+      "subtitle": "bench-score (L2a/c) · L2b harness\nFail-closed §5.5 win rule · P1/P2",
+      "state": "main-rust",
+      "x": 1762,
+      "y": 92,
+      "w": 222,
+      "h": 118,
+      "description": "Measures every candidate against reference/clean design: visible-weighted two-sided distances (mean_vis with K=min(K_a,K_b) coverage split, haus_vis, p99), normal deviation (incl. p95), 32-view silhouette IoU, bake proxy, topology, plus native guard fields (hidden_area_share, boundary_edges, sliver_area_share, sliver_tri_share, area_out, area_ratio, back_facing_vis_share, component_coverage, bake_wrong_share from L2c + M2). Harness (scripts/bench/{run,score}.py) enforces fail-closed §5.5 comparison against per-metric best baseline.",
+      "evidence": [
+        "551 synthetic designs with exact programs + generated twins (L3; synthetic_v3 built uncalibrated; L14 calibrates new degrader runs in part)",
+        "8-model public mesh gallery (FYM-G1, 152 rows) + 10-model Beat-Blender / R4a / R4b sets",
+        "Fail-closed: real rows await §5.4 deviation guard & class-level rules 1-4, 8 (sign test, bootstrap, N>=40)"
+      ],
+      "files": [
+        "crates/fymesher-core/src/metrics.rs",
+        "crates/fymesher-cli/src/bench_score.rs",
+        "scripts/bench/run.py",
+        "scripts/bench/score.py"
+      ],
+      "lanes": [
+        "L2a",
+        "L2b",
+        "L2c",
+        "L3",
+        "FYM-G1",
+        "FYM-M2",
+        "L14",
+        "Planned: P5-check"
+      ],
+      "maths": [
+        "P1",
+        "P2"
+      ],
+      "owner_questions": [
+        "FYM-OQ-11",
+        "FYM-OQ-12"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-06",
+          "text": "Select solvers by shape because a triangle detector is poorly suited to round objects."
+        },
+        {
+          "date": "2026-12-07",
+          "text": "List unsolved mathematical problems separately from their applications to encourage independent solutions."
+        }
+      ],
+      "defects": [
+        "§5.4 deviation guard and class-level win rules (N>=40, sign test, bootstrap) not built yet",
+        "Open-sheet truths penalized by composite comparator taking watertight=true from voxel slab (P2)",
+        "bench-score assumes remeshed candidates; crafted micro-debris can game mean_vis alone (P1)",
+        "1e-14 absolute degenerate-face threshold in visibility/hidden-share is not scale-invariant (L2c P3)"
+      ]
+    },
+    {
+      "id": "pipe_output",
+      "group": "grp_pipe",
+      "layer": "pipeline",
+      "title": "8 · Output + UV/Bake",
+      "subtitle": "obj · glb · glb.vis · quad.lod_dir\nAttach -> UV (U1-U4) -> Blender Bake (scripts/bake)",
+      "state": "main-rust",
+      "x": 2010,
+      "y": 92,
+      "w": 228,
+      "h": 118,
+      "description": "4 registered output writers (obj, glb, glb.visibility, quad.lod_dir). Downstream game-delivery attach points (SPINE Pillars 3 & 4): (1) UV Unwrap attaches here alongside A1/A2/A3/A4 wedge tables — structure/colour/visibility seams (FYM-U1/U2/U3/U4 spikes on main: deterministic non-overlapping unfolded default, --fold and U4 knobs opt-in); (2) PBR Baking stays in scripted Blender (scripts/bake/: FYM-B2/B2m/B2v2 + FYM-B3/B3v 8-model study + FYM-B4/B4v validated 5-map PBR + alpha bake carrying KHR_texture_transform & TEXCOORD_1, lit vs A2 4W/0T/3L @25/10%, 3W/0T/4L @4%, unlit 4W/1T/2L, 5W/0T/2L, 5W/0T/2L) — own CPU baker stays PARKED per research verdict (UV_AND_BAKE_SOTA_2026-12.md).",
+      "evidence": [
+        "Today: default writers emit positions + triangles/quads only; opt-in --attributes steps 1-3d + A4 + A6v + A7v + A8v (passthrough FYM-A1 fb6bf56 + clean/weld FYM-A2 3167775 + decimate.qem locked with staged relaxation FYM-A3/A3v 2a3f0b9 + GLM-R9 fixes FYM-A4 f9bee38 + opt-in seam_mode=slide FYM-A5/A5v 95604d1 + audit D7 fixes FYM-A6/A6v d1663d6 + opt-in normal_creases=cost FYM-A7/A7v 872e578 + default normal_fix=repair & opt-in normals=rederive FYM-A8/A8v: slide is 7W/2T/15L vs Blender under default repair+carry [23.92 vs 26.67 dB, budgets 7/8, 5/8, 3/8] and 10W/2T/12L with opt-in normals=rederive [25.23 vs 26.67 dB])",
+        "Research verdict (FYM-R2b): no conventional baker beats careful Blender bake; own render engine out of scope",
+        "U3/U4 UV spike (re-measured FYM-U4v, out/uv_v03/): unchanged defaults 22/22 byte-identical (11/11 fewer charts, 10/11 strict shorter seams, 0 ovl @1024/4096, 39.49 dB D / 39.57 dB F); opt-in U4 knobs reach 39.94 dB mean (39.98 dB +fold) vs 39.84 Smart UV / 40.00 xatlas (wins both 3/6: water_bottle 51.47 dB; regresses boombox -1.00 dB; gas_stove still trails 39.25 vs 41.28/39.98; seams drop 10/11 -> 9/11)",
+        "Bake: scripts/bake validated in FYM-B2v2 + FYM-B3v (docs/perf/study/bake_study_v01.csv, 27/27 re-measured within 0.03 dB: unlit vs A2 4W/1T/2L, 5W/0T/2L, 5W/0T/2L [equal-face 4W/1T/1L, 5W/0T/1L, 5W/0T/1L]; our UV map B2 has no advantage over Smart UV) + FYM-B4v (5-map PBR + alpha, --orm, carries KHR_texture_transform & TEXCOORD_1, --strict on unbaked extensions; 4096 px RSS +1.46%; 7-model lit vs A2 moved from 1/0/6, 1/0/6, 2/0/5 to 4W/0T/3L, 4W/0T/3L, 3W/0T/4L; loses on traffic-cone specular/unlit, chair-damask sheen, shuttle collapse @10/4%, lantern @4%, no-basecolor obja-diane)"
+      ],
+      "files": [
+        "crates/fymesher-core/src/drivers/base_io.rs",
+        "scripts/bake/bake.py",
+        "scripts/bake/README.md",
+        "docs/research/UV_AND_BAKE_SOTA_2026-12.md",
+        "docs/SPINE.md"
+      ],
+      "lanes": [
+        "L1b-2",
+        "L1b-4",
+        "FYM-R2b",
+        "FYM-U1",
+        "FYM-U2",
+        "FYM-U3",
+        "FYM-U4/U4v",
+        "FYM-A1",
+        "FYM-A2",
+        "FYM-A3/A3v",
+        "FYM-A4",
+        "FYM-B2/B2m/B2v2 (validated)",
+        "FYM-B3/B3v (8-model study validated)",
+        "FYM-B4/B4v (PBR bake validated)"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-06",
+          "text": "Keep Blender as the baking baseline until a better method is demonstrated and investigate automatic UV layouts that detect texture reuse while preserving per-LOD texel density."
+        }
+      ]
+    }
+  ],
+  "decision_hub_nodes": [
+    {
+      "id": "dec_root",
+      "group": "grp_decision",
+      "layer": "decision",
+      "title": "Decision Tree Root · Measurable Properties",
+      "subtitle": "source_type · class · deform · tris · comps · hidden% · bnd%\nplanar% · flat_dih% · crease% · asym · pca3 · budget_band",
+      "state": "main-spike",
+      "x": 38,
+      "y": 318,
+      "w": 362,
+      "h": 88,
+      "description": "Unified routing tree merging all 14 recipes/tree/*.json files on main (134 leaves: spec 31, longshot 23, crowd 16, structure 9, uv 9, protect 8, search 7, bridge 5, rings 5, router_v1 5, multipart 4, quadriflow 4, template 4, toposcore 4 — including mechanically fitted router_v1.json and multipart_tree.json from FYM-RT1/RT2/MP1/I3, FYM-TQ5v's toposcore leaf, and FYM-A3 + FYM-B4v's uv leaves). Questions split on measurable properties: computed today (tris, components, boundary share, non-manifold, genus, hidden_area_share, crease_share, mirror_asym) and missing in Rust (planarity_share, flat_dihedral_share, pca_extents, thin_feature_share, self_intersections, UVs/skin/material flags).",
+      "evidence": [
+        "134 decision leaves on main across 14 recipes/tree/*.json files (discovered automatically by build_map.py)",
+        "Spec rules validation (FYM-R4a): 28 practitioner rules tested on 862 rows -> 10 HELD, 4 PARTIAL, 4 MIXED, 5 FAILED, 4 BLOCKED, 1 UNTESTED",
+        "Named budget table (recipes/tree/budgets.json): 24 industry entries across PS3/PS4/PC/Quest/UE5"
+      ],
+      "files": [
+        "recipes/tree/router_v1.json",
+        "recipes/tree/spec_tree.json",
+        "recipes/tree/budgets.json",
+        "docs/RECIPE_TREE_spec.md"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-S2",
+        "FYM-T2",
+        "FYM-K4",
+        "FYM-I1",
+        "FYM-M1",
+        "FYM-S3",
+        "FYM-G2",
+        "FYM-X1",
+        "GLM-C1",
+        "FYM-QF1",
+        "FYM-TQ2",
+        "FYM-TQ3",
+        "FYM-TQ5",
+        "FYM-U2",
+        "FYM-U3",
+        "FYM-U4",
+        "FYM-RT1"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "For game-ready output, prioritise recipe routing before masking and per-part recipes, benchmarking first against Blender and then other relevant tools."
+        }
+      ]
+    },
+    {
+      "id": "dec_routing_v0",
+      "group": "grp_decision",
+      "layer": "decision",
+      "title": "routing_v0 · 12 Predicates (B1/I1)",
+      "subtitle": "21W / 3T / 6L vs Blender · single 14/3/13\nFirst-match 12 rules · LOO pending",
+      "state": "main-spike",
+      "honesty_tag": "IN-SAMPLE",
+      "x": 416,
+      "y": 318,
+      "w": 274,
+      "h": 88,
+      "description": "Declarative seed routing table from FYM-B1 (merged on main in FYM-I1, 4f77973): 12 ordered first-match predicates over tris_per_component (tpc), boundary_edge_share (bnd), hidden_area_share (hid), crease_35_share (cr35), closed, comps, genus, and budget_ratio (br), falling back to game:qem_zero_crease (cw=0.5, min_angle=0). Executor does not evaluate predicates yet (awaits L9).",
+      "honesty_detail": "IN-SAMPLE WARNING (lead 2026-12-10): 12 predicates were fitted on the exact same 30 (model x budget) cells they are scored on! Single best recipe gets 14W/3T/13L (vs legacy builtin:decimate 5W/1T/24L). Needs leave-one-model-out (FYM-M1) and a fresh held-out model set before quoting 21/3/6.",
+      "evidence": [
+        "Routed (in-sample): 21W / 3T / 6L (30/30 usable, 27/30 within 5% of Oracle 20W/2T/8L)",
+        "Per-class routed: CAD 3/0/0, Thin 3/0/0, Multi-part-hidden 3/0/0, Organic 4/2/0, Scan 4/1/1, Hard-surface 4/0/5",
+        "Median perf: 0.47s / 23.7 MB vs Blender 2.15s / 391.9 MB"
+      ],
+      "routing_v0_rules": [
+        "R1_starved_open_arch_voxel: tpc<12 & bnd>=10% & cr35>=25% -> game:voxel_hi_decimate",
+        "R2_starved_hidden_voxel: (tpc<5 & hid>=10%) | (tpc<12 & hid>=20% & bnd<5%) -> game:voxel_nostall_decimate",
+        "R3_open_sheet_coarse_mid: bnd>=3% & br<=10% -> game:qem_open_boundary",
+        "R4_open_sheet_high_low_hidden: bnd>=3% & br>10% & hid<5% -> game:qem_balanced",
+        "R5_double_shell_coarse: comps<=4 & hid>=15% & br<=2% -> game:vis_qem_mild",
+        "R6_double_shell_mid_high: comps<=4 & hid>=15% & br>2% -> game:qem_balanced",
+        "R7_closed_multipart_coarse_quad: closed & comps>1 & hid>=5% & br<=2% -> builtin:remesh-quad-dominant",
+        "R8_closed_multipart_mid_vis: closed & comps>1 & hid>=5% & br<=8% -> game:vis_qem_balanced",
+        "R9_closed_cad_mid: closed & genus>0 & hid<5% & 2%<br<=10% -> game:qem_hard_nostall",
+        "R10_closed_cad_coarse: closed & genus>0 & hid<5% & br<=2% -> game:qem_balanced",
+        "R11_open_rim_scan_coarse: bnd>0.1% & br<=2% -> game:qem_open_boundary",
+        "R12_smooth_organic_coarse: closed & cr35<1% & br<=2.5% -> game:vis_drop_balanced",
+        "DEFAULT -> game:qem_zero_crease (crease_deg=60, cw=0.5, min_angle=0, max_turn=90)"
+      ],
+      "files": [
+        "recipes/game/routing_v0.json",
+        "docs/BEAT_BLENDER.md"
+      ],
+      "lanes": [
+        "FYM-B1",
+        "FYM-I1"
+      ],
+      "owner_questions": [
+        "OQ-QEM-DEFAULT"
+      ]
+    },
+    {
+      "id": "dec_arbiter",
+      "group": "grp_decision",
+      "layer": "decision",
+      "title": "Search 1 · Best-of-N Arbiter",
+      "subtitle": "OOF v2: 18/30 closest · 15/30 rank (k=3)\nv1 LOMO: 23/30 (in-sample) · capped --widen-m 3",
+      "state": "main-spike",
+      "honesty_tag": "OOF v2 18/30 (+1 RT5) · RANK 15/30",
+      "x": 706,
+      "y": 318,
+      "w": 258,
+      "h": 88,
+      "description": "Online measured selection where tree branches are uncertain: runs a shortlist of candidate recipes and keeps the one scoring best against the input under bench-score + fail-closed guards. Implemented as scripts/router/route.py (FYM-RT1..RT5v over router_v1.json, 34-arm pool, default --pick diverse round-robin over recipe families + family-diverse --widen-m 3 wave + --second-try closest within-family second try [max 2 runs], explained route.json branches, --pick rank = top-k + global-rank widening, unified score.py guards + static self-checks) alongside FYM-R4b L23/L09 prototypes. Direct embodiment of the owner rule: explicit selection, never a black-box predictor.",
+      "honesty_detail": "FYM-RT5/RT5v + RT4/RT4v + I3 eval (34-arm pool, tree + ranking_all + fit.prefilter fitted on v1 only, visible-area guard [0.80,1.25] + unified shape guard + static self-checks, capped 1-wave --widen-m 3 + --second-try closest): OUT-OF-FAMILY set v2: default closest k=3 18W/1T/11L (22/30 pass, 183 runs, +1W held-out over --second-try off 17W/1T/12L / 21/30 / 168 runs, on top of RT4's 1-bit diverse default; k=5 17W/1T/12L; live 6/6 match; --second-try off byte-equal to main on 6/6); --pick rank k=3 15W/1T/14L (17/30 pass, 2 compW), k=5 16W/0T/14L; oracle 21W/0T/9L (24/30, 6 unsolv). HONESTY CAVEATS: (1) v1 LOMO protects the tree fit, not rule B's shape, so v1 k=3 21/2/7 -> 23/2/5 (26/30, 150 runs) is in-sample for the rule choice; v2 +1W at k=3 is the held-out evidence; (2) flipping default to --pick diverse was a 1-bit selection on v2 and untuned voxel br>0.10 cost 1 v2 win (khr-chair-damask@2496).",
+      "evidence": [
+        "Out-of-family set v2 (34 arms, tree on v1 only): --pick diverse --second-try closest k=3 18W/1T/11L (22/30 pass, 183 runs, +1W held-out over off 17W/1T/12L; k=5 17W/1T/12L); --pick rank k=3 15W/1T/14L (17/30, 2 compW), k=5 16W/0T/14L; oracle 21W/0T/9L (24/30, 6 unsolv)",
+        "Set v1 LOMO vs F2 re-scored Blender: k=3 21W/2T/7L (rank/off) -> 23W/2T/5L (closest, 26/30, 150 runs, in-sample for rule choice), k=5 23W/2T/5L closest / 22W/1T/7L rank, static 19W/2T/9L, oracle 25W/2T/3L (27/30, 3 unsolv)",
+        "L23 Best-of-N (11-arm guarded oracle, in-sample): 24/30 wins (>5%) vs both QEM & Blender, med 0.597x QEM / 0.787x BL; planned Rust L9 choose step (~300-400 LOC)"
+      ],
+      "files": [
+        "scripts/router/route.py",
+        "recipes/tree/router_v1.json",
+        "recipes/tree/longshot_tree.json",
+        "scripts/longshot/"
+      ],
+      "lanes": [
+        "FYM-RT1",
+        "FYM-RT1v",
+        "FYM-I3",
+        "FYM-RT4 / RT4v",
+        "FYM-RT5 / RT5v",
+        "FYM-R4b",
+        "FYM-I1",
+        "Planned: L9"
+      ]
+    },
+    {
+      "id": "dec_mcts",
+      "group": "grp_decision",
+      "layer": "decision",
+      "title": "Search 2 · MCTS / UCT recipe search (FYM-M1)",
+      "subtitle": "Explicit recipe-prefix search · NO NN · python spike on main\n5 clean wins of 20 · exports reproduce (S3)",
+      "state": "main-spike",
+      "honesty_tag": "5 CLEAN WINS OF 20 · OFFLINE",
+      "x": 980,
+      "y": 318,
+      "w": 274,
+      "h": 88,
+      "description": "Tree search engine (scripts/search/recipe_mcts.py) searching over legal recipe prefixes (depth <= 6, slot-binding legality from Registry, discretised params + progressive widening, hand-recipe priors). Deterministic disk prefix cache shares intermediate meshes across siblings; cheap rollouts run on a 50k proxy then re-score top candidates on full mesh. Compared against Beam(4,8) and Random at equal budget, plus leave-one-model-out transfer.",
+      "honesty_detail": "On main as a python spike (scripts/search/, recipes/tree/search_tree.json, recipes/found/). Under M2+S3 guards + visual audit (GLM-R3 re-measured M1; FYM-S3/S3v ce9cc25): 5 clean wins of 20 cells vs best hand (10 clean wins vs builtin:decimate), 14 of 16 novel (found_10 = dup of game:qem_zero_crease). Exported recipes now reproduce byte-identically at their cell budget via export_contract.py (15 of 16 reproducible, 57/57 across 0.5x/1x/2x; found_16 not_reproducible on main). In-sample numbers; offline discovery engine, not a default runtime router.",
+      "evidence": [
+        "Reward R in [0,1] = 0.45*s_mv + 0.25*s_hv + 0.20*s_sil + 0.10*s_bud; R = 0.0 on ANY guard failing (fail-closed in FYM-S3 ce9cc25)",
+        "M2+S3 guards (shared score.comparative_guard_reasons()): status_ok, budget [0.50,1.05]x, manifold/watertight, hidden/bnd/sliver/ndev + p95/back_facing/bake_wrong/area_ratio/comp_cov + comparative anchor guards",
+        "Outputs explicit readable recipes (recipes/found/*.json + export_contract.json) + search_tree.json + visit stats (NO learned policy/value NN)",
+        "FYM-S3 / S3v (ce9cc25, validator re-measured after GLM-R3): 15 of 16 reproducible (57/57 byte-identical via export_contract.py), 14 novel, found-16 not_reproducible, 5 clean wins of 20 vs best hand, 20/20 mutants killed (re-review pending)",
+        "Follow-up planned: Self-Play Curriculum on degraded synthetic designs (explicit stats only)"
+      ],
+      "files": [
+        "scripts/search/recipe_mcts.py",
+        "scripts/search/reward.py",
+        "scripts/search/space.py",
+        "recipes/tree/search_tree.json",
+        "docs/RECIPE_SEARCH.md"
+      ],
+      "lanes": [
+        "FYM-M1",
+        "Planned: Self-Play Curriculum",
+        "FYM-S3",
+        "FYM-S3v"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Evaluate Monte Carlo tree search for routing."
+        },
+        {
+          "date": "2026-12-10",
+          "text": "Test self-play on simple cases before scaling up."
+        }
+      ]
+    }
+  ],
+  "decision_class_cards": [
+    {
+      "id": "cls_scan",
+      "tree_keys": [
+        "spec:scan",
+        "longshot:scan"
+      ],
+      "title": "Class: Scan (Photogrammetry)",
+      "cut": "source_type == 'scan' · tris>20M | tri | quad",
+      "state": "main-spike",
+      "x": 38,
+      "y": 428,
+      "w": 392,
+      "h": 218,
+      "summary": "Dense noisy scans: >20M pre-simplify (R20/R22); tri LODs led by R35/R17/R20/R10 + L07 sil-creases (0.78x bust); quads <=6k ok (R21/R28/quad_scan_open), >6k tris TIME OUT in route_a; L19 cluster DAG hurts static LOD (3.74x).",
+      "mini_leaves": [
+        {
+          "label": "tris > 20M pre-pass",
+          "winner": "R20[BEST] R22[OK]",
+          "status": "tested-best",
+          "leaf_id": "spec:scan.static.huge.prepass"
+        },
+        {
+          "label": "tri · hi/mid (25%/5%)",
+          "winner": "R35, R17, R20, L07[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:scan.static.tri.hi_mid"
+        },
+        {
+          "label": "tri · low (1% LOD3)",
+          "winner": "R35, R10, R20[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:scan.static.tri.low"
+        },
+        {
+          "label": "quad · <=6k tris",
+          "winner": "R21, R28, quad_scan_open[OK]",
+          "status": "tested-ok",
+          "leaf_id": "spec:scan.static.quad.mid_low"
+        },
+        {
+          "label": "quad · >6k tris",
+          "winner": "R21/R22/R28 [BAD: >60s TO]",
+          "status": "tested-bad",
+          "leaf_id": "spec:scan.static.quad.high_timeout"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "docs/RECIPE_TREE_spec.md"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-R4b",
+        "FYM-Q1"
+      ]
+    },
+    {
+      "id": "cls_sculpt",
+      "tree_keys": [
+        "spec:sculpt",
+        "template:",
+        "rings:",
+        "longshot:sculpt"
+      ],
+      "title": "Class: Sculpt / Organic / Character",
+      "cut": "deforming | riggable_quad | hidden>=10% | asym<0.01",
+      "state": "main-spike",
+      "x": 448,
+      "y": 428,
+      "w": 392,
+      "h": 218,
+      "summary": "Static organic: hidden>=10% -> R11/R32/L18 cavity; smooth/sym -> R09/R17/L07. Riggable quad (R46 blocked in Rust): routes to Template Library (T1/T2 human head/body/hand) -> Ring Landmarks (K1/K2 animals/creatures) -> Field Quad (Q1).",
+      "mini_leaves": [
+        {
+          "label": "deforming LOD0 (riggable)",
+          "winner": "R46[BLK] -> T1/T2 Templates + K1/K2 Rings",
+          "status": "blocked",
+          "leaf_id": "spec:sculpt.deforming.lod0"
+        },
+        {
+          "label": "deforming LOD1-3",
+          "winner": "R45 halving [BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:sculpt.deforming.lods"
+        },
+        {
+          "label": "static · hidden >= 10%",
+          "winner": "R11, R32, L18[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:sculpt.static.hidden.all"
+        },
+        {
+          "label": "static tri · asym < 0.01",
+          "winner": "R09, R17, L07[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:sculpt.static.tri.sym"
+        },
+        {
+          "label": "quad <=6k vs >6k",
+          "winner": "R28/R23[OK] | >6k [BAD: TO]",
+          "status": "tested-ok",
+          "leaf_id": "spec:sculpt.static.quad.mid_low"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "recipes/tree/template_tree.json",
+        "recipes/tree/rings_tree.json"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-T1",
+        "FYM-T2",
+        "FYM-K1",
+        "FYM-K2"
+      ]
+    },
+    {
+      "id": "cls_cad",
+      "tree_keys": [
+        "spec:cad",
+        "structure:single",
+        "longshot:cad"
+      ],
+      "title": "Class: CAD / Hard-Surface",
+      "cut": "planar>=50% | flat_dih<25% (noisy) | expl>=70%",
+      "state": "main-spike",
+      "x": 858,
+      "y": 428,
+      "w": 396,
+      "h": 218,
+      "summary": "Split by surface condition: noisy/voxelized analytic CAD (flat_dih<25%, expl>=70%) -> Structure CSG S2 (9/11 r2 min wins, med 5.95x); clean sharp CAD -> QEM R02/R09/L07 (beats S2 6-8x on gopro_clamp); fillets/spheres -> voxel; cyl R42 & UV-seam R43 blocked.",
+      "mini_leaves": [
+        {
+          "label": "noisy CAD (flat<25%, expl>=70%)",
+          "winner": "S2 structure_arm [BEST 5.95x]",
+          "status": "tested-best",
+          "leaf_id": "structure:leaf_structure_emit_low_budget"
+        },
+        {
+          "label": "clean CAD / planar >= 50%",
+          "winner": "R02, R09, L07, decimate [BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:cad.planar.all"
+        },
+        {
+          "label": "smooth sphere / fillet_box",
+          "winner": "builtin:voxel [BEST]",
+          "status": "tested-best",
+          "leaf_id": "structure:leaf_smooth_or_fillet_fallback"
+        },
+        {
+          "label": "slivers > 5% / NURBS",
+          "winner": "R26/R27/R33 [BAD: stalls]",
+          "status": "tested-bad",
+          "leaf_id": "spec:cad.slivers.all"
+        },
+        {
+          "label": "cyl fit / hard@UV-seam",
+          "winner": "R42[BLK] · R43[BLK]",
+          "status": "blocked",
+          "leaf_id": "spec:cad.cylinder"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "recipes/tree/structure_tree.json"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-S2",
+        "FYM-R4b"
+      ]
+    },
+    {
+      "id": "cls_kitbash",
+      "tree_keys": [
+        "spec:kitbash",
+        "structure:multipart",
+        "longshot:kitbash"
+      ],
+      "title": "Class: Kitbash / Multi-Part",
+      "cut": "comps>=20 | hid>=10% | tpc<12 | genus>=10",
+      "state": "main-rust",
+      "x": 38,
+      "y": 664,
+      "w": 392,
+      "h": 218,
+      "summary": "High-genus/thin spoked parts -> DO NOT VOXEL (R09/R02). NM+UV -> R10 border lock. Hidden>=10% / comps>=20 -> D1 game-multipart (hits exact 1.00x budget), R11/R32 at hi/mid, voxel/L01 alpha-wrap (0.12x helmet)/L04 offset-iso (0.57x bldg)/L22 voxel-sharp at 1%.",
+      "mini_leaves": [
+        {
+          "label": "thin / genus >= 10 (NO VOXEL)",
+          "winner": "R09, R02, R05[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:kitbash.thin_genus"
+        },
+        {
+          "label": "non-manifold + UVs survive",
+          "winner": "R10[BEST] · R34[BAD]",
+          "status": "tested-best",
+          "leaf_id": "spec:kitbash.nonmanifold_uv"
+        },
+        {
+          "label": "hid>=10% · hi/mid (25%/5%)",
+          "winner": "D1 game-multipart, R11, R32[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:kitbash.hidden.high"
+        },
+        {
+          "label": "hid>=10% · low 1% / far",
+          "winner": "voxel, L01(0.12x), L04(0.57x), L22",
+          "status": "tested-best",
+          "leaf_id": "spec:kitbash.hidden.low"
+        },
+        {
+          "label": "far HLOD impostor",
+          "winner": "R38 [BLK: impostor+bake]",
+          "status": "blocked",
+          "leaf_id": "spec:kitbash.hidden.low"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "recipes/tree/structure_tree.json",
+        "crates/fymesher-core/recipes/game_multipart.json"
+      ],
+      "lanes": [
+        "FYM-D1",
+        "FYM-R4a",
+        "FYM-R4b",
+        "FYM-S2"
+      ]
+    },
+    {
+      "id": "cls_thin",
+      "tree_keys": [
+        "spec:thin",
+        "longshot:thin"
+      ],
+      "title": "Class: Thin-Sheet / Foliage / Hair",
+      "cut": "bnd > 2% · NEVER clean.t210 or voxel!",
+      "state": "main-spike",
+      "x": 448,
+      "y": 664,
+      "w": 392,
+      "h": 218,
+      "summary": "Open thin sheets (cloth, leaves): NEVER route to clean.t210 or voxel (shreds cloth to 97 deg ndev!). Mesh LODs 25%/5%/1% -> R35/R36/R10/R13 + L07 sil-creases (0.63-0.82x). Far billboard <=12t (R38/R39/L13) and hair cards (R40/R41) are BLOCKED.",
+      "mini_leaves": [
+        {
+          "label": "foliage / cloth mesh LODs",
+          "winner": "R35, R36, R10, L07[BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:thin.foliage.mesh"
+        },
+        {
+          "label": "SDF thickness weights",
+          "winner": "L17[OK] (0.94-0.97x QEM)",
+          "status": "tested-ok",
+          "leaf_id": "longshot:leaf_thin_lod01"
+        },
+        {
+          "label": "far billboard (<=12 tris)",
+          "winner": "R38, R39, L13/14 [BLK: bake]",
+          "status": "blocked",
+          "leaf_id": "spec:thin.foliage.far"
+        },
+        {
+          "label": "hair cards (scalp/facial)",
+          "winner": "R40, R41 [BLK: card-aware]",
+          "status": "blocked",
+          "leaf_id": "spec:thin.hair"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "docs/GALLERY.md"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-R4b",
+        "FYM-G1"
+      ]
+    },
+    {
+      "id": "cls_authored",
+      "tree_keys": [
+        "spec:authored",
+        "longshot:authored"
+      ],
+      "title": "Class: Authored Low-Poly / Prop",
+      "cut": "tris<=50 | subdiv | modular | crease>20% | Nanite",
+      "state": "main-spike",
+      "x": 858,
+      "y": 664,
+      "w": 396,
+      "h": 218,
+      "summary": "Trivial <=50t -> SKIP (Rule 25). Subdivided grid -> R18 BLOCKED. Modular/multi-mat -> R10 border lock. Faceted >20% crease -> R09 permissive QEM. Generic static prop -> R02/L07 (R04/R06/R07 partial: missing max-error stop); last LOD ~100t -> R44.",
+      "mini_leaves": [
+        {
+          "label": "trivial (tris <= 50)",
+          "winner": "SKIP (R04) [BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:authored.trivial"
+        },
+        {
+          "label": "modular / terrain / multi-mat",
+          "winner": "R10 border-lock [BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:authored.modular"
+        },
+        {
+          "label": "faceted (crease > 20%)",
+          "winner": "R09 weld+permissive [BEST]",
+          "status": "tested-best",
+          "leaf_id": "spec:authored.faceted"
+        },
+        {
+          "label": "generic prop / last ~100t",
+          "winner": "R02, L07, R44 [BEST] · L27[OK]",
+          "status": "tested-best",
+          "leaf_id": "spec:authored.static.screen"
+        },
+        {
+          "label": "subdiv grid / UE5 Nanite",
+          "winner": "R18[BLK] · R12/R14[BAD]",
+          "status": "blocked",
+          "leaf_id": "spec:authored.subdiv"
+        }
+      ],
+      "files": [
+        "recipes/tree/spec_tree.json",
+        "docs/RECIPE_TREE_spec.md"
+      ],
+      "lanes": [
+        "FYM-R4a",
+        "FYM-R4b"
+      ]
+    }
+  ],
+  "function_search_nodes": [
+    {
+      "id": "fs_csg",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "CSG Program Search (FYM-S1/S1b/S2)",
+      "subtitle": "In: noisy CAD · Emits: box/cyl/extr/rev/sym/rep\nGate: planar>=15%, flat<25%, expl>=70%, |draft|<=2h",
+      "state": "main-spike",
+      "x": 1312,
+      "y": 318,
+      "w": 452,
+      "h": 116,
+      "description": "Inverse-CSG + widened geometric detectors (global symmetry planes, congruent component repetition/instancing, surface of revolution, planar slabs). Emits exact watertight modeller topology via manifold3d Booleans at budget. Declines cleanly on organic/stones/taper -> delegates unexplained residual to Voxel/QEM glue. Rust port planned as structure.analyse + structure.emit (L6a-c, L7, L8, L8r).",
+      "io_contract": {
+        "in": "Noisy/voxelized/AI mesh (+ optional Visibility / Features)",
+        "out": "Watertight CSG program mesh (box 12t, cyl 4n-4, extr 4m-4, rev 2mn) + symmetry/instance transforms + guides.json",
+        "gate": "planar>=15%, flat_dihedral<25% (or >=98% clean CAD), visible explained>=70%, |draft|<=2h",
+        "glue": "Voxel Glue (residual / declined) or Bridge Glue (term fillets)"
+      },
+      "evidence": [
+        "Synthetic r2 min: 9/11 wins vs clean design, med 5.95x lower mvis (max 105.1x double_shell 12t, 40.6x blind_pocket 28t, 25.6x box 20t)",
+        "r0 min: 10/11 wins (med 9.34x); 0 false positives on stone/stone2/taper_hex/nerdy_bear/lincoln_mask",
+        "Real gallery: gopro_clamp 84.4% explained (loses 6-8x to QEM); deltic_engine 39.1% repeated tris (23/24 parts); flight_helmet 1% wins (0.00722 vs voxel 0.00772)"
+      ],
+      "files": [
+        "scripts/spikes/structure/structure_arm.py",
+        "scripts/spikes/structure/emit_mesh.py",
+        "docs/research/STRUCTURE_SPIKE_v03.md",
+        "recipes/tree/structure_tree.json"
+      ],
+      "lanes": [
+        "FYM-S1",
+        "FYM-S1b",
+        "FYM-S2",
+        "Planned: L6a-c, L7, L8, L8r"
+      ],
+      "owner_questions": [
+        "OQ-CSG-BACKEND"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Continue searching for mathematical and geometric functions in mesh topology and volume."
+        },
+        {
+          "date": "2026-12-10",
+          "text": "Explore function search as a more robust analogue of field-based quad remeshing, which cuts along feature curves, smooths a vector field, solves a UV parametrisation with integer variables and extracts a grid mesh."
+        }
+      ]
+    },
+    {
+      "id": "fs_sweeps",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "Deformed Sweeps (P3) & 4D Lifting (P4)",
+      "subtitle": "In: curved limbs/organic · Emits: RMF sweeps / R^4..6 grid\nGate: MDL vs quadric null · Checked (GLM-P1), unbuilt",
+      "state": "planned",
+      "honesty_tag": "THEORY CHECKED (GLM-P1) · UNBUILT",
+      "x": 1786,
+      "y": 318,
+      "w": 452,
+      "h": 116,
+      "description": "Extends function search beyond rigid CAD into organic forms: generalized cylinders / RMF profile sweeps along curved spines with scale/twist + junction cubes at branches (P3), and higher-dimensional R^4..R^6 lattice embeddings where quad singularities vanish (P4). Also future launchpad idea: NeDO inverse deformation energy.",
+      "io_contract": {
+        "in": "Organic surface with tubular limbs / curved lobes / branches",
+        "out": "Parametric sweep quad grid (arc-length x spine) + junction cubes (P3) or lifted lattice grid (P4)",
+        "gate": "MDL < quadric null + decline rules (P3 4-gate rule refuted in GLM-P1; needs revision before code)",
+        "glue": "Bridge Glue (limb-to-torso seams) or Ring Landmarks (limbs + head)"
+      },
+      "evidence": [
+        "P3 checked numerically in GLM-P1 (2026-12-10, usable with corrections): Theorem 1, RMF holonomy & Jacobian confirmed; 'conformal', 'subdivision-stable', 'scale-invariant' & 4-gate rule refuted; not benchmarked on real meshes",
+        "P4 checked numerically in GLM-P1 (2026-12-10, usable with corrections): Pluecker norm, generic-position budget law, dichotomy & constructions confirmed; tie rule missing and 'expands over R^3' overstated",
+        "Future launchpad (IDEA): NeDO (110K-param unsupervised deformable energy solver with penetration truncation)"
+      ],
+      "files": [
+        "docs/SPINE.md"
+      ],
+      "lanes": [
+        "PROBLEM-P3-carbon",
+        "PROBLEM-P4-carbon",
+        "GLM-P1",
+        "Planned: S-lanes (deformed sweep)",
+        "Idea: NeDO"
+      ],
+      "maths": [
+        "P3",
+        "P4"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Explore fractal functions with deformers for organic shapes and 4D representations for producing 3D quad meshes."
+        }
+      ]
+    },
+    {
+      "id": "fs_rings",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "Ring Landmarks + Ring Mesher v2 / v3 (K1 · K3/K4 main)",
+      "subtitle": "In: animal/creature heads · Emits: rings+spokes+poles\nv2: global edge-count quantisation · v3: per-patch fills, relax, genus cuts",
+      "state": "main-spike",
+      "x": 1312,
+      "y": 450,
+      "w": 452,
+      "h": 116,
+      "description": "General species-agnostic organic topology solver without a template: extracts sockets (eyes, mouth) & protrusions (ears, horns, snout, limbs) via multi-scale heat-diffused mean curvature + visibility depth + SDF + 0D persistence + trimmed symmetry ICP. Builds concentric rings + spokes + poles at Morse saddles. K1 emits an all-quad Reeb mesh; K2 (2b4c02e, merged negative result) showed rings-as-guides do not hold loops in quad.route_a. Ring mesher v2 and v3 (FYM-K3 + K4, 913af0d) are on main as python spikes: global integer edge-count quantisation with mirroring, then per-patch 2D conformal fills, global relax, a sizing field and genus cuts. Still spikes, no Rust stage.",
+      "io_contract": {
+        "in": "Organic / animal / creature mesh (pca3 >= 0.10, planar < 35%, not machined CAD)",
+        "out": "K1/K3/K4: 100% pure-quad mesh (valence {3,4,5}); K2 (negative result): guides.json did not preserve loops in route_a",
+        "gate": "pca3>=0.10, planar<35%, >=2 bilateral/midline persistent landmarks; declines CAD/rocks",
+        "glue": "K3/K4 global MILP quantisation + Bridge Glue (3-to-1 reducers)"
+      },
+      "evidence": [
+        "K1: 7/7 positives accepted, 2/2 negatives declined (gopro_clamp, coast_rocks), 0 crashes (succeeds where raw Blender QuadriFlow cancelled on spar3d_fox — its <1e-4 short-edge pre-check on mesh data; with the mesh data scaled x1000 QuadriFlow runs; re-measured, review R2)",
+        "K1: 100% pure quads, 0 NM edges, 3.3-3.9% irregular verts (3x-12x better than fymesher_qd), SJ 0.815-0.868 in 7-19s (FYM-K1, worker-reported)",
+        "K3 (913af0d, re-measured GLM-R2): budget within [-6.9%, +5.5%] on 21/21, 100% pure quad, 0 NM (but ~half landmark hits encircle; exact symmetry 2/7). K4 (913af0d, worker-reported, unreviewed): fails 4/5 stated targets at 5k, passes symmetry, declines genus>0 (nerdy_bear). P5 checked in GLM-P1 (usable with corrections)."
+      ],
+      "files": [
+        "scripts/spikes/rings/rings_arm.py",
+        "docs/research/RINGS_SPIKE_v01.md",
+        "recipes/tree/rings_tree.json",
+        "docs/research/RINGS_MESHER_v02.md",
+        "docs/research/RINGS_MESHER_v03.md"
+      ],
+      "lanes": [
+        "FYM-K1",
+        "FYM-K2 (neg)",
+        "FYM-K3",
+        "FYM-K4",
+        "PROBLEM-P5-carbon"
+      ],
+      "maths": [
+        "P5"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Generalise landmark-based topology to animal heads by placing edge rings around features such as eyes and mouths."
+        }
+      ],
+      "defects": [
+        "K1 monotonic circumference (n_out = n_L + n_R) bunched foreheads; K3/K4 global MILP + 2D conformal fills address budget/bunching, while static mvis still trails QuadriFlow on scans (and K4 declines genus>0 nerdy_bear)",
+        "Pure geometry misses closed human eyelids/lips (helen_bust 1/4 GT) -> route human heads to T1/T2 templates first"
+      ],
+      "honesty_tag": "MAIN · PYTHON SPIKES"
+    },
+    {
+      "id": "fs_templates",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "Template Library (T1 + T2 · 9 templates · on main)",
+      "subtitle": "In: riggable_quad · Emits: 9 settled 3-LOD quad meshes\nGate: PCA+N-ICP+str95<=1.48+sym · 0/27 misclass · ICT MIT notice carried",
+      "state": "main-spike",
+      "honesty_tag": "MAIN · PYTHON SPIKE",
+      "x": 1786,
+      "y": 450,
+      "w": 452,
+      "h": 116,
+      "description": "Treats settled artist topology as a parametric function: template(shape, pose) + residual. T1 (on main) proved landmark-free human head (ICT-FaceKit MIT) & body (MakeHuman CC0) fitting via 24-start SO(3) PCA -> PCA/LBS -> Amberg N-ICP. T2 (templates/ on main, licence notices and sources recorded in GLM-D2) expands to a 9-template committed pure-quad library (5.8 MB total, all MIT/CC0-1.0) + binormal seam stitcher (not watertight: 65 open edges on helen_keller 6k; review R4).",
+      "io_contract": {
+        "in": "Mesh requesting target_topology == 'riggable_quad' passing manifest PCA/comp/boundary pre-filter",
+        "out": "100% pure-quad 3-LOD mesh with semantic animation loops (vertex-nested LODs only in the 2 procedural primitives; the 7 organic templates have a nearest-vertex map) + seam-stitched remainder (not watertight: 65 open edges on helen_keller 6k) (re-measured, review R4)",
+        "gate": "param/final core cov, edge_stretch_p95<=1.48, start_margin>=1.08, local_sym_p85<=0.038, nose/mouth relief",
+        "glue": "Bridge / Seam Stitch (T2 stitch.py + remesh-budget remainder; 0 T-junc) or Ring Landmarks K1 if declined"
+      },
+      "evidence": [
+        "T2 confusion (27 models: 16 pub + 11 syn): 0/27 cross-class misclassifications, 0/9 OOD false accepts, 3/3 real exact hits, 10/11 syn hits",
+        "T2 stitching fixes T1 busts: helen_keller mvis 0.095 -> 0.00159 (59.5x better, iou 0.950), lincoln_mask 0.026 -> 0.00354 (7.4x), 0 T-junc, 0 NM; 65 open edges on the helen_keller stitch, not watertight (re-measured, review R4)",
+        "Loses 4-10x to QEM on static error -> strictly gated to riggable_quad; 0/4 real cross-species quadruped hits (route animals to K1)"
+      ],
+      "templates": [
+        {
+          "id": "human_head",
+          "class": "human_head",
+          "licence": "MIT",
+          "source": "ICT-FaceKit",
+          "lods": "1,184 / 2,998 / 11,144 Q",
+          "size": "900 KB"
+        },
+        {
+          "id": "human_body",
+          "class": "human_body",
+          "licence": "CC0-1.0",
+          "source": "MakeHuman base",
+          "lods": "1,448 / 3,688 / 13,378 Q",
+          "size": "1.4 MB"
+        },
+        {
+          "id": "hand",
+          "class": "hand",
+          "licence": "CC0-1.0",
+          "source": "Blender Studio HBM",
+          "lods": "682 / 1,290 / 3,298 Q",
+          "size": "364 KB"
+        },
+        {
+          "id": "stylized_head",
+          "class": "stylized_head",
+          "licence": "CC0-1.0",
+          "source": "Blender Studio HBM",
+          "lods": "658 / 1,602 / 4,062 Q",
+          "size": "436 KB"
+        },
+        {
+          "id": "quadruped_body",
+          "class": "quadruped_body",
+          "licence": "CC0-1.0",
+          "source": "OGA rigged-horse",
+          "lods": "2,344 / 4,194 / 7,400 Q",
+          "size": "1.1 MB"
+        },
+        {
+          "id": "animal_head",
+          "class": "animal_head",
+          "licence": "CC0-1.0",
+          "source": "OGA rigged-horse",
+          "lods": "1,266 / 2,382 / 4,262 Q",
+          "size": "536 KB"
+        },
+        {
+          "id": "foot",
+          "class": "foot",
+          "licence": "CC0-1.0",
+          "source": "Blender Studio HBM",
+          "lods": "1,224 / 2,788 / 5,952 Q",
+          "size": "592 KB"
+        },
+        {
+          "id": "primitive_capsule",
+          "class": "primitive_capsule",
+          "licence": "CC0-1.0",
+          "source": "Procedural",
+          "lods": "160 / 640 / 2,560 Q",
+          "size": "208 KB"
+        },
+        {
+          "id": "primitive_rounded_box",
+          "class": "primitive_rounded_box",
+          "licence": "CC0-1.0",
+          "source": "Procedural",
+          "lods": "216 / 864 / 3,456 Q",
+          "size": "276 KB"
+        }
+      ],
+      "files": [
+        "scripts/spikes/template/template_arm.py",
+        "docs/research/TEMPLATE_SPIKE_v01.md",
+        "docs/research/TEMPLATE_LIBRARY_v0.md",
+        "recipes/tree/template_tree.json",
+        "templates/index.json"
+      ],
+      "lanes": [
+        "FYM-T1",
+        "FYM-T2",
+        "GLM-D2"
+      ],
+      "owner_questions": [
+        "OQ-T2-SCOPE"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Investigate recognising human heads and bodies as parametric shapes with established topology."
+        },
+        {
+          "date": "2026-12-10",
+          "text": "Maintain a library of reusable templates."
+        }
+      ],
+      "defects": [
+        "15-30% of stitched seam triangles show dot < -0.15 along sharp 90 deg plaster rims (T2 stitch.py)",
+        "poseable_hand excess forearm cuff not clipped when unexp<=15% (haus=0.238)"
+      ]
+    },
+    {
+      "id": "fs_uv",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "UV Plan & Opt-In Folding (U1..U4)",
+      "subtitle": "Default: UNFOLDED, non-overlapping (11/11) · --fold & U4 opt-in\nU4v re-measured · default 2/6, opt-in U4 3/6 PSNR",
+      "state": "main-spike",
+      "honesty_tag": "U4 OPT-IN · PSNR MIXED (3/6)",
+      "x": 1312,
+      "y": 582,
+      "w": 452,
+      "h": 116,
+      "description": "Turns found structure (S2 primitives/symmetry/repetition, K1 landmark rings, T1 templates) + visibility + colour edges into artist-grade UV seams and charts. OWNER RULE (2026-12-10): default output is a plain non-overlapping UV map; island stacking/folding (--fold) is OPT-IN. Round 3 (FYM-U4 / U4v, out/uv_v03/): all 7 bake-quality knobs (--pack-split-rounds, --area-relax-iters, --max-area-p95, --pack-grid-res, --pack-rotations) stay opt-in (defaults 22/22 byte-identical to 21ecde4). Exact SAT self-overlap rollback in relax_area yields 0 overlap @1024/4096 on 44/44 runs and 3/3 bit-identical repeats on 33/33. Opt-in U4 raises 6-model mean PSNR 39.49 -> 39.94 dB (beats Smart UV 39.84, -0.06 behind xatlas 40.00; wins both 3/6) but regresses boombox -1.00 dB, leaves gas_stove behind, and drops shorter seams 10/11 -> 9/11.",
+      "io_contract": {
+        "in": "Mesh + S2/K1/T1 structure + Visibility + optional baseColor texture",
+        "out": "Deterministic non-overlapping UV map by default (raw reuse 1.0000, 0 overlap @1024/4096, 0 strict flips, 8-16px gap); opt-in U4 knobs improve low-pack props (water_bottle +3.42 dB); with --fold: symmetric/repeated charts stacked (+ optional --fold-offset-u)",
+        "gate": "Global 1024^2/4096^2 raster + exact adjacent-interior SAT + relax_area SAT rollback verifies 0 unintended overlap, 0 strict flips, [0,1] bounds, >=4px gap; --fold gated by CIE Lab percentiles + worst-connected-region (dE>15, area<=0.02%)",
+        "glue": "Attaches to Output Writers (A1/A2/A3 wedge tables on main) -> Blender PBR Bake (scripts/bake, FYM-B4v validated: 5-map PBR + alpha, lit vs A2 4W/0T/3L @25/10%, 3W/0T/4L @4%)"
+      },
+      "evidence": [
+        "U4v Round 3 re-measured on 11 models x 6 arms (out/uv_v03/, validator FYM-U4v, review pending): defaults unchanged & 22/22 SHA-256 byte-identical to 21ecde4; 0 ovl @1024/4096 & 0 flips on 44/44 ours runs, gap 8-16 px, 3/3 bit-identical on 33/33",
+        "U4v opt-in knobs (--pack-split-rounds 3 --area-relax-iters 60 --area-relax-angle-cap 1.5 --max-area-p95 1.8): 6-model 8-view PSNR 39.49 -> 39.94 dB (+0.45 dB; +fold 39.98 dB) vs 39.84 Smart UV / 40.00 xatlas; beats both on 3/6 (water_bottle 51.47 dB [+3.42], lincoln_mask 44.84, spar3d_fox 39.04)",
+        "U4v trade-offs: fewer charts still 11/11 (11W/0T/0L); shorter seams drop 10/11 -> 9/11 vs Smart UV (syn_box_boss 8.29 vs 7.94, syn_l_extrusion 7.01 vs 6.63; still 11/11 vs xatlas); boombox regresses -1.00 dB (38.38 -> 37.38, ang 1.140 -> 1.345); gas_stove trails (39.25 vs 41.28/39.98)",
+        "U3v/U4v opt-in --fold raw reuse unchanged (22/22 identical): 1.9921x syn_face, 1.9534x syn_l_extrusion, 1.7690x syn_box_boss, 1.2149x gopro_clamp, 1.0302x milk_truck wheels (logos/asymmetry refused)"
+      ],
+      "files": [
+        "scripts/spikes/uv/",
+        "docs/research/UV_SPIKE_v01.md",
+        "recipes/tree/uv_tree.json"
+      ],
+      "lanes": [
+        "FYM-U1",
+        "FYM-U2",
+        "GLM-R7 (review of U2)",
+        "FYM-U3 / U3v (main 75094df)",
+        "FYM-U4 / U4v (validated, review pending)",
+        "Planned: P6-uv"
+      ],
+      "owner_questions": [
+        "OQ-UV-BISECT"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Keep folding opt-in as a texture-space optimisation."
+        }
+      ],
+      "defects": [
+        "Unchanged default PSNR stays below both baselines (39.49 dB D / 39.57 dB F vs 39.84 Smart UV / 40.00 xatlas, 2/6 wins); opt-in U4 reaches 39.94 dB (beats Smart UV, -0.06 behind xatlas, 3/6 wins) but regresses boombox -1.00 dB (angle shear 1.140->1.345) and still trails on gas_stove (39.25 vs 41.28/39.98)",
+        "Pack-splitting cuts clean planar CAD primitives when enabled globally (syn_box_boss 7.07->8.29 vs Smart UV 7.94; syn_l_extrusion 6.63->7.01 vs 6.63) and runs ~1.7-2.6x slower",
+        "CAD triangles spanning exact symmetry planes without bisection shatter under --fold (gopro_clamp 26 -> 312 charts, 28.7% pack, 1.2149x reuse)"
+      ]
+    },
+    {
+      "id": "fs_colour",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "Texture Colour as Landmark (FYM-U1..U3 main)",
+      "subtitle": "In: baseColor texture · Emits: CIE Lab colour edges\n100% colour-only on boombox/bottle · 91% on fox",
+      "state": "main-spike",
+      "honesty_tag": "MAIN · PYTHON SPIKE",
+      "x": 1786,
+      "y": 582,
+      "w": 452,
+      "h": 116,
+      "description": "Extracts CIE Lab colour discontinuities from embedded baseColor textures to locate landmarks invisible to pure geometry (painted eyes, logos, speaker rings, stripes, panel seams). Feeds invisible seam routing in UV Plan (U1..U3) and directly fills Ring Landmarks (K1)'s blind spot on smooth painted features.",
+      "io_contract": {
+        "in": "Mesh with embedded baseColor texture (UV0 + image)",
+        "out": "CIE Lab dE colour edges & compact colour-only landmark loops",
+        "gate": "CIE Lab dE threshold; skips monochrome/untextured assets cleanly",
+        "glue": "Feeds UV Plan seams (U1..U3), texture-congruence fold gate, and future Ring Landmarks (K1/K2)"
+      },
+      "evidence": [
+        "100% colour-only landmarks on boombox (22: speakers/buttons, mean dE 31.4) & water_bottle (8: logo/stripes, dE 18.3) (FYM-U1, worker-reported)",
+        "91.2% colour-only on spar3d_fox (6: eyes, dark nose, fur border, dE 30.3) (FYM-U1, worker-reported)",
+        "Routes 41.4% (water_bottle), 37.3% (milk_truck), 21.1% (spar3d_fox), 20.6% (boombox), 11.9% (gas_stove) of default UV seam length onto colour borders (FYM-U3v, 75094df, validator re-measured)"
+      ],
+      "files": [
+        "scripts/spikes/uv/",
+        "docs/research/UV_SPIKE_v01.md"
+      ],
+      "lanes": [
+        "FYM-U1",
+        "FYM-U2",
+        "FYM-U3",
+        "FYM-A1 / A2"
+      ],
+      "owner_quotes": [
+        {
+          "date": "2026-12-10",
+          "text": "Use colour transitions on textured meshes as additional landmark cues."
+        }
+      ]
+    },
+    {
+      "id": "fs_bridge",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "GLUE A · Bridge Solver & Topology Rules",
+      "subtitle": "FYM-G2 + R5 + GLM-V1 (main spikes) · L10 planned\nIn: boundary loops n_1..n_k -> quad patterns + relax",
+      "state": "main-spike",
+      "honesty_tag": "MAIN · PYTHON SPIKES",
+      "x": 1312,
+      "y": 732,
+      "w": 452,
+      "h": 146,
+      "description": "Solves simple/planar/small gaps between already-meshed quad regions (templates, rings, CSG terms). Given boundary loops with fixed vertex counts n_1..n_k, searches a machine-readable vocabulary of quad patterns distilled from topologyguides.com (FYM-R5: 3-to-1, 4-to-2, 5-to-3, 2-to-1 reducers, grid fill, annulus, n-gon fills) via small integer search / MILP minimising irregular vertices, embeds harmonically, and relaxes onto S with 0 T-junctions. Declines complex/amorphous gaps -> Voxel Glue.",
+      "io_contract": {
+        "in": "Original surface S + open boundary loops (n_1..n_k) of solved quad patches + simple gap G",
+        "out": "Watertight all-quad fill (or min 1 tri on odd parity) matching boundary vertices bit-exact, relaxed onto S",
+        "gate": "Simple gap (k=2..6 sides, bounded curvature/size, even boundary sum); declines complex -> Voxel Glue",
+        "glue": "Pairs with L10 stitch.seam (join by seam ID, never position)"
+      },
+      "evidence": [
+        "FYM-G2 (755dfa1, re-measured GLM-D2): 300/300 random k-sided holes pass independent Euler/manifold checks; lincoln band 1.06x vs Blender bridge (0.00193 vs 0.00205, 32/309 quads flipped)",
+        "FYM-R5 (b1d4354) + GLM-V1 (6de3524): 45 rule cards, 8 laws, 38 machine-checked quad patterns + parametric pattern library",
+        "Core laws: even boundary edge sum; Euler sum(4-val) invariant; flow redirection requires 3-5 pole pairs (Rust stitch.bridge / L10 not built)"
+      ],
+      "files": [
+        "scripts/spikes/bridge/",
+        "scripts/spikes/bridge_patterns/",
+        "recipes/tree/topology_rules.json",
+        "recipes/tree/bridge_tree.json",
+        "docs/research/BRIDGE_SPIKE_v01.md"
+      ],
+      "lanes": [
+        "FYM-G2",
+        "FYM-R5",
+        "GLM-V1",
+        "GLM-D2",
+        "Planned: L10"
+      ]
+    },
+    {
+      "id": "fs_voxel_glue",
+      "group": "grp_funcsearch",
+      "layer": "funcsearch",
+      "title": "GLUE B · Voxel Glue (Amorphous Remainder)",
+      "subtitle": "L4a CLI + voxel.remesh (main) · L4b Region (plan)\nOuter-shell SDF + Surface Nets + QEM · always WT",
+      "state": "main-rust",
+      "x": 1786,
+      "y": 732,
+      "w": 452,
+      "h": 146,
+      "description": "Universal watertight fallback for amorphous blobs, high-hidden double shells, broken soups, and any region declined by CSG / Templates / Rings / Bridge Solver. 3-axis signed-winding vote -> sparse 8^3 brick SDF -> exterior flood -> surface nets -> guarded projection (0 guard-made intersections) -> QEM ladder. L4b (planned) adds pull-back region mode to meet fixed solved seams.",
+      "io_contract": {
+        "in": "Any closed/double-shell/soup mesh or declined residual region",
+        "out": "Closed, outward, edge-manifold watertight triangle mesh (or multi-LOD ladder) with 0 hidden inner shells",
+        "gate": "3 memory bounds (max_faces 20M, max_crossings 3e8, surface cells); MUST decline single-sided thin sheets & high-genus thin spokes",
+        "glue": "Whole-asset fallback today (fymesher voxel); L4b region fallback + L10 stitch planned"
+      },
+      "evidence": [
+        "Double-shell 2.6M: hidden area 48.5% -> 0%, peak 400 MB, 14.3s; 0.38-0.57x error where QEM stalls",
+        "Gallery 2%: hollows flight_helmet (30.7% -> 5.9% hid) & deltic_engine (39.7% -> 9.0% hid)",
+        "R4b L22 voxel --sharp: flight_helmet 1% 0.13x min (best 13.4 deg ndev, 0.45s)"
+      ],
+      "files": [
+        "crates/fymesher-core/src/voxel/",
+        "crates/fymesher-core/src/modules/voxel.rs"
+      ],
+      "lanes": [
+        "FYM-L4a",
+        "L4ar-L4au",
+        "FYM-T27",
+        "FYM-I1",
+        "Planned: L4b, L5 QEF sharp"
+      ],
+      "defects": [
+        "Shreds single-sided thin sheets (cloth_curtain ndev 97.2 deg, iou 0.811; Gallery #4)",
+        "Shatters sub-voxel levers/rods into floating confetti (drill_press iou 0.42-0.59; Gallery #5)",
+        "QEF --sharp switch still off by default; QEM ladder LODs still self-intersect (needs P5-guard)"
+      ]
+    }
+  ],
+  "branch_modules": [],
+  "cli_only_and_parked": [
+    {
+      "id": "cli:voxel",
+      "title": "fymesher voxel (CLI)",
+      "subtitle": "L4a outer-shell + ladder · main",
+      "state": "main-rust",
+      "kind": "CLI-only",
+      "description": "Shipped as standalone CLI command on main and registered as module voxel.remesh (FYM-I1).",
+      "files": [
+        "crates/fymesher-core/src/voxel/"
+      ]
+    },
+    {
+      "id": "cli:bench-score",
+      "title": "fymesher bench-score",
+      "subtitle": "L2a/c metrics + guards · main",
+      "state": "main-rust",
+      "kind": "CLI-only",
+      "description": "Benchmark metric evaluator (1 candidate vs reference -> 1 JSON row with P1/P2 guard fields).",
+      "files": [
+        "crates/fymesher-cli/src/bench_score.rs"
+      ]
+    },
+    {
+      "id": "mod_quadwild",
+      "title": "fymesher-quadwild (Route B)",
+      "subtitle": "GPL-3.0 · PARKED (W2) · +opt-in QF2",
+      "state": "parked",
+      "kind": "Parked",
+      "description": "GPL-3.0-or-later port of QuadWild + Bi-MDF + libQEx. Lost to Route A on 18/18 game prop LODs (M3B-R1) and timed out/errored on 10/13 R4b cells (L30). Kept opt-in (--backend route-b), NOT wrapped as a router module; --no-default-features builds permissive-only CLI. Separate opt-in crate crates/fymesher-quadriflow (MIT OR Apache-2.0, CLI --features quadriflow, off by default, FYM-QF2) adds module quad.quadriflow + writer quad.quadriflow_dir running an out-of-tree upstream QuadriFlow executable (nothing vendored, FYM-OQ-13).",
+      "files": [
+        "crates/fymesher-quadwild/",
+        "docs/LICENSE_DECISION.md"
+      ],
+      "owner_questions": [
+        "FYM-OQ-1/2/3"
+      ]
+    }
+  ],
+  "module_annotations": {
+    "clean.t210": {
+      "lanes": [
+        "M1",
+        "L1b-3",
+        "FYM-T37",
+        "FYM-A2"
+      ],
+      "defects": [
+        "Not translation/scale invariant (+1e5 offset breaks closure; D3 P2)",
+        "Deletes visible parts on multi-part open props (drill_press) & makes 45.7% slivers on open skirts (coast_rocks; Gallery #6)"
+      ]
+    },
+    "remesh.tri": {
+      "lanes": [
+        "M0",
+        "L1b-4",
+        "FYM-D2"
+      ],
+      "defects": [
+        "Legacy remesh stalls 4-57x over budget & emits [NM] (Gallery #1); opt-in guarded mode (builtin:remesh-budget D2) fixes single-part models to 0 NM & 0% slivers, while multi-part soups still stall 1.28-5.08x"
+      ]
+    },
+    "decimate.qem": {
+      "lanes": [
+        "M1",
+        "L1b-3",
+        "FYM-B1",
+        "FYM-R4b",
+        "FYM-X2",
+        "FYM-T37"
+      ],
+      "defects": [
+        "Default crease_weight=100 stalls on scans & multi-part props (5W/24L vs Blender in B1)",
+        "14-35% slivers on flat CAD/cloth (min_angle_deg=0; Gallery #9)",
+        "Self-intersections (11-873 pairs; needs P5-guard)"
+      ]
+    },
+    "decimate.qem_vis": {
+      "lanes": [
+        "FYM-L5a",
+        "FYM-X2",
+        "FYM-T37"
+      ],
+      "defects": [
+        "w_floor=0.125 never deletes wholly occluded components (deltic_engine 39.7% -> 18.3% at 2%; Gallery #3)"
+      ]
+    },
+    "decimate.qem_multipart": {
+      "lanes": [
+        "FYM-D1",
+        "FYM-X2",
+        "FYM-T37"
+      ],
+      "defects": [
+        "Stage-3 topology simplification leaves 1-55 NM edges (needs post-collapse pinch split; D1 follow-up)",
+        "Edge-connected interior walls survive component cull (deltic_engine 24.2% hidden)"
+      ]
+    },
+    "decimate.work": {
+      "lanes": [
+        "M2",
+        "L1b-3"
+      ],
+      "defects": [
+        "Defect fairing pinches CAD bolt rings into spikes (gopro_clamp ndev 43.5 deg) & stalls 3-9x on multi-part props (Gallery #8)"
+      ]
+    },
+    "quad.route_a": {
+      "lanes": [
+        "M3",
+        "M4",
+        "L1b-4",
+        "FYM-Q1",
+        "FYM-QF3",
+        "FYM-T37",
+        "FYM-QF4",
+        "FYM-Q3",
+        "FYM-Q3v"
+      ],
+      "defects": [
+        "Times out >60s on >6k tris over 50k+ scans (24/105 R4a cells)",
+        "Lock-share rule releases 10/12 exact guide loops (S1b / K2 target)",
+        "Breaks on CAD & open cloth (gopro_clamp 32-50%Q, cloth inverted quilt; Gallery #7)"
+      ]
+    }
+  },
+  "recipe_families_extra": [
+    {
+      "id": "fam_game_b1",
+      "family_key": "game",
+      "title": "Game Recipes (B1/I1/MP1)",
+      "subtitle": "29 JSON + routing_v0 · main",
+      "state": "main-spike",
+      "count": 29,
+      "lane": "FYM-B1 / FYM-I1 / FYM-MP1",
+      "summary": "29 game reduction recipes (25 B1 QEM/vis/voxel + 4 MP1/MP1v multipart/thin-shell: multipart_coverage, multipart_merge, multipart_hull_fallback, thin_shell_tight) + routing_v0.json.",
+      "files": [
+        "recipes/game/",
+        "docs/BEAT_BLENDER.md"
+      ]
+    },
+    {
+      "id": "fam_gallery_q1",
+      "family_key": "gallery",
+      "title": "Quad Gallery (Q1/Q2v/Q3v/QF2)",
+      "subtitle": "26 JSON (4 promoted + 1 exp + 1 QF2) · vs QF: S 30/0/0",
+      "state": "main-spike",
+      "count": 26,
+      "lane": "FYM-Q1 / FYM-I1 / FYM-Q2 / FYM-Q2v / FYM-Q3 / FYM-Q3v / FYM-QF2 / FYM-QF2v",
+      "summary": "Chained quad recipes using quad.route_a (work_mode=as_is, high_ref, use_field_slot): 4 promoted winners (quad_default, quad_hardsurface, quad_organic, quad_scan_open), experimental quad_flow.json (FYM-Q3/Q3v, not recommended), and opt-in external upstream QuadriFlow recipe quad_quadriflow.json (FYM-QF2/QF2v, --features quadriflow). Measured vs Blender 5.3.0 QuadriFlow & voxel+quads on 10 public models x 3 budgets (FYM-Q2/Q2v): pre-declared greedy ours_pick wins SHAPE 30/0/0 vs QF defaults & sharp with 0/108 failures (vs 8/60 QF), loses QUAD regularity 3/0/27 vs QF defaults, and loses TIME 4/1/25 (median 14.0x slower op-only; 10k quad_default LOD reduce cut 1.51-1.81x in FYM-Q3v). Experimental flow v2 (FYM-Q3/Q3v) closes all tears (0/30 torn/NM, SHAPE 27/1/2) while missing the regularity pass line (irr<=QF 14/27 vs 18/27, 10/21 closed <100%Q, QUAD 6/9/15, median 23.8x slower).",
+      "files": [
+        "recipes/gallery/",
+        "docs/QUADS.md",
+        "docs/QUADS_VS_BLENDER_v01.md",
+        "docs/perf/study/quads_vs_blender_v01.csv"
+      ]
+    },
+    {
+      "id": "fam_longshot_r4b",
+      "family_key": "longshot",
+      "title": "Long-Shots (R4b/I1)",
+      "subtitle": "5 JSON + 31 cards L01-L31 · main",
+      "state": "main-spike",
+      "count": 5,
+      "lane": "FYM-R4b / FYM-I1",
+      "summary": "31 long-shot methods tested across 913 scored rows. Top 5 promising: L07 silhouette-freq creases (21/30 wins, 0.707x QEM), L01 alpha-wrap (0.12x helmet 1%), L04 offset-iso flow-back (0.57x bldg), L18 cavity smoothstep (0 LOC Rust, 10/30 wins), L23/L09 arbiter + L22 voxel --sharp.",
+      "files": [
+        "recipes/longshot/",
+        "recipes/tree/longshot_tree.json"
+      ]
+    },
+    {
+      "id": "fam_found_m1",
+      "family_key": "found",
+      "title": "MCTS Found (FYM-M1 / S3)",
+      "subtitle": "16 recipes + export_contract + search_tree · main (S3)",
+      "state": "main-spike",
+      "count": 16,
+      "lane": "FYM-M1 / FYM-S3 / FYM-S3v",
+      "summary": "16 explicit recipes discovered offline by UCT/MCTS + Beam search over legal module prefixes (5 clean wins of 20 vs best hand under M2+S3 guards & visual audit; 14 novel; 15 of 16 reproduce byte-identically at their cell budget via export_contract.py, found-16 not_reproducible; re-measured GLM-R3 + validator FYM-S3v ce9cc25).",
+      "files": [
+        "recipes/found/",
+        "recipes/found/export_contract.json",
+        "recipes/tree/search_tree.json",
+        "docs/RECIPE_SEARCH.md"
+      ]
+    },
+    {
+      "id": "fam_crowd_c1",
+      "family_key": "crowd",
+      "title": "Crowdsourced Recipes (GLM-C1)",
+      "subtitle": "7 runnable recipes + crowd_tree · main",
+      "state": "main-spike",
+      "count": 7,
+      "lane": "GLM-C1",
+      "summary": "174 practitioner cards extracted from three research hand-backs (98 duplicates recorded & dropped), yielding 7 new runnable recipes under recipes/crowd/, budgets_crowd.json, and recipes/tree/crowd_tree.json (16 leaves).",
+      "files": [
+        "recipes/crowd/",
+        "recipes/tree/crowd_tree.json",
+        "docs/RECIPE_TREE_crowd.md"
+      ]
+    },
+    {
+      "id": "fam_attrs_a12",
+      "family_key": "attrs",
+      "title": "Attribute Recipes (A12/A13)",
+      "subtitle": "1 recipe (run --attributes only) · main",
+      "state": "main-spike",
+      "count": 1,
+      "lane": "FYM-A12 / FYM-A13 / FYM-A14",
+      "summary": "Keep-UV recipes that only run under `run --attributes` (not router pool arms): game_multipart_attrs.json = clean weld + non-manifold cut, hidden-piece cull, crumbs cull, per-piece keep-UV QEM (FYM-A12); game_outer_skin_attrs.json (+ crumbs-first variant) = the same with A13 cut_sheets and skin.outer (UVs carried exactly) after the hidden cull (FYM-A14).",
+      "files": [
+        "recipes/attrs/",
+        "docs/design/ATTRIBUTES_v01.md"
+      ]
+    }
+  ],
+  "branch_trees_summary": {
+    "longshot_tree": {
+      "lane": "FYM-R4b / FYM-I1",
+      "state": "main-spike",
+      "total_cards": 31,
+      "promising": [
+        "L07 sil-freq creases (21/30 wins, 0.707x QEM)",
+        "L01 alpha-wrap (0.12x helmet 1%)",
+        "L04 offset-iso flow-back (0.57x bldg)",
+        "L18 cavity smoothstep (10/30 wins, 0 LOC)",
+        "L23 Best-of-N arbiter (24/30 wins)",
+        "L09 render-diff arbiter (2.5-5x tris saved)",
+        "L06 image weights (8/30 wins)",
+        "L22 voxel --sharp (0.13x helmet 1%)"
+      ],
+      "neutral": [
+        "L02 alpha ladder",
+        "L11 CoACD hulls",
+        "L15 prob quadrics",
+        "L17 SDF thickness",
+        "L24 drop hidden",
+        "L25 half mirror",
+        "L27 nested geomorph"
+      ],
+      "worse": [
+        "L03 visual-hull",
+        "L08 diff-render",
+        "L10 VSA",
+        "L12 CoACD boxes",
+        "L16 mesh saliency",
+        "L19 cluster DAG",
+        "L20 ISO->QEM",
+        "L21 QEM->ISO->QEM",
+        "L26 LOD-up",
+        "L28 cyl rebuild",
+        "L30 QuadWild"
+      ],
+      "not_tested": [
+        "L05 PaMO (AGPL/CUDA)",
+        "L13/L14 billboards (needs bake)",
+        "L29 neural simp (no weights)",
+        "L31 SQuadGen (CUDA 13)"
+      ]
+    },
+    "uv_tree": {
+      "lane": "FYM-U1 / U2 / U3 / U4 / U4v (Round 3 re-measured)",
+      "state": "main-spike",
+      "leaves": [
+        {
+          "id": "uv:leaf_textured_decimate_attributes",
+          "when": "textured asset -> decimate keeping UVs (25%-10%, no re-bake)",
+          "winner": "cli:run --attributes (weld-only clean.t210 + decimate.qem, opt-in seam_mode=slide) [tested-best] (0 flips & 0 opened seams 24/24; default w=0 7W/2T/15L vs Bl, opt-in normal_weight=0.03 11W/1T/12L study & 6W/5T/7L held-out vs 0; trails dense-seam lantern/shuttle @10/4%)"
+        },
+        {
+          "id": "uv:leaf_far_proxy_xatlas",
+          "when": "far proxy/HLOD atlas",
+          "winner": "ext:xatlas [tested-best] (40.00 dB 6-model mean PSNR vs 39.98 U4+fold / 39.94 U4 / 39.84 S / 39.49 D)"
+        },
+        {
+          "id": "uv:leaf_textured_organic_colour_seams",
+          "when": "textured organic/scan",
+          "winner": "ext:uv_spike [tested-best] (vis-seam 3.82-6.49 vs 20.8-40.8; PSNR best 2/2 default & U4)"
+        },
+        {
+          "id": "uv:leaf_textured_structure_seams",
+          "when": "textured structured/multi-part",
+          "winner": "ext:uv_spike unfolded [tested-best]; U4 opt-in (+3.42 dB water_bottle 51.47 dB, -1.00 dB boombox); --fold opt-in"
+        },
+        {
+          "id": "uv:leaf_untextured_structure",
+          "when": "untextured S2 structure",
+          "winner": "ext:uv_spike unfolded [tested-best]; --fold opt-in (1.7690-1.9534x raw reuse)"
+        },
+        {
+          "id": "uv:leaf_cad_plane_slivers",
+          "when": "CAD tris span symmetry plane",
+          "winner": "ext:uv_spike unfolded [tested-best] (26 ch); planned:P6-uv-bisect --fold [blocked]"
+        },
+        {
+          "id": "uv:leaf_untextured_multipart",
+          "when": "untextured multi-part (>=10 comps)",
+          "winner": "ext:uv_spike unfolded [tested-best] (1041 ch, 0 ovl); --fold opt-in (1.0116x)"
+        },
+        {
+          "id": "uv:leaf_untextured_face_ring_seams",
+          "when": "untextured hero face with rings",
+          "winner": "ext:uv_spike unfolded (1 ch, vis-seam 0.90); --fold opt-in (1.9921x, 150.4% eff util)"
+        }
+      ]
+    }
+  },
+  "curated_edges": [
+    {
+      "from": "entry_cli",
+      "to": "pipe_io",
+      "layer": "pipeline",
+      "label": "load",
+      "kind": "flow"
+    },
+    {
+      "from": "entry_python",
+      "to": "pipe_io",
+      "layer": "pipeline",
+      "label": "numpy",
+      "kind": "flow"
+    },
+    {
+      "from": "entry_blender",
+      "to": "pipe_io",
+      "layer": "pipeline",
+      "label": "guides+CLI",
+      "kind": "flow"
+    },
+    {
+      "from": "entry_mcp",
+      "to": "pipe_io",
+      "layer": "pipeline",
+      "label": "stdio",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_io",
+      "to": "pipe_clean",
+      "layer": "pipeline",
+      "label": "TriMesh",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_clean",
+      "to": "pipe_analysis",
+      "layer": "pipeline",
+      "label": "cleaned",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_analysis",
+      "to": "pipe_router",
+      "layer": "pipeline",
+      "label": "properties",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_router",
+      "to": "pipe_recipes",
+      "layer": "pipeline",
+      "label": "recipe",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_recipes",
+      "to": "pipe_glue",
+      "layer": "pipeline",
+      "label": "patches",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_glue",
+      "to": "pipe_score",
+      "layer": "pipeline",
+      "label": "candidate",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_score",
+      "to": "pipe_output",
+      "layer": "pipeline",
+      "label": "pass/row",
+      "kind": "flow"
+    },
+    {
+      "from": "pipe_analysis",
+      "to": "dec_root",
+      "layer": "decision",
+      "label": "measurable props",
+      "kind": "cross"
+    },
+    {
+      "from": "pipe_router",
+      "to": "dec_root",
+      "layer": "decision",
+      "label": "route query",
+      "kind": "cross"
+    },
+    {
+      "from": "dec_root",
+      "to": "dec_routing_v0",
+      "layer": "decision",
+      "label": "12 rules (in-sample)",
+      "kind": "flow"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_scan",
+      "layer": "decision",
+      "label": "scan",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_sculpt",
+      "layer": "decision",
+      "label": "sculpt/org",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_cad",
+      "layer": "decision",
+      "label": "cad",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_kitbash",
+      "layer": "decision",
+      "label": "kitbash",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_thin",
+      "layer": "decision",
+      "label": "thin/foliage",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_root",
+      "to": "cls_authored",
+      "layer": "decision",
+      "label": "authored",
+      "kind": "tree"
+    },
+    {
+      "from": "dec_arbiter",
+      "to": "pipe_router",
+      "layer": "decision",
+      "label": "choose best-of-N",
+      "kind": "search"
+    },
+    {
+      "from": "dec_mcts",
+      "to": "pipe_router",
+      "layer": "decision",
+      "label": "found recipes",
+      "kind": "search"
+    },
+    {
+      "from": "pipe_score",
+      "to": "dec_arbiter",
+      "layer": "decision",
+      "label": "score",
+      "kind": "feedback"
+    },
+    {
+      "from": "pipe_score",
+      "to": "dec_mcts",
+      "layer": "decision",
+      "label": "reward R",
+      "kind": "feedback"
+    },
+    {
+      "from": "cls_cad",
+      "to": "fs_csg",
+      "layer": "funcsearch",
+      "label": "noisy & expl>=70%",
+      "kind": "route"
+    },
+    {
+      "from": "cls_sculpt",
+      "to": "fs_templates",
+      "layer": "funcsearch",
+      "label": "riggable human",
+      "kind": "route"
+    },
+    {
+      "from": "cls_sculpt",
+      "to": "fs_rings",
+      "layer": "funcsearch",
+      "label": "animals/creatures",
+      "kind": "route"
+    },
+    {
+      "from": "fs_templates",
+      "to": "fs_rings",
+      "layer": "funcsearch",
+      "label": "decline -> K1",
+      "kind": "decline"
+    },
+    {
+      "from": "fs_csg",
+      "to": "fs_voxel_glue",
+      "layer": "funcsearch",
+      "label": "residual / decline",
+      "kind": "decline"
+    },
+    {
+      "from": "fs_csg",
+      "to": "fs_bridge",
+      "layer": "funcsearch",
+      "label": "term seams",
+      "kind": "glue"
+    },
+    {
+      "from": "fs_sweeps",
+      "to": "fs_bridge",
+      "layer": "funcsearch",
+      "label": "limb joins",
+      "kind": "glue"
+    },
+    {
+      "from": "fs_rings",
+      "to": "fs_bridge",
+      "layer": "funcsearch",
+      "label": "3-to-1 reducers",
+      "kind": "glue"
+    },
+    {
+      "from": "fs_templates",
+      "to": "fs_bridge",
+      "layer": "funcsearch",
+      "label": "partial-fit stitch",
+      "kind": "glue"
+    },
+    {
+      "from": "fs_bridge",
+      "to": "fs_voxel_glue",
+      "layer": "funcsearch",
+      "label": "complex gap -> voxel",
+      "kind": "decline"
+    },
+    {
+      "from": "fs_colour",
+      "to": "fs_uv",
+      "layer": "funcsearch",
+      "label": "colour seams + dE gate",
+      "kind": "flow"
+    },
+    {
+      "from": "fs_colour",
+      "to": "fs_rings",
+      "layer": "funcsearch",
+      "label": "painted eyes/nose",
+      "kind": "flow"
+    },
+    {
+      "from": "fs_csg",
+      "to": "fs_uv",
+      "layer": "funcsearch",
+      "label": "terms + sym/rep",
+      "kind": "flow"
+    },
+    {
+      "from": "fs_rings",
+      "to": "fs_uv",
+      "layer": "funcsearch",
+      "label": "ring seams",
+      "kind": "flow"
+    },
+    {
+      "from": "fs_templates",
+      "to": "fs_uv",
+      "layer": "funcsearch",
+      "label": "template UV",
+      "kind": "flow"
+    },
+    {
+      "from": "fs_uv",
+      "to": "pipe_output",
+      "layer": "funcsearch",
+      "label": "UV0 -> Bake",
+      "kind": "cross"
+    },
+    {
+      "from": "fs_bridge",
+      "to": "pipe_glue",
+      "layer": "funcsearch",
+      "label": "Bridge Glue",
+      "kind": "cross"
+    },
+    {
+      "from": "fs_voxel_glue",
+      "to": "pipe_glue",
+      "layer": "funcsearch",
+      "label": "Voxel Glue",
+      "kind": "cross"
+    },
+    {
+      "from": "st_protect",
+      "to": "st_controls",
+      "layer": "status",
+      "label": "collapse policy via",
+      "kind": "cross"
+    },
+    {
+      "from": "st_controls",
+      "to": "dec_root",
+      "layer": "status",
+      "label": "router parameter",
+      "kind": "cross"
+    },
+    {
+      "from": "st_router",
+      "to": "dec_root",
+      "layer": "status",
+      "label": "fitted tree levels 3-5",
+      "kind": "cross"
+    },
+    {
+      "from": "st_tree",
+      "to": "dec_mcts",
+      "layer": "status",
+      "label": "offline engine sits here",
+      "kind": "cross"
+    },
+    {
+      "from": "st_tree",
+      "to": "fs_templates",
+      "layer": "status",
+      "label": "template branch",
+      "kind": "cross"
+    },
+    {
+      "from": "st_search",
+      "to": "dec_mcts",
+      "layer": "status",
+      "label": "results of",
+      "kind": "cross"
+    },
+    {
+      "from": "st_attr",
+      "to": "st_bake",
+      "layer": "status",
+      "label": "UV / material carry",
+      "kind": "cross"
+    },
+    {
+      "from": "st_bake",
+      "to": "pipe_output",
+      "layer": "status",
+      "label": "bake attaches",
+      "kind": "cross"
+    },
+    {
+      "from": "st_mcp",
+      "to": "entry_mcp",
+      "layer": "status",
+      "label": "documents",
+      "kind": "cross"
+    },
+    {
+      "from": "st_addon",
+      "to": "entry_blender",
+      "layer": "status",
+      "label": "smoke of",
+      "kind": "cross"
+    },
+    {
+      "from": "st_uv",
+      "to": "fs_uv",
+      "layer": "status",
+      "label": "spike detail",
+      "kind": "cross"
+    },
+    {
+      "from": "st_funcsearch",
+      "to": "fs_csg",
+      "layer": "status",
+      "label": "detail",
+      "kind": "cross"
+    },
+    {
+      "from": "st_flow",
+      "to": "pipe_router",
+      "layer": "status",
+      "label": "quad option",
+      "kind": "cross"
+    }
+  ],
+  "path_presets": [
+    {
+      "id": "noisy_cad_low",
+      "asset_class": "Noisy / AI / Voxelized CAD",
+      "budget_band": "Low (<= 0.25% / min)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_clean",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "cls_cad",
+        "fs_csg",
+        "fs_bridge",
+        "fs_voxel_glue",
+        "pipe_glue",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "metric.info",
+        "analysis.visibility",
+        "features.dihedral",
+        "metric.mirror_asym"
+      ],
+      "recipes": [
+        "builtin:info",
+        "builtin:visibility"
+      ],
+      "trace": [
+        "1. Input (OBJ/GLB) -> metric.info + analysis.visibility + planar_area_share (>=15%) & flat_dihedral_share (<25%)",
+        "2. Decision Map -> CAD / Hard-Surface -> noisy_program_coverage -> visible explained_surface_share >= 70% & |draft| <= 2h",
+        "3. Function Search -> CSG Program Search (FYM-S2 structure_arm): emits exact box/cyl/extr/revolve (9/11 r2 min wins, med 5.95x)",
+        "4. Glue -> Bridge Glue (term seams) or Voxel Glue (unexplained residual / declined stones or fillets)",
+        "5. Output -> bench-score + Writers -> optional UV Plan (unfolded default; --fold & U4 opt-in, FYM-U4v) -> Blender PBR Bake (scripts/bake, FYM-B4v validated)"
+      ]
+    },
+    {
+      "id": "clean_cad_mid",
+      "asset_class": "Clean Authored CAD",
+      "budget_band": "Mid / High (5% - 25%)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "dec_routing_v0",
+        "cls_cad",
+        "pipe_recipes",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "metric.info",
+        "features.dihedral",
+        "decimate.qem",
+        "metric.quality"
+      ],
+      "recipes": [
+        "builtin:decimate",
+        "builtin:info"
+      ],
+      "trace": [
+        "1. Input -> metric.info: flat_dihedral_share >= 25%, planar_area_share >= 50%, closed_manifold",
+        "2. Decision Map -> CAD / Hard-Surface -> clean_cad_structure -> explained < 98% (keeps bolt ears/fillets)",
+        "3. Winning Recipe -> R02 / R09 / game:qem_zero_crease / L07 sil-creases (QEM beats CSG 6-8x on gopro_clamp: mvis 0.00023 vs 0.00183)",
+        "4. Stage Modules -> features.dihedral -> decimate.qem (cw=0.5 or L07 cw=5; watch Gallery #9 flat-panel slivers)",
+        "5. Output -> bench-score + GLB/OBJ"
+      ]
+    },
+    {
+      "id": "multipart_low",
+      "asset_class": "Kitbash / Multi-Part Hidden Interior",
+      "budget_band": "Low (0.5% - 1% / LOD3)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_clean",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "dec_routing_v0",
+        "cls_kitbash",
+        "fs_voxel_glue",
+        "pipe_recipes",
+        "pipe_glue",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "topo.split_pinch",
+        "analysis.visibility",
+        "cull.hidden_components",
+        "cull.crumbs",
+        "decimate.qem_multipart"
+      ],
+      "recipes": [
+        "builtin:game-multipart",
+        "builtin:decimate-vis"
+      ],
+      "trace": [
+        "1. Input -> metric.info + analysis.visibility: components >= 20 or hidden_area_share >= 10% (e.g. flight_helmet 30.7%, deltic_engine 39.7%)",
+        "2. Decision Map -> Kitbash / Multi-part -> low_1pct / starved (tpc < 12): DO NOT use plain QEM (stalls 2.4-5.8x)",
+        "3. Winning Arms -> builtin:game-multipart (D1: hits exact 1.00x budget) OR Voxel Glue / L22 voxel --sharp (0.13x helmet) / L01 alpha-wrap (0.12x) / L04 offset-iso (0.57x bldg)",
+        "4. Note -> If thin spokes / genus >= 10, SKIP voxel and route to R09 / D1 multipart QEM",
+        "5. Output -> bench-score (check hidden_area_share & NM edges) -> Writers"
+      ]
+    },
+    {
+      "id": "human_head_riggable",
+      "asset_class": "Human Head / Bust (Riggable Quad)",
+      "budget_band": "LOD0 - LOD2 (2.4k - 22k)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "cls_sculpt",
+        "fs_templates",
+        "fs_bridge",
+        "fs_uv",
+        "pipe_glue",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "metric.info",
+        "features.dihedral",
+        "metric.mirror_asym",
+        "remesh.tri"
+      ],
+      "recipes": [
+        "builtin:remesh-budget",
+        "builtin:info",
+        "builtin:mirror-asym"
+      ],
+      "trace": [
+        "1. Input -> target_topology == 'riggable_quad'; pre-filter: components <= 8, boundary <= 2%, pca3 >= 0.12, crease35 < 10%",
+        "2. Decision Map -> Sculpt / Organic -> deforming/riggable (R46 blocked in Rust) -> Template Library (FYM-T1 / T2)",
+        "3. Function Search -> human_head (ICT-FaceKit MIT, 1184/2998/11144 Q): passes N-ICP + str95<=1.48 + local_sym + nose/mouth gate (0/9 OOD FP)",
+        "4. Partial Scan (bust/plinth > 15% unexplained) -> T2 Seam Stitch + builtin:remesh-budget remainder (59.5x mvis fix on helen_keller, 0 T-junc; not watertight: 65 open edges, review R4) -> future Bridge Glue G2 / L10",
+        "5. UV Plan -> Hero face unfolded by default (1 chart, 9.7x less vis-seam than Smart UV) -> Blender Bake"
+      ]
+    },
+    {
+      "id": "animal_creature_quad",
+      "asset_class": "Animal / Creature Head (Riggable Quad)",
+      "budget_band": "Mid (5k tri-equiv)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "cls_sculpt",
+        "fs_templates",
+        "fs_rings",
+        "fs_colour",
+        "fs_bridge",
+        "pipe_recipes",
+        "pipe_glue",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "analysis.visibility",
+        "metric.info",
+        "metric.mirror_asym",
+        "field.cross",
+        "quad.route_a"
+      ],
+      "recipes": [
+        "builtin:visibility",
+        "builtin:quad",
+        "builtin:remesh-quad-dominant"
+      ],
+      "trace": [
+        "1. Input -> target_topology == 'riggable_quad', organic pre-filter pass (pca3 >= 0.10, planar < 35%)",
+        "2. Template Library (T2) -> DECLINES cross-species quadruped / stylized creature (0 FP) -> hands off to Ring Landmarks (FYM-K1 / K2)",
+        "3. Ring Landmarks (K1) -> ms_mean_curv + vis_ao + SDF (+ U1 colour landmarks for painted eyes/nose) -> >= 2 bilateral landmarks -> concentric rings & poles (7/7 accepted)",
+        "4. Meshing -> K3/K4 Ring Mesher v2/v3 (global MILP quantisation + 2D conformal patch fills, on main as spikes) or Bridge Solver G2 3-to-1 reducers (K2 rings-as-guides into route_a was a negative result)",
+        "5. Output -> bench-score + quad.lod_dir"
+      ]
+    },
+    {
+      "id": "thin_foliage_all",
+      "asset_class": "Thin-Sheet / Cloth / Foliage",
+      "budget_band": "Mesh LODs (25% / 5% / 1%)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "dec_routing_v0",
+        "cls_thin",
+        "pipe_recipes",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "metric.info",
+        "decimate.qem",
+        "metric.quality"
+      ],
+      "recipes": [
+        "builtin:decimate",
+        "builtin:info"
+      ],
+      "trace": [
+        "1. Input -> metric.info: boundary_edge_share > 2% (e.g. cloth_curtain 1,440 boundary edges, open foliage)",
+        "2. HARD GUARD -> NEVER route to clean.t210 (45.7% slivers / deletions) or Voxel Glue (shreds cloth to 97.2 deg ndev!)",
+        "3. Decision Map -> Thin-Sheet / Foliage -> mesh_lods: R35 / R36 / R10 border-safe QEM + game:qem_open_boundary + L07 sil-creases (0.63-0.82x)",
+        "4. Far LOD (<=12 tris billboard) -> R38 / R39 / L13 BLOCKED (needs UV + alpha-cutout impostor baker)",
+        "5. Output -> bench-score (remember P2 open-sheet fairness caveat!) -> OBJ/GLB"
+      ]
+    },
+    {
+      "id": "photoscan_high_mid",
+      "asset_class": "Photogrammetry Scan (Static)",
+      "budget_band": "High / Mid (25% - 5%)",
+      "nodes": [
+        "entry_cli",
+        "pipe_io",
+        "pipe_analysis",
+        "pipe_router",
+        "dec_root",
+        "dec_arbiter",
+        "dec_mcts",
+        "cls_scan",
+        "pipe_recipes",
+        "fs_uv",
+        "pipe_score",
+        "pipe_output"
+      ],
+      "modules": [
+        "metric.info",
+        "decimate.qem",
+        "decimate.work",
+        "metric.dist"
+      ],
+      "recipes": [
+        "builtin:decimate",
+        "builtin:work",
+        "builtin:dist"
+      ],
+      "trace": [
+        "1. Input -> metric.info: dense noisy scan (if >20M tris, run R20 stepped 50% QEM pre-pass first)",
+        "2. Decision Map -> Scan -> static_scan -> tri hi/mid: R35, R17, R20, R10, or L07 sil-creases (drops noisy dihedral locks: 0.78x on bust)",
+        "3. Uncertain branch -> Best-of-N Arbiter (L23: 0.597x QEM) or offline MCTS (FYM-M1) selects best guarded recipe",
+        "4. Quad caveat -> quad.route_a ok <= 6k tris (quad_scan_open 0.00026 mvis), TIMES OUT > 6k tris on 50k+ scans",
+        "5. Delivery -> U1-U4 UV seams (unchanged non-overlapping default 11/11, fewer charts 11/11 & shorter seams 10/11 strict, PSNR 39.49 D / 39.57 F; opt-in U4 reaches 39.94 dB mean [beats Smart UV 39.84, -0.06 behind xatlas 40.00], wins both 3/6, seams 9/11, FYM-U4v) -> Blender PBR bake (scripts/bake, FYM-B4v validated: lit vs A2 4W/0T/3L @25/10%, 3W/0T/4L @4%)"
+      ]
+    }
+  ],
+  "status_nodes": [
+    {
+      "id": "st_controls",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Decimator controls (--controls)",
+      "subtitle": "ON MAIN · opt-in · review R5: no P1",
+      "state": "main-rust",
+      "honesty_tag": "ON MAIN · OPT-IN",
+      "x": 38,
+      "y": 1322,
+      "w": 430,
+      "h": 120,
+      "description": "Native decimator controls: flag --controls (also a router parameter): per-vertex locks, per-edge cost multipliers (including an 'inf' edge that never collapses), protected curves; one vertex-numbering rule for --weights and --controls (FYM-X2, 338db02). Default output unchanged. Second-model review R5 re-measured X2 and found no P1 (flagged b-2 inf-edge merges, c-1 positional list, e-1 mixed engines, and 3 P3s). FYM-T37 (b2339aa, validated in FYM-T37v; re-review pending) fixed the inf-edge guarantee (inf_edges_out == inf_edges_in across merges and shared-face drops), made controls object-only, unified OBJ/GLB unreferenced-vertex refusal, and attributed lock stalls.",
+      "evidence": [
+        "On main: FYM-X2 338db02 (re-measured by GLM-R5: no P1, 22/22 default byte-identical, 0 lock misses)",
+        "FYM-T37 / T37v (b2339aa, validator-verified, re-review pending): T37 base left 232/273 inf edges at target 400 (worker-reported); T37v verified 300/300 & 2000/2000 inf edges + shared-face drop + 14/14 mutants killed"
+      ],
+      "files": [
+        "crates/fymesher-core/src/decimate_controls.rs",
+        "docs/API.md"
+      ],
+      "lanes": [
+        "FYM-X2",
+        "FYM-T37",
+        "GLM-R5 (review)"
+      ]
+    },
+    {
+      "id": "st_flow",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Flow stage & external QuadriFlow",
+      "subtitle": "quad.route_a flow (0/30 torn, irr 14/27 NOT MET) + opt-in quad.quadriflow (QF2)",
+      "state": "main-rust",
+      "honesty_tag": "MAIN · DEFAULT OFF · FLOW 0/30 TORN (IRR 14/27) + QF2",
+      "x": 484,
+      "y": 1322,
+      "w": 430,
+      "h": 120,
+      "description": "Two opt-in QuadriFlow paths, both keeping default 'greedy' builds byte-identical and obeying owner decision FYM-OQ-13 (2026-12-11: NO upstream C++ vendoring): (1) Pure-Rust QuadriFlow-style balanced integer flow, discrete flip elimination, position solve and pure-quad extraction in quad.route_a (`integer_solver: \"flow\"`, FYM-QF3 97d24f7 + FYM-T37 b2339aa + FYM-QF4/QF4v 30ce76f Stage D 4-quad collar bridge & connected-component guard `flow.allow_component_split`). FYM-Q3 / Q3v added per-step run.json seconds, opt-in `timing` / `pole_ops` (Tarini et al. 2010, 200-seed verified) / `ladder_closest`, `hub` snap-length determinism fix (18/18), incremental LOD fold count (1.51-1.81x faster 10k reduce, 6/6 byte-identical), and `close_holes_fallback` (figure-8 pinch split, DP<=64, fan, collinear slit zip) + closed-manifold greedy fallback (`flow.tear_fallback`) eliminating all tears (0/30 torn or non-manifold); regularity pass line vs Blender QuadriFlow is NOT MET (`irr<=QF` 14/27 vs 18/27, 10/21 closed <100% quads, QUAD 6/9/15, 6.1-145.8x / med 23.8x slower; greedy stays default, FYM-OQ-21). (2) Optional pure-Rust crate `crates/fymesher-quadriflow` (MIT OR Apache-2.0, CLI `--features quadriflow` off by default, FYM-QF2/QF2v) registering `quad.quadriflow` + `quad.quadriflow_dir` to run an out-of-tree upstream QuadriFlow `810b7a0` executable built via `scripts/quadriflow/build_upstream.sh` (`FYMESHER_QUADRIFLOW` or `PATH`; opt-in `normalize` and `budget_retries`; `recipes/gallery/quad_quadriflow.json`).",
+      "evidence": [
+        "GLM-R6 re-measured QF3 (97d24f7) + FYM-T37/QF4v (30ce76f): 18/18 QF1 rc=0, nerdy_bear@750 manifold/0 dup/0 pinch, Stage D 4-quad collar bridge + component guard (`flow.allow_component_split` default false, 12/12 connected), 3 neg-SJ vs oracle 47/51 & greedy 298, 2.9-19.6x faster than greedy (med 9.35x); OQ-13 closed NO 2026-12-11",
+        "FYM-QF2 / QF2v (`quad.quadriflow`, `--features quadriflow`): 0 vendored C++/Eigen/Boost files; 18/18 identical V/F/faces (`max_dist_rel = 0.0`) vs standalone upstream `810b7a0`; budget within 5 % rises 5/30 -> 24/30 with `budget_retries: 2`; default CLI 12/12 byte-identical",
+        "FYM-Q2 / Q2v head-to-head vs Blender 5.3.0 QuadriFlow (10 models x 3 budgets, docs/QUADS_VS_BLENDER_v01.md): pre-declared greedy ours_pick is SHAPE 30/0/0, QUAD 3/0/27, TIME 4/1/25 (14.0x slower op-only); pre-Q3 ours_flow was SHAPE 25/0/5, QUAD 5/8/17 (tore gopro_clamp); gallery quad_quadriflow vs bl_qf_default is SHAPE 14/2/14, QUAD 14/9/7, ROBUST 3/27/0",
+        "FYM-Q3 / Q3v validated (out/quads_v03/validate/): 0/30 torn or non-manifold (gopro_clamp 20-44->0 bnd, gearbox@2500 pinch split, gopro_clamp@10k tear_fallback), hub 18/18 deterministic, 10k LOD reduce 1.51-1.81x faster (6/6 byte-identical), 19/20 defaults cmp-identical; v2 flow (pole_ops + 11 rungs + ladder_closest, experimental quad_flow.json) reaches SHAPE 27/1/2, QUAD 6/9/15, irr<=QF 14/27 (<18/27 NOT MET), 11/21 closed 100%Q, 23.8x median time"
+      ],
+      "files": [
+        "crates/fymesher-core/src/quad/flow.rs",
+        "crates/fymesher-core/src/quad/flow_extract.rs",
+        "crates/fymesher-core/src/quad/poles.rs",
+        "crates/fymesher-core/src/quad/lod.rs",
+        "recipes/gallery/quad_flow.json",
+        "crates/fymesher-quadriflow/src/lib.rs",
+        "scripts/quadriflow/build_upstream.sh",
+        "recipes/gallery/quad_quadriflow.json",
+        "docs/QUADS.md",
+        "docs/QUADS_VS_BLENDER_v01.md"
+      ],
+      "lanes": [
+        "FYM-QF3 (main 97d24f7)",
+        "GLM-R6 (review + re-measure)",
+        "FYM-T37 / T37v (main b2339aa)",
+        "FYM-QF4 / QF4v (main 30ce76f)",
+        "FYM-Q2 / Q2v",
+        "FYM-Q3 / Q3v",
+        "FYM-QF2 / QF2v"
+      ]
+    },
+    {
+      "id": "st_rings",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Ring mesher v2 / v3",
+      "subtitle": "python spikes on main",
+      "state": "main-spike",
+      "honesty_tag": "MAIN · SPIKES",
+      "x": 930,
+      "y": 1322,
+      "w": 430,
+      "h": 120,
+      "description": "Rings mesher v2 (FYM-K3: global integer edge-count quantisation with mirroring, per-patch 2D fills) and v3 (FYM-K4: global relax, sizing field, genus cuts), merged on main in 913af0d (python spikes, no Rust stage). GLM-R2 re-measured K3 (budget within 7% on 21/21, 100% pure quad, 0 NM edges confirmed; QuadriFlow runs once short-edge pre-check is scaled; ~half landmark hits encircle; exact symmetry 2/7). K4 (worker-reported, unreviewed) fails 4 of 5 stated targets at 5k and declines genus>0 (nerdy_bear). See Ring Landmarks in the function-search family.",
+      "evidence": [
+        "FYM-K3 (913af0d, re-measured GLM-R2 / GLM-D2 d6a5e74): 21/21 within [-6.9%, +5.5%] budget, 100% pure quad, 0 NM edges; no Rust stage",
+        "FYM-K4 (913af0d, worker-reported, unreviewed): passes symmetry, fails 4/5 stated targets at 5k (regularity, edge uniformity, mvis vs QF, loops)"
+      ],
+      "files": [
+        "scripts/spikes/rings/"
+      ],
+      "lanes": [
+        "FYM-K3",
+        "FYM-K4",
+        "GLM-R2 (review)",
+        "GLM-D2"
+      ]
+    },
+    {
+      "id": "st_toposcore",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Topology score (toposcore)",
+      "subtitle": "v1.2 on main · NOT usable for selection · no v1.3 · pair tool built, not labelled",
+      "state": "main-spike",
+      "honesty_tag": "NOT USABLE FOR SELECTION",
+      "x": 1376,
+      "y": 1322,
+      "w": 430,
+      "h": 120,
+      "description": "Deterministic non-learned topology score (FYM-TQ1 v1.0 8921623 + FYM-TQ2 v1.1 46517c7 + FYM-TQ3v frozen v1.2 on main fb6bf56). Review R3 findings B1-B3, B5, and B6 are fixed in v1.2 (12-rot max |dT| <= 5e-5, 22/22 mutants killed), but frozen held-out OOS agreement stays 10-12/34 (target >=24/34) and band sensitivity fails (halving 2-7/34, doubling 13-17/34) — NOT usable for selection (offline diagnostic only; validator-reported FYM-TQ3v, re-review pending). Arbiter spec: recipes/tree/toposcore_tree.json. No v1.3 is planned; open design question OQ-TOPOSCORE-NEXT. Successor (FYM-TQ4 design C, built FYM-TQ5 + FYM-TQ5v): the owner-pair tool (scripts/spikes/toposcore/pairs/, 120 blind sheets, fit_order.py ranker that fits nothing) is BUILT, NOT YET LABELLED, so nothing is ordered and nothing selects by a topology score; docs/research/TOPOLOGY_PREFERENCE_DESIGN_v01.md section 6.",
+      "evidence": [
+        "v1.2 on main (fb6bf56, frozen fbd4479; validator-reported FYM-TQ3v, re-review pending): NOT usable for selection — R3 bugs fixed (22/22 mutants killed), OOS agreement 10-12/34, band sensitivity fails (2-7/34 halved, 13-17/34 doubled)"
+      ],
+      "files": [
+        "scripts/spikes/toposcore/",
+        "scripts/spikes/toposcore/pairs/",
+        "recipes/tree/toposcore_tree.json",
+        "docs/research/TOPOLOGY_SCORE_v11.md",
+        "docs/research/TOPOLOGY_SCORE_v12.md",
+        "docs/research/TOPOLOGY_PREFERENCE_DESIGN_v01.md"
+      ],
+      "lanes": [
+        "FYM-TQ1",
+        "FYM-TQ2",
+        "FYM-TQ3v (v1.2 on main, negative result)",
+        "FYM-TQ4 (design C)",
+        "FYM-TQ5 + FYM-TQ5v (pair tool, built, not labelled)"
+      ]
+    },
+    {
+      "id": "st_search",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Recipe search results",
+      "subtitle": "5 clean wins of 20 · exports reproduce at their cell budget",
+      "state": "main-spike",
+      "honesty_tag": "IN-SAMPLE · OFFLINE ENGINE",
+      "x": 1822,
+      "y": 1322,
+      "w": 430,
+      "h": 120,
+      "description": "Tree search over recipe chains (UCT / beam / random, no learned network; see MCTS / UCT in the decision map). OFFLINE discovery engine: 5 clean wins of 20 cells vs best hand (10 clean wins vs builtin:decimate) survive M2+S3 guards and the visual audit (GLM-R3 re-measured M1). FYM-S3 / S3v (ce9cc25, validator re-measured, re-review pending): exported recipes reproduce byte-identically at their cell budget via export_contract.py (15 of 16 reproducible, 57/57 across 0.5x/1x/2x; 14 novel; found-16 not_reproducible on main), reward fails closed via shared score.comparative_guard_reasons(), 20/20 mutants killed.",
+      "evidence": [
+        "FYM-M1 (42d4080, re-measured GLM-R3): 5 clean wins of 20 cells vs best hand (in-sample, audited)",
+        "FYM-S3 / S3v (ce9cc25, validator re-measured, re-review pending): 15/16 reproducible (57/57 byte-identical via export_contract.py), 14 novel, found-16 (building_5pct) not_reproducible; reward fail-closed, 20/20 mutants killed"
+      ],
+      "files": [
+        "scripts/search/",
+        "recipes/tree/search_tree.json",
+        "docs/RECIPE_SEARCH.md"
+      ],
+      "lanes": [
+        "FYM-M1",
+        "GLM-R3 (review)",
+        "FYM-S3 / FYM-S3v"
+      ]
+    },
+    {
+      "id": "st_attr",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Attribute, material & skin passthrough (UV0..3 / normals / PBR / skins)",
+      "subtitle": "steps 1-3e + E1v stall_guard + W1v PBR + SK1v glTF skins · normal_weight / skin_weight opt-in",
+      "state": "main-rust",
+      "honesty_tag": "STEPS 1-3E + E1V + W1V + SK1V · PBR + SKINS · SLIDE 7W/2T/15L",
+      "x": 38,
+      "y": 1462,
+      "w": 430,
+      "h": 120,
+      "description": "Steps 1-3e (`fb6bf56`..`56468d2` + `FYM-A9/A9v`, `out/attrs_v09/validate/`) + default QEM error bound `stall_guard` (`FYM-E1/E1v`, `out/errbound_v01/validate/`) + complete material / texture / extra-UV-set passthrough (`FYM-W1/W1v`, `out/attrs_v08/validate/`) + single-skin glTF rig passthrough (`FYM-SK1/SK1v`, `out/skin_v01/validate/`): `run --attributes` carries per-corner `uv0..uv3` (`TEXCOORD_0..3`, discontinuities in any carried UV set protected as X2 curves; partial UV sets padded with `(0,0)` iff no lacking face's material samples the set and the set or a higher contiguous carryable set is sampled), `normal`, `color0`, per-face `material`, verbatim glTF `materials` / `textures` / `images` / `samplers` / `KHR_texture_transform` / `KHR_materials_*` / `EXT_texture_webp` JSON compacted & re-indexed to surviving materials (image bufferViews copied 4-byte-aligned; external file-URI images embedded into `.glb` by default so outputs always reload in fymesher & Blender, or linked without `..` via `--link-images` [OQ1]; passthrough `extensionsRequired` incl. WebP without fallback `textures[].source` accepted [OQ2, unlocking 2/120 bench models]; `.gltf` sidecar output & `--tangents keep` NOT built), verbatim OBJ `.mtl` statements (OBJ->GLB maps `Kd`, `d`/`Tr`, `map_Kd`, `Ke`, `map_Ke`, `Pr`, `Pm`), and single-skin glTF rigs (`JOINTS_0..1`/`WEIGHTS_0..1` up to 8 influences [`JOINTS_2+` sorted largest-first, truncated to 8 & renormalised], skin with `IBM * W^-1`, node hierarchy and TRS animations; kept-endpoint carry in `decimate.qem`; morph targets, `TANGENT`, multi-skin/multi-instance and OBJ skin dropped with warning/note; opt-in `skin_weight` default `0`, negative result). `clean.t210`/welds carry WedgeAttrs and negate carried normals on re-oriented faces; outputs never overwrite input-side `.mtl`/buffers/textures (one shared `attrs/obj.rs` parser, `30/30` hostile overwrite cases refused `rc=2`); `decimate.qem` protects seams, updates wedges (or renormalised Hoppe 1999 normal-quadric optimum `n_opt` when opt-in `normal_weight > 0`, default `0` pending `FYM-OQ-20`; ignored under `normals: \"rederive\"` or no-normal input), refuses UV flips, repairs offending normal wedges by default (`normal_fix: \"repair\"`, `0` normal refusals, `out <= in` on 24/24; `\"refuse\"` = A6 bytes), carries authored normals by default (`normals: \"carry\"`, <=0.14 deg on 3 shading fixtures vs opt-in `\"rederive\"` `10W/2T/12L`, `FYM-OQ-19`), runs staged relaxation in default `seam_mode: \"locked\"` (`FYM-OQ-17`), enables `stall_guard` by default (`k=4, window=32, refused_share=0.5, min_error=1e-3, consecutive=3`, `0/160` false stops, `+0.76 dB` in `slide`), and reaches `7W/2T/15L` vs Blender (`24.68 vs 26.71 dB` guarded, `23.92 vs 26.67 dB` unguarded; budgets `7/8, 5/8, 3/8`, `0` opened seams on 24/24) in opt-in `seam_mode: \"slide\"` (`11W/1T/12L`, `25.73 vs 26.67 dB` unguarded on 24 study cells and `6W/5T/7L` [`11/18 < 12/18` W+T] vs weight `0` on 18 held-out cells with opt-in `normal_weight: 0.03`). `decimate.qem_vis`, `decimate.qem_multipart`, remesh, quad, voxel, close still refuse. Design: docs/design/ATTRIBUTES_v01.md.",
+      "evidence": [
+        "Steps 1-3 + A4 on main (fb6bf56, 3167775, 2a3f0b9, f9bee38): 22+8+6+7 mutants killed, ToyCar clean re-oriented opposed faces 26,728 -> 0, 20/20 default cmp-identical, 33/33 streaming GLB verifier; default seam_mode=locked loses 4W/0T/20L vs Blender (23.00 vs 26.86 dB under refuse)",
+        "Step 3b opt-in seam_mode=slide (95604d1, FYM-A5/A5v, out/attrs_v04/) + Audit D7 & Step 3c opt-in normal_creases=cost (d1663d6, 872e578, FYM-A6..A7v, out/attrs_v06/): 0 UV flips & 0 opened seams on 24/24; default normal_creases kept lock (OQ-18 open; cost drops lantern@10% 1212->680 faces); A6 refusal moved slide from pre-A6 8W/1T/15L to 6W/3T/15L and stalled water-bottle@4% 248f, chair-damask@10% 1351f, shuttle 56248f",
+        "Step 3d normal_fix=repair default & opt-in normals=rederive (56468d2, FYM-A8/A8v, out/attrs_v07/validate/): 2 defects patched red-first (report crease counts after rederive + sub-wedge split cutting smooth-surface seams lantern 10->0, chair 53->5), 7/7 mutants killed, 12/12 plain + 8/8 refuse+carry+lock cmp-identical to main, 72/72 PSNR cells reproduced <=0.02 dB; default repair+carry reaches 7W/2T/15L vs Blender (23.92 vs 26.67 dB unguarded) and preserves authored-shading fixtures (<=0.14 deg vs rederive 20.4-54.7 deg; OQ-19 open for opt-in rederive 10W/2T/12L)",
+        "Step 3e opt-in Hoppe 1999 normal_weight (FYM-A9/A9v, out/attrs_v09/validate/): 72/72 unguarded study PSNR cells reproduced to 0.00 dB (0.03 reaches 11W/1T/12L 25.73 dB vs Bl 26.67 dB; authored shading <=0.005 deg; cone/lantern/fox 25% normal err 1.88->0.32, 20.80->8.83, 3.26->2.40 deg); 18 held-out cells 0.03 vs 0 scored 6W/5T/7L (11/18 < 12/18 rule -> default reverted to 0, OQ-20 open; 10W/0T/8L 26.62 vs Bl 25.42 dB); rederive/no-normal ignore patch + 5/5 mutants killed; 12/12 plain + 8/8 default --attributes cmp-identical; shuttle 25% RSS 112.6->135.9 MB (+20.7%)",
+        "FYM-E1/E1v stall_guard (out/errbound_v01/validate/): default ON with --attributes (k=4, window=32, refused_share=0.5, min_error=1e-3, consecutive=3, final-pass-only in locked), opt-in on decimate.qem / decimate.qem_vis; slide 9/24 changed (all stalls, 15/15 clean byte-identical), on vs off 8W/16T/0L +0.76 dB (lantern@10/4% 20.48->27.09 dB, boombox@4% 10.27->12.78 dB), vs Blender 7W/2T/15L (24.68 vs 26.71 dB); locked 8/24 changed (16/16 clean byte-identical), on vs off 7W/1T/0L +0.91 dB; 0/160 false stops; 16/16 plain + 8/8 attr-off byte-identical to main 56468d2; 4/4 mutants killed",
+        "Material / texture / UV1..3 passthrough (FYM-W1 / FYM-W1v, out/attrs_v08/validate/): 5 items patched red-first (OQ1 .glb embed default + --link-images '..' refusal, OQ2 passthrough extensionsRequired, ext texture index -1/2^32, UNC/Windows-drive URIs, partial-UV contiguity, dead-material compaction), 7/7 mutants killed, 48/48 cells across 16 public textured models 0 Khronos validator errors & reloadable by fymesher, 4/4 Blender re-renders 0.00 dB written-vs-rebound delta, chair UV1 seams 0 extra stall (2495/1008/1008 in slide)",
+        "glTF skin passthrough (FYM-SK1 / FYM-SK1v, out/skin_v01/validate/): 5 defects patched red-first (unpaired/non-contiguous JOINTS/WEIGHTS exit 2, disconnected joint-node cycles exit 2, same-transform multi-node skinned mesh instancing warned/dropped, >8 influences JOINTS_2+ truncated largest-first & renormalised, IBM span/uniqueness & WedgeAttrs weight-sum checks), 5/5 mutants killed, 50/50 outputs across 6 rigged models x 7 cases + fixtures 0 Khronos validator errors, weld LBS <= 1.27e-7 x diag across rest + 5 poses, 0 new boundary edges on 36/36 cells, 16/16 unskinned --attributes + 12/12 plain cmp-identical to main; opt-in skin_weight negative result confirmed (default 0)"
+      ],
+      "files": [
+        "docs/design/ATTRIBUTES_v01.md",
+        "crates/fymesher-core/src/attrs/mod.rs",
+        "crates/fymesher-core/src/attrs/passthrough.rs",
+        "crates/fymesher-core/src/attrs/skin.rs",
+        "crates/fymesher-core/src/attrs/gltf.rs",
+        "crates/fymesher-core/src/attrs/write.rs",
+        "crates/fymesher-core/src/attrs/obj.rs",
+        "crates/fymesher-core/src/attrs/sidecars.rs",
+        "crates/fymesher-core/src/attrs/clean.rs",
+        "crates/fymesher-core/src/attrs/decimate.rs",
+        "crates/fymesher-core/src/decimate_controls.rs",
+        "crates/fymesher-core/src/asset.rs",
+        "docs/API.md",
+        "recipes/tree/uv_tree.json",
+        "crates/fymesher-core/src/decimate.rs"
+      ],
+      "lanes": [
+        "GLM-I1 (design)",
+        "FYM-A1 / A1v (main fb6bf56)",
+        "FYM-A2 / A2v (main 3167775)",
+        "FYM-A3 / A3v (main 2a3f0b9)",
+        "GLM-R9 (review)",
+        "FYM-A4 / A4v (main f9bee38)",
+        "FYM-A5 / A5v (main 95604d1)",
+        "FYM-A6 / A6v (main d1663d6)",
+        "FYM-A7 / A7v (main 872e578)",
+        "FYM-A8 / A8v (main 56468d2)",
+        "FYM-E1 / E1v (main b844b1c)",
+        "FYM-W1 / W1v (main b844b1c)",
+        "FYM-A9 / A9v (step 3e opt-in normal_weight validated, default 0)",
+        "FYM-SK1 / SK1v (glTF skin passthrough validated; opt-in skin_weight negative, default 0)"
+      ]
+    },
+    {
+      "id": "st_bake",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Blender PBR bake",
+      "subtitle": "5-map PBR + alpha · VALIDATED FYM-B4v (4W/0T/3L lit @25/10%)",
+      "state": "main-spike",
+      "honesty_tag": "VALIDATED · FYM-B4v (PBR bake; loses on sheen/specular/shuttle)",
+      "x": 484,
+      "y": 1462,
+      "w": 430,
+      "h": 120,
+      "description": "scripts/bake (FYM-B2/B2m/B2v2 + FYM-B3/B3v 8-model study ef34a87 + FYM-B4/B4v PBR bake validated): bake.py drives headless Blender 5.3 Cycles CPU to bake tiled base colour (+ alpha MASK/BLEND), OpenGL +Y normal, AO, linear metallic/roughness (factors when constant, CONST_LSB=1; --orm shares one image with occlusionTexture), and sRGB emission (+ KHR_materials_emissive_strength) up to 16384 px. Carries KHR_texture_transform & TEXCOORD_1 (verified B4v); warns/refuses (--strict) unbaked extensions (sheen, specular, clearcoat, transmission, unlit, vertex_colors); our UV map B2 has no advantage over Smart UV. Still loses vs Blender UV-keeping decimate on traffic-cone (specular/unlit + ground-plane atlas detail), chair-damask (sheen/specular), shuttle @10/4% (decimation collapse), lantern @4%, and obja-diane (no baseColorTexture, refused).",
+      "evidence": [
+        "FYM-B3v 8-model study (docs/perf/study/bake_study_v01.csv, 27/27 re-measured within 0.03 dB) + FYM-B4v 7-model PBR lit vs A2 (2048 px, 6v @768 px, out/bake_study_v02/): unlit 4W/1T/2L, 5W/0T/2L, 5W/0T/2L (equal-face 4W/1T/1L, 5W/0T/1L, 5W/0T/1L); lit moved from old bake 1W/0T/6L, 1W/0T/6L, 2W/0T/5L to PBR 4W/0T/3L @25%, 4W/0T/3L @10%, 3W/0T/4L @4%; 36 cells re-measured in B4v to 0.000 dB delta",
+        "FYM-B4v non-Blender raw JSON+PIL check (4 GLBs x 1,000 pts): all slots resolve, G=roughness/B=metallic linear confirmed (median MAE 0-3 levels vs 28-61 sRGB / 67-201 swapped), emission sRGB confirmed; node-tree restore & real SIGTERM lease cleanup verified; 5/5 PBR mutants killed",
+        "FYM-B4v memory (water-bottle 10% B1 low, 4096 px, heavy lease, /usr/bin/time -v): main 3-map 1523.9 MiB vs 5-map 1546.1 MiB (+1.46%) and --orm 1543.2 MiB (+1.27%); B2v2 ToyCar 2k/4k/8k: 1450.8 / 1647.7 / 1917.5 MiB"
+      ],
+      "files": [
+        "scripts/bake/bake.py",
+        "scripts/bake/_blender_bake.py",
+        "scripts/bake/bake_mem.py",
+        "scripts/bake/model_probe.py",
+        "scripts/bake/README.md",
+        "docs/perf/study/bake_study_v01.csv",
+        "docs/research/UV_AND_BAKE_SOTA_2026-12.md"
+      ],
+      "lanes": [
+        "FYM-B2 (db05d6f)",
+        "FYM-B2m (4aa7fd2)",
+        "FYM-B2v2 (validated)",
+        "FYM-B3/B3v (ef34a87, 8-model study)",
+        "FYM-B4 (febcb8a)",
+        "FYM-B4v (validated)",
+        "FYM-R2b (survey)"
+      ]
+    },
+    {
+      "id": "st_nodes",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Blender nodes",
+      "subtitle": "PARKED side quest",
+      "state": "parked",
+      "honesty_tag": "PARKED",
+      "x": 930,
+      "y": 1462,
+      "w": 430,
+      "h": 120,
+      "description": "Geometry-nodes style front end for the Blender add-on (v0.5 merged in FYM-N1, 29074ad). PARKED side quest; the headless smoke still passes (see the add-on box), but the GUI was never exercised: one owner GUI session following docs/blender/NODES.md is still open (FYM-OQ-14, whose licence part the owner answered YES 2026-12-11).",
+      "evidence": [
+        "FYM-N1 (29074ad) on main; parked side quest, owner GUI session open"
+      ],
+      "files": [
+        "docs/blender/NODES.md"
+      ],
+      "lanes": [
+        "FYM-N1 (parked side quest)"
+      ]
+    },
+    {
+      "id": "st_protect",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Protected decimation (structure labels)",
+      "subtitle": "ON MAIN as a recipe arm · hard-surface structure recipe, NOT a default",
+      "state": "main-spike",
+      "honesty_tag": "LOSES ON ERROR · WINS ON STRUCTURE",
+      "x": 1376,
+      "y": 1462,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-X1 (python spike on main, 04c451a): partial structure labels (planes, cylinders, revolutions, fillets, repeats, rims, symmetry) become collapse policy on top of the decimator controls. After GLM-R5 flagged mixed engines (e-1), FYM-T37v (merged in FYM-T37 b2339aa; validator re-measured, re-review pending) re-measured all 45 cells at EQUAL parameters (crease_deg 60, crease_weight 0.5, turn 60): against plain QEM at equal face count it LOSES on error, 2 W / 25 T / 12 L (N = 39, mean_vis), while winning on structure metrics (planarity 12W/11T/5L, rim_seg_cv 10W/5T/3L). So it is a hard-surface structure recipe, not a default. Earlier mixed-parameter win counts are withdrawn.",
+      "evidence": [
+        "FYM-T37v re-measure (b2339aa, validator-reported after GLM-R5 e-1, re-review pending): vs plain QEM equal-count 2W/25T/12L (N=39), all 45 rows 7W/25T/13L on mean_vis; planarity 12W/11T/5L, rim_seg_cv 10W/5T/3L",
+        "vs v1 weights arm 25W/16T/4L; vs stored Blender Collapse 30W/7T/8L; 21/45 exact 1.00x passthrough (docs/STATUS.md)"
+      ],
+      "files": [
+        "scripts/spikes/protect/",
+        "recipes/tree/protect_tree.json",
+        "docs/STATUS.md"
+      ],
+      "lanes": [
+        "FYM-X1",
+        "FYM-T37v (re-measure)",
+        "GLM-R5 (review)"
+      ]
+    },
+    {
+      "id": "st_uv",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "UV from structure (python spike)",
+      "subtitle": "default non-overlapping · --fold & U4 knobs opt-in, OFF",
+      "state": "main-spike",
+      "honesty_tag": "DEFAULT BELOW · U4 OPT-IN 3/6",
+      "x": 1822,
+      "y": 1462,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-U1 / U2 / U3 / U4 (python spike): seams from structure + visibility + colour. Round 3 (FYM-U4 / U4v, out/uv_v03/, validator-reported, review pending): all 7 bake-quality knobs stay opt-in (defaults unchanged & 22/22 SHA-256 byte-identical to 21ecde4; --fold stays opt-in off by default). After patching relax_area with exact SAT self-overlap rollback, all 44/44 ours runs have 0 overlap @1024/4096, 0 flips, and 33/33 3-repeat bit-identity. Opt-in U4 raises 6-model mean PSNR 39.49 -> 39.94 dB (+fold 39.98 dB) vs 39.84 Smart UV / 40.00 xatlas (wins both 3/6: water_bottle 51.47 dB, +3.42 dB), keeps 11/11 fewer charts, but regresses boombox -1.00 dB, leaves gas_stove behind (39.25 vs 41.28/39.98), and drops shorter seams 10/11 -> 9/11 vs Smart UV.",
+      "evidence": [
+        "FYM-U4 / U4v Round 3 (out/uv_v03/, validator re-measured, review pending): unchanged defaults 22/22 byte-identical (39.49 D / 39.57 F); opt-in U4 0 ovl @1024/4096 (44/44), charts 11/11, seams 9W/0T/2L vs Smart UV (11/11 vs xatlas), PSNR 39.94 U4 / 39.98 F+U4 vs 39.84 Smart UV / 40.00 xatlas (beats both 3/6)",
+        "FYM-R3 UV problem reuse survey (docs/research/UV_PROBLEM_v02.md, 175 annotated sources): maps 12 owner mechanisms to existing permissive implementations (meshopt permissive, Hoppe 1996 junction rule, xatlas/uvunwrap/farthing) and ranks 5 experiments X1-X5; Smart UV fragmentation recounted (Lincoln@25% 2,252 islands, Shuttle@50% 18,127 islands)"
+      ],
+      "files": [
+        "scripts/spikes/uv/",
+        "docs/research/UV_PROBLEM_v02.md",
+        "docs/research/"
+      ],
+      "lanes": [
+        "FYM-U1",
+        "FYM-U2",
+        "FYM-U3 / U3v",
+        "FYM-U4 / U4v",
+        "GLM-R7 (review)",
+        "FYM-R3"
+      ]
+    },
+    {
+      "id": "st_router",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Router v1 (measured selection)",
+      "subtitle": "scripts/router + router_v1.json · 34 arms (v2: 18/30 closest · 15/30 rank)",
+      "state": "main-spike",
+      "honesty_tag": "RT5v · v2 18/30 (+1 HELD-OUT) · v1 23/30 (IN-SAMPLE)",
+      "x": 38,
+      "y": 1602,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-RT1..RT5v: scripts/router/route.py walks a mechanically fitted readable tree (recipes/tree/router_v1.json, fitted on v1 only: 34-arm pool, 9 CLI properties, shrunk per-model ranking, full ranking_all + fit.prefilter) with default --pick diverse + --second-try closest (max 2 within-family runs after failed wave; rule committed in aeb1a90 before v2 run; --second-try off byte-equal to pre-RT5 main on 6/6 cells; explained route.json branches), and shared score.py guards + static self-checks (back-facing <= in+0.20, uniform error nd>15 & hv<5*mv: 42/42 D7 broken rejected, 0 honest v1 arms lost; weak <=1% noise / 10% open flips / 0.95x shrink pass). Out-of-family set v2 (v1-only tree): closest k=3 18W/1T/11L (22/30 pass, 183 runs, +1W held-out over off 17W/1T/12L on top of RT4's 1-bit diverse default; k=5 17W/1T/12L; 6/6 live match replay); --pick rank k=3 15W/1T/14L, k=5 16W/0T/14L; oracle 21W/0T/9L. Set v1 LOMO: k=3 21W/2T/7L (rank/off) -> 23W/2T/5L (closest, in-sample for rule choice), oracle 25W/2T/3L.",
+      "evidence": [
+        "Out-of-family set v2 (34 arms, v1-only tree): closest k=3 18W/1T/11L (22/30 pass, 183 runs, +1W held-out over off 17W/1T/12L; k=5 17W/1T/12L); rank k=3 15W/1T/14L, k=5 16W/0T/14L; static 13W/0T/17L; oracle 21W/0T/9L (24/30); v1 LOMO: k=3 23W/2T/5L closest (in-sample for rule choice) vs 21W/2T/7L off/rank, oracle 25W/2T/3L",
+        "FYM-RT5/RT5v: live 6/6 routes match replay, --second-try off byte-equal to main on 6/6, 42/42 D7 broken + 4% holes + duplicated outer shells rejected in static mode (0 honest v1 arms lost), scripts/router (79 tests) + scripts/bake in repo-root pytest & CI; part_proxy::convex_hull 20k sphere 10.30s -> 0.146s"
+      ],
+      "files": [
+        "scripts/router/",
+        "recipes/tree/router_v1.json",
+        "recipes/tree/multipart_tree.json",
+        "docs/design/ROUTER_v03.md"
+      ],
+      "lanes": [
+        "FYM-RT1",
+        "FYM-RT2 / RT2v",
+        "FYM-MP1 / MP1v",
+        "FYM-RT3",
+        "FYM-I3",
+        "FYM-RT4 / RT4v",
+        "FYM-RT5 / RT5v"
+      ]
+    },
+    {
+      "id": "st_mcp",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "MCP server + Python API",
+      "subtitle": "8 documented tools (6 live, 2 stubs) · 7 PyO3 functions · G11 CHECKED",
+      "state": "main-rust",
+      "honesty_tag": "CHECKED G11 · REVIEW PENDING",
+      "x": 484,
+      "y": 1602,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-G11 (98b8ab8): the MCP server and the Python API are documented tool by tool with a checked example each; the quad tool modes include the flow option; two surviving mutants killed (and 8 more); live stdio session; no silently skipped tests when FYMESHER_BIN is set, and CI sets it. Validated by FYM-G11v. Worker-reported; the review is still pending.",
+      "evidence": [
+        "G11 CHECKED 98b8ab8 (lane G11 + validator G11v, 2026-12-12; worker-reported, review pending)"
+      ],
+      "files": [
+        "mcp/",
+        "docs/API.md",
+        "README.md"
+      ],
+      "lanes": [
+        "FYM-G11",
+        "FYM-G11v"
+      ]
+    },
+    {
+      "id": "st_addon",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Blender add-on (smoke + install docs)",
+      "subtitle": "headless smoke passes · GUI NEVER exercised · goals G12 / G14 CHECKED",
+      "state": "main-rust",
+      "honesty_tag": "SMOKE PASSES · GUI UNTESTED",
+      "x": 930,
+      "y": 1602,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-G12 + G14 (f08bb30): smoke_addon.py 13 of 13 and smoke_m4_v01.py 17 of 17 pass on Blender 5.3 headless (worker + validator FYM-G12v; review pending); install docs written & walked headless; zero warnings on release builds; help snapshot test walks all 19 subcommands / 118 flags / 20 snapshots. Nobody has used the add-on in the Blender GUI yet. The nodes front end is the parked side quest (see its box).",
+      "evidence": [
+        "G12 / G14 CHECKED f08bb30 (FYM-G12 + validator FYM-G12v; review pending): 13/13 & 17/17 headless exit 0, 0 release warnings, 19 subcommands / 118 flags pinned",
+        "GUI never exercised (owner session open)"
+      ],
+      "files": [
+        "blender_addon/",
+        "docs/blender/"
+      ],
+      "lanes": [
+        "FYM-G12",
+        "FYM-G12v",
+        "FYM-N1 (parked)"
+      ]
+    },
+    {
+      "id": "st_funcsearch",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Function search / CSG structure (callable, router arm)",
+      "subtitle": "terms engine · hard budget · watertight · default router family",
+      "state": "main-spike",
+      "honesty_tag": "BUILT · SYNTHETIC + PUBLIC EVIDENCE",
+      "x": 1376,
+      "y": 1602,
+      "w": 430,
+      "h": 120,
+      "description": "FYM-S1 / S1b / S2 spike, then FYM-FS1 / FS1b (Python, scripts/structure/): `scripts/structure/run.py` finds a program of terms on an open interface (box+bevel, cylinder, cone, sphere, revolve, extrusion, planar proxy, FS3's deformed and horn, the spike's CSG program; ONE common loss), draws it per level with its own topology, joins terms watertight, and treats the triangle budget as a hard guard (coarsen terms, move them to the cooked residual, else decline with exit 10). Router: family `structure`, in the CLI default pool since FYM-FS1b step 6 (v2 held-out 0 W / 10 T / 0 L vs without; `route.py --families -structure` turns it off; obeys --purpose). Exact programs recovered: 38 / 55 without the spike hint, 41 / 55 with it (spike 48 / 55); misses are subtractive programs.",
+      "evidence": [
+        "FYM-FS1b (worker-reported): 55-set exact programs 38 / 55 (no hint), 41 / 55 (hint); synthetic ladder 135 rows all watertight, W/T/L vs fymesher decimate at equal count 96/39/0, vs Blender decimate 59/1/75; organic negatives decline (exit 10), winner bytes identical"
+      ],
+      "files": [
+        "scripts/structure/",
+        "scripts/structure/terms/",
+        "scripts/spikes/structure/",
+        "docs/research/"
+      ],
+      "lanes": [
+        "FYM-S1",
+        "FYM-S1b",
+        "FYM-S2",
+        "FYM-FS1",
+        "FYM-FS1b",
+        "FYM-FS3"
+      ]
+    },
+    {
+      "id": "st_tree",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "The ONE search tree: where things live",
+      "subtitle": "levels 1-5 · MCTS = offline engine · templates = a function-search branch",
+      "state": "main-spike",
+      "honesty_tag": "PLAN + BUILT · SEE EACH BOX",
+      "x": 1822,
+      "y": 1602,
+      "w": 430,
+      "h": 120,
+      "description": "ROUTER_v03 section 2: ONE explicit tree: source type (level 1) -> class, deforming or static (level 2) -> measurable properties with readable cut values (level 3) -> budget band (level 4) -> ranked recipes with status + evidence (level 5); an uncertain branch runs its top-k and keeps the best by bench-score (the arbiter). Levels 1-2 = the six class cards (decision layer); levels 3-5 on main = recipes/tree/*.json (18 files: 15 search-tree files, 134 leaves + 3 budget/rule tables; incl. lod_tree.json). WHERE THINGS SIT: MCTS / UCT = FYM-M1 offline discovery engine feeding recipes/found + search_tree.json (decision layer, 'Search 2'); the template library = a function-search branch (9 templates, python), gated to riggable_quad; router_v1.json (levels 3-5, mechanically fitted) + scripts/router/ = ON MAIN (7d16708, integrated FYM-I3 30ce76f, family-diverse FYM-RT4 d82449b); Rust online router L9 = PLANNED, not built.",
+      "evidence": [
+        "docs/design/ROUTER_v03.md sections 2, 5, 7",
+        "15 search-tree files / 134 leaves (+ 3 budget/rule tables = 18 files) on main incl. router_v1.json (5 leaves), multipart_tree.json (4 leaves), uv_tree.json (9 leaves), and lod_tree.json (7 rules + default)"
+      ],
+      "files": [
+        "docs/design/ROUTER_v03.md",
+        "recipes/tree/",
+        "recipes/tree/router_v1.json"
+      ],
+      "lanes": [
+        "GLM-D1",
+        "FYM-R4a",
+        "FYM-M1",
+        "FYM-T1 / T2",
+        "FYM-RT1 (main 7d16708)"
+      ]
+    },
+    {
+      "id": "st_goals",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Goals (standalone tool)",
+      "subtitle": "Checked (D6): G1 G3 G4 G6 G11 G12 G14 (+ prior G5 G10)\nG7 measured (G7h) · G2 G8 G9 partial · G13 G15 open (D6 AMBER)",
+      "state": "parked",
+      "honesty_tag": "D6 AMBER · 0 P1, 2 P2",
+      "x": 38,
+      "y": 1742,
+      "w": 430,
+      "h": 120,
+      "description": "Goal table of project goals as of main 7d16708 + Audit D6 (2026-12-12, main b2339aa: VERDICT AMBER — 0 P1, 2 P2 NEW [stale 'what is built' docs -> T38v; map --check HEAD-sha defect -> V4vh], 9 P3 -> T38; all D5 findings closed). D6-PROVEN CHECKED: G1 clean-clone README, G3 CLI errors, G4 deterministic output, G6 licence table, G11 MCP + Python API (98b8ab8), G12 Blender add-on smoke (f08bb30), G14 zero release warnings & help snapshots (f08bb30). PRIOR CHECKED (not re-run in D6): G5 large-mesh 1.31M determinism (97ba1ab), G10 examples (920b92b). IN PROGRESS: G7 memory targets (21-31M synthetic measured in M1hs; not re-run in D6). PARTIAL: G2 CI, G8 clippy / fmt (clippy clean, fmt 3682 hunks), G9 test gaps (FYM-G9 3ffad30 / G9v running). OPEN: G13 (docs current), G15 (two consecutive clean audits; counter = 0 after D6 AMBER).",
+      "evidence": [
+        "Audit D6 (2026-12-12, main b2339aa): AMBER — 0 P1, 2 P2 (stale docs, map --check defect), 9 P3; D6-proven checked: G1 G3 G4 G6 G11 G12 G14",
+        "project goals verified against main 7d16708; FYM-T38 (D6 P3s) & FYM-G9v running"
+      ],
+      "files": [
+        "docs/STATUS.md"
+      ],
+      "lanes": [
+        "D6-audit (AMBER: 0 P1, 2 P2, 9 P3)",
+        "FYM-G9 (3ffad30) / G9v (running)",
+        "FYM-T38 (running)"
+      ]
+    },
+    {
+      "id": "st_pipeline",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Worker pipeline",
+      "subtitle": "Implementation -> validation and fixes -> review -> automated merge checks",
+      "state": "parked",
+      "honesty_tag": "PROCESS · NOT CODE",
+      "x": 484,
+      "y": 1742,
+      "w": 430,
+      "h": 120,
+      "description": "Decision 2026-12-10: (1) implement in small verified steps in a separate worktree; (2) repeat the checks and acceptance measurements and fix failures in a validation pass (suffix v); (3) review read-only with reproducers; (4) merge after automated checks (cargo test, pytest, refresh_facts --check). The map distinguishes initial results from independently repeated measurements.",
+      "evidence": [
+        "Development process recorded 2026-12-10"
+      ],
+      "files": [
+        "docs/CONTRIBUTING.md"
+      ],
+      "lanes": [
+        "lead process"
+      ]
+    },
+    {
+      "id": "st_changed",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "What changed 2026-12-11 / 12",
+      "subtitle": "18 merges on main, newest first (git log, one line each)",
+      "state": "main-rust",
+      "honesty_tag": "FROM GIT LOG",
+      "x": 930,
+      "y": 1742,
+      "w": 430,
+      "h": 120,
+      "description": "Merges on main on 2026-12-11 / 12-12, newest first: FYM-RT1 7d16708 (12-12; review GLM-R8 done and fixed by FYM-RT3/I3 30ce76f; family-diverse candidates FYM-RT4 d82449b): explicit-tree router + measured arbiter (scripts/router + router_v1.json; set v1 held-out static 19W/2T/9L, arbiter k=3 21W/2T/7L vs Blender with either pick; on 10 new models [set v2] k=3 15W/1T/14L --pick rank / 17W/1T/12L default --pick diverse [1-bit default choice using held-out v2]: does not hold out of family) | FYM-A2 3167775 (12-12): attributes step 2 (clean.t210/weld carry WedgeAttrs behind --attributes, hole-fill zero-UV notes) | FYM-T37 b2339aa (12-12): flow-stage + controls review fixes, inf-edge guarantee, two panics fixed, protected decimation equal-param re-measure | FYM-G12 + G14 f08bb30 (12-12): add-on smoke + install docs, zero release warnings, help snapshot test | FYM-G11 98b8ab8 (12-12): MCP server + Python API documented, quad tool modes incl. flow, mutants killed | FYM-A1 + TQ3 fb6bf56 (12-12): attributes step 1 (--attributes) + topology score v1.2 (not usable for selection) | FYM-T36 86b199a (12-12): tests for untested CLI flags, golden-only features, module params | FYM-U3 75094df (12-12): UV spike review round 2 (exact overlap evaluator, deterministic packer, re-measured) | FYM-S3 ce9cc25 (12-12): recipe-search exports reproduce at cell budget, reward fails closed | FYM-V3 688cd87 (12-12): structure map refreshed | FYM-X2 338db02 (12-12): decimator --controls | GLM-D3 2688813 (12-11): search + score docs corrected, topology score marked not usable | GLM-D2 d6a5e74 (12-11): overstated claims corrected & template licence bookkeeping | FYM-U2 87edfe2 (12-11): UV spike review fixes, non-overlapping default maps | FYM-QF3 97d24f7 (12-11): flow stage integer_solver=flow (default off) | FYM-K3 + K4 913af0d (12-11): ring mesher v2/v3 spikes | FYM-T34 5833075 (12-11): GLM-R1 Rust review fixes | FYM-TQ2 46517c7 (12-11): topology score v1.1 spike. Audit D6: AMBER (0 P1, 2 P2: stale docs, map --check defect; 9 P3). Landed since: FYM-G9 8d69954, FYM-V4 21ecde4, FYM-T38 9613979, FYM-A3 2a3f0b9, FYM-I4 batch (FYM-T39v, FYM-B2v2, FYM-TQ5v, FYM-U4v), FYM-L1 30ce76f (FYM-QF4v flow component guard + FYM-I3 router v1.1/MP1/RT3), FYM-A4 f9bee38 (GLM-R9 attribute fixes), FYM-B3/B3v ef34a87 (8-model bake study), FYM-T40 762b9c8 (GLM-R10 mutant-killing tests), FYM-RT4 d82449b (family-diverse router candidates & part_proxy::convex_hull fix), FYM-A5 95604d1 (opt-in seam_mode=slide), FYM-I5/I5h (FYM-B4/B4v PBR bake + audit D7 docs fixes), FYM-A6/A6v (audit D7 attribute normal-opposition & single OBJ/MTL parser fixes), and FYM-RT5/RT5v (router within-family second try --second-try closest, comparator-absent self-checks, explained route.json branches, and scripts/router + scripts/bake in pytest.ini & CI).",
+      "evidence": [
+        "FYM-RT1 7d16708 (12-12; review GLM-R8 done and fixed by FYM-RT3/I3 30ce76f; family-diverse candidates FYM-RT4 d82449b): explicit-tree router + measured arbiter (scripts/router + router_v1.json; set v1 held-out static 19W/2T/9L, arbiter k=3 21W/2T/7L vs Blender with either pick; on 10 new models [set v2] k=3 15W/1T/14L --pick rank / 17W/1T/12L default --pick diverse [1-bit default choice using held-out v2]: does not hold out of family)",
+        "FYM-A2 3167775 (12-12): attributes step 2 (clean.t210/weld carry WedgeAttrs behind --attributes, hole-fill zero-UV notes)",
+        "FYM-T37 b2339aa (12-12): flow-stage + controls review fixes, inf-edge guarantee, two panics fixed, protected decimation equal-param re-measure",
+        "FYM-G12 + G14 f08bb30 (12-12): add-on smoke + install docs, zero release warnings, help snapshot test",
+        "FYM-G11 98b8ab8 (12-12): MCP server + Python API documented, quad tool modes incl. flow, mutants killed",
+        "FYM-A1 + TQ3 fb6bf56 (12-12): attributes step 1 (--attributes) + topology score v1.2 (not usable for selection)",
+        "FYM-T36 86b199a (12-12): tests for untested CLI flags, golden-only features, module params (no-op mutants fail)",
+        "FYM-U3 75094df (12-12): UV spike review round 2 (exact overlap evaluator, deterministic packer, re-measured)",
+        "FYM-S3 ce9cc25 (12-12): recipe-search exports reproduce at cell budget, reward fails closed",
+        "FYM-V3 688cd87 (12-12): structure map refreshed",
+        "FYM-X2 338db02 (12-12): decimator --controls",
+        "GLM-D3 2688813 (12-11): search + score docs corrected, topology score marked not usable",
+        "GLM-D2 d6a5e74 (12-11): overstated claims corrected (bridge solver 33.7x -> 1.06x, QuadriFlow, UV, templates, rings) & licence bookkeeping",
+        "FYM-U2 87edfe2 (12-11): UV spike review fixes, non-overlapping default maps",
+        "FYM-QF3 97d24f7 (12-11): flow stage integer_solver=flow (default off)",
+        "FYM-K3 + K4 913af0d (12-11): ring mesher v2/v3 python spikes",
+        "FYM-T34 5833075 (12-11): GLM-R1 Rust review fixes",
+        "FYM-TQ2 46517c7 (12-11): topology score v1.1 python spike"
+      ],
+      "files": [
+        "git log main"
+      ],
+      "lanes": [
+        "git log"
+      ]
+    },
+    {
+      "id": "st_lod",
+      "group": "grp_status",
+      "layer": "status",
+      "title": "Game-ready LOD chain (make_lods.py)",
+      "subtitle": "LOD0 copy + LOD1..n · keep-UV vs router + PBR bake · lod_tree.json\nHeld-out 24 cells vs Blender: 20W/1T/3L (+3.97 dB) · 17/20 oracle",
+      "state": "main-spike",
+      "honesty_tag": "VALIDATED · 6 HELD-OUT MODELS",
+      "x": 1376,
+      "y": 1742,
+      "w": 430,
+      "h": 120,
+      "description": "One-command game-ready LOD chain driver (scripts/lod/make_lods.py + recipes/tree/lod_tree.json; FYM-LOD1 / FYM-LOD1v). Writes LOD0.glb (byte copy) .. LODn.glb + lods.json (fymesher.lods/1) + optional Blender --sheet. Per LOD picks keep-uv (fymesher run --attributes, seam_mode slide, default normal_fix repair & stall_guard; transplant_materials skipped when FYM-W1 textures present) vs bake (route.py k=3 + bake.py --unwrap smart 5-map PBR). Rules R1..R7 incl. R4b_texel_starved (tex^2/target < 64 avoids Smart UV island-margin starvation on dense meshes; Lincoln@25% recovers 34.20 -> 42.63 -> 44.26 dB at 1024/2048/4096 px) and R5 (ratio >= 0.4 kept on enlarged 50% fit set 3W/1T/1L). Held-out 6 models x 4 budgets = 24 cells (--tex 1024, lit 6-view PSNR): auto vs Blender 20W/1T/3L (mean 33.39 vs 29.42 dB), budget-valid oracle 17/20 (15/15 at 25/10/4%; 14/20 raw PSNR). --route best (no-Blender splat_psnr, fixed linear baseColorFactor): 15/20 lit (blind to lighting). SIGTERM kills child Blender and cleans .tmp; 12/12 hostile invocations pass.",
+      "evidence": [
+        "FYM-LOD1v (current main 56468d2, --tex 1024): held-out 24 cells (3 check + 3 fresh x 50/25/10/4%) auto vs Blender 20W/1T/3L (33.39 vs 29.42 dB), 17/20 budget-valid oracle (15/15 at 25/10/4%)",
+        "Texel starvation (Step 3): Lincoln@25% 34.20 -> 42.63 -> 44.26 dB and Shuttle@50% 18.77 -> 25.15 -> 32.66 dB at 1024/2048/4096 px; R4b_texel_starved (< 64 texels/tri) lifts held-out 19W -> 20W",
+        "Enlarged 50% fit set (+3 pre-registered models: gas-stove, modular-pipes, unilat3d-tshirt): 3W/1T/1L keeps R5; --route best 15/20 lit (lighting blind spot); D2 model_probe instanced faces fixed"
+      ],
+      "files": [
+        "scripts/lod/make_lods.py",
+        "scripts/lod/README.md",
+        "recipes/tree/lod_tree.json",
+        "scripts/lod/glb_tools.py",
+        "scripts/lod/cheap_score.py"
+      ],
+      "lanes": [
+        "FYM-LOD1",
+        "FYM-LOD1v"
+      ]
+    }
+  ],
+  "status_region_h": 602
+}

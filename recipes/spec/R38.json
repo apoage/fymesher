@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "id": "spec-r38-octahedral-impostor",
+  "status": "blocked",
+  "card": "R38",
+  "title": "Octahedral impostor last LOD",
+  "doc": "[R38] Blocked: requires 16x16=256 subframe octahedral impostor rendering and 4096 atlas baking; no impostor or texture baker module exists.",
+  "missing": [
+    "impostor_billboard",
+    "uv_bake"
+  ],
+  "source_url": "https://dev.epicgames.com/documentation/unreal-engine/impostor-baker-plugin-in-unreal-engine",
+  "steps": []
+}

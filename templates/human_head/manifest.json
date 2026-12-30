@@ -1,0 +1,153 @@
+{
+  "schema": "fymesher.template/1",
+  "id": "human_head",
+  "class": "human_head",
+  "description": "Realistic human head + face + neck (USC-ICT ICT-FaceKit) with 21 identity/jaw PCA modes",
+  "source": "USC-ICT ICT-FaceKit generic_neutral_mesh.obj [0:11144]",
+  "source_url": "https://github.com/USC-ICT/ICT-FaceKit",
+  "licence": "MIT",
+  "licence_verified": "Read primary LICENSE (MIT License, Copyright 2020 USC ICT)",
+  "attribution": "USC Institute for Creative Technologies (ICT-FaceKit)",
+  "licence_file": "LICENSE",
+  "licence_source": "https://github.com/USC-ICT/ICT-FaceKit/blob/master/LICENSE",
+  "canonical_axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "symmetry": "X=0"
+  },
+  "symmetry_plane": {
+    "axis": "x",
+    "offset": 0.0,
+    "bilateral": true,
+    "handedness": null
+  },
+  "skeleton_joints": null,
+  "fit_mode": "pca_head",
+  "gate_profile": "human_head",
+  "expects": {
+    "pca_ratio_2": [
+      0.22,
+      1.0
+    ],
+    "pca_ratio_3": [
+      0.16,
+      0.95
+    ],
+    "max_components": 8,
+    "max_boundary_edge_share": 0.05,
+    "max_crease_share_35deg": 0.16,
+    "bilateral_sym_p85_max": 0.18,
+    "max_genus": 12,
+    "require_closed": false,
+    "supports_partial": true
+  },
+  "storage": "committed",
+  "external_assets": {
+    "shape_basis": "compiled/human_head/shape_basis.npz",
+    "fetch_script": "scripts/spikes/template/build_library.py"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "file": "lod0.obj",
+      "verts": 1198,
+      "quads": 1184,
+      "tris_equiv": 2368
+    },
+    {
+      "name": "LOD1",
+      "file": "lod1.obj",
+      "verts": 3040,
+      "quads": 2998,
+      "tris_equiv": 5996
+    },
+    {
+      "name": "LOD2",
+      "file": "lod2.obj",
+      "verts": 11248,
+      "quads": 11144,
+      "tris_equiv": 22288
+    }
+  ],
+  "feature_loops": {
+    "eye_R": [
+      1507,
+      1542,
+      1537,
+      1528,
+      1518,
+      1511,
+      1507
+    ],
+    "eye_L": [
+      3742,
+      3751,
+      3756,
+      3721,
+      3725,
+      3732,
+      3742
+    ],
+    "mouth_outer": [
+      5708,
+      5695,
+      2081,
+      0,
+      4275,
+      6200,
+      6213,
+      6346,
+      6461,
+      5518,
+      5957,
+      5841,
+      5708
+    ],
+    "nose_bridge": [
+      978,
+      4527,
+      4942,
+      4857
+    ],
+    "nose_base": [
+      1140,
+      2075,
+      1147,
+      4269,
+      3360
+    ],
+    "brow_R": [
+      268,
+      493,
+      1914,
+      2044,
+      1401
+    ],
+    "brow_L": [
+      3615,
+      4240,
+      4114,
+      2734,
+      2509
+    ],
+    "jaw": [
+      1225,
+      1888,
+      1052,
+      367,
+      1719,
+      1722,
+      2199,
+      1447,
+      966,
+      3661,
+      4390,
+      3927,
+      3924,
+      2608,
+      3272,
+      4088,
+      3443
+    ]
+  }
+}

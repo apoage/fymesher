@@ -1,0 +1,28 @@
+{
+  "recipe": 1,
+  "id": "l18-cavity-accessibility",
+  "doc": "L18: Hemisphere accessibility (AO-like) continuous smoothstep QEM weights across [0.0, 1.0]",
+  "budget": { "tris": 5000, "tolerance": 1.02 },
+  "load": { "weld": { "mode": "exact" }, "provenance": "unknown" },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": { "dirs": 64 }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "w_floor": 0.05,
+        "vis_low": 0.0,
+        "vis_high": 1.0
+      },
+      "inputs": { "vis": "vis" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb", "what": "surface" }
+  ]
+}

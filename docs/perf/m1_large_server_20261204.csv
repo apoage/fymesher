@@ -1,0 +1,34 @@
+# title: M1 memory work, large synthetic meshes (21-31 M triangles), peak RSS before vs after
+# measured: peak RSS (/usr/bin/time -v "Maximum resident set size", kB) and wall time (m:ss) of six CLI stages, one run each, run one after another
+# stages: clean = fymesher clean; info = fymesher info; featdih / featvote = fymesher features --mode dihedral / voting; decimate = fymesher decimate --target-faces 20000; remesh = fymesher remesh --target-faces 3200 (tri); all but clean read the before-arm clean output
+# meshes: ico10 = icosphere, 10 subdivisions, 20,971,520 triangles (seed 1); box_31 = cube, 1600 x 1600 grid per side, noise 0.0005, seed 7, 30,720,000 triangles
+# before: x0 = commit 82e0955 (the parent of fb8f167, the first M1 memory commit)
+# after: xn = commit 466da03 (main on 2026-12-04)
+# host: benchmark server, 64 cores, 503 GB RAM (shared machine: wall times are indicative only)
+# date: 2026-12-04
+# reproduce: meshes from scripts/memory/gen_mesh.py (ico 10 --seed 1; box 1600 --noise 0.0005 --seed 7), then each accept.sh stage command through scripts/memory/measure.sh for both binaries, one after another (docs/status/FYM-M1h.md §M1.8); the one-off wrapper that sequenced the run is not committed
+mesh,stage,arm,rc,peak_kb,wall,outfiles_identical
+ico10,clean,x0,0,7115852,4:21.62,
+ico10,clean,xn,0,4401124,4:12.43,
+ico10,info,x0,0,4067064,1:12.80,
+ico10,info,xn,0,2321440,0:38.91,
+ico10,featdih,x0,0,4134224,1:01.12,
+ico10,featdih,xn,0,1889492,0:09.06,
+ico10,featvote,x0,0,4103148,0:43.49,
+ico10,featvote,xn,0,2617620,0:19.23,
+ico10,decimate,x0,0,5800696,4:07.94,
+ico10,decimate,xn,0,4038568,3:18.80,
+ico10,remesh,x0,0,5833212,5:29.92,
+ico10,remesh,xn,0,4039928,4:41.33,
+box_31,clean,x0,0,10117792,3:43.55,
+box_31,clean,xn,0,6158220,2:58.56,
+box_31,info,x0,0,4788780,1:47.84,
+box_31,info,xn,0,2810784,0:42.89,
+box_31,featdih,x0,0,5305700,1:40.78,
+box_31,featdih,xn,0,2766312,0:16.43,
+box_31,featvote,x0,0,5336440,3:53.32,
+box_31,featvote,xn,0,4138408,3:03.10,
+box_31,decimate,x0,0,7457696,7:45.60,
+box_31,decimate,xn,0,5868940,6:21.30,
+box_31,remesh,x0,0,7558224,8:40.40,
+box_31,remesh,xn,0,5869928,7:10.76,

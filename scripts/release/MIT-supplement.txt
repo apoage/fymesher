@@ -1,0 +1,41 @@
+MIT notices for crates distributed without a separate licence file.
+Sources: repository-root LICENSE at each package's .cargo_vcs_info.json revision,
+except npyz (packaged README.md, License section). The permission terms below
+apply to each entry.
+
+equator 0.2.2, equator-macro 0.2.1 (github.com/sarah-ek/equator)
+Copyright (c) 2023 sarah
+
+faer-traits 0.24.0 (codeberg.org/sarah-quinones/faer)
+Copyright (c) 2026 sarah quiñones el kazdadi
+
+nano-gemm 0.2.2 and nano-gemm-{c32,c64,codegen,core,f32,f64} 0.2.1
+(github.com/sarah-ek/nano-gemm)
+Copyright (c) 2024 sarah el kazdadi
+
+pulp-wasm-simd-flag 0.1.1 (github.com/sarah-quinones/pulp)
+Copyright (c) 2021 sarah
+
+npyz 0.8.4 (github.com/ExpHP/npyz)
+`npyz` is Copyright 2021 Michael Lamparski, and provided under the terms of the MIT License.
+`npyz` is based off of `npy`.  `npy` is Copyright 2018 Pavel Potoček, which was provided under the terms of the MIT License.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "features",
+  "doc": "Dihedral-angle sharp-feature detection (legacy `fymesher features --mode dihedral`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "features", "module": "features.dihedral" }
+  ]
+}

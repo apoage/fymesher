@@ -1,0 +1,354 @@
+{
+  "schema": "fymesher-recipe-tree-v1",
+  "branch": "structure",
+  "date": "2026-12-10",
+  "lane": "FYM-S2-functions-to-mesh",
+  "evidence_root": "out/structure_v01",
+  "root": "structure_entry",
+  "measurable_properties": [
+    "planar_area_share (area share of coplanar patches >= 1% total area, dihedral <= 4 deg)",
+    "flat_dihedral_share (fraction of manifold interior edges with dihedral < 2 deg; separates clean CAD >= 0.25 from noisy/voxelized < 0.25)",
+    "n_sig_components (connected components with >= 12 faces and >= 0.05% area)",
+    "explained_surface_share (area share of visible input surface within max(3h, 0.015*diag) of accepted program terms)",
+    "repetition_tri_share (input triangle share saved by congruent repeated component instances)",
+    "global_symmetry_p98 (adjusted 98th-percentile mirror distance / diag; exact symmetry if <= 0.010)",
+    "hidden_area_share (from fymesher visibility; must cull hidden parts before instancing/hybrid residual)",
+    "budget_ratio (target_tris / input_tris, or 'min' = program minimum)"
+  ],
+  "nodes": [
+    {
+      "id": "structure_entry",
+      "question": "source_condition: is the mesh an organic/scan surface (planar_area_share < 0.10 AND sharp_crease_share < 0.10) or does it have geometric structure candidates?",
+      "branches": [
+        {
+          "when": "planar_area_share < 0.10 AND sharp_crease_share < 0.10 AND n_sig_components <= 2",
+          "node": "leaf_organic_or_scan_fallback"
+        },
+        {
+          "when": "n_sig_components >= 5 OR (n_sig_components >= 2 AND flat_dihedral_share >= 0.25)",
+          "node": "multipart_assembly_check"
+        },
+        {
+          "when": "otherwise (single-component or 2-4 shell noisy/rounded mesh)",
+          "node": "single_clean_vs_noisy"
+        }
+      ]
+    },
+    {
+      "id": "single_clean_vs_noisy",
+      "question": "surface_condition: is the input noisy/voxel-rounded (flat_dihedral_share < 0.25, e.g. AI/sculpt/voxel prop) or clean authored CAD (flat_dihedral_share >= 0.25)?",
+      "branches": [
+        {
+          "when": "flat_dihedral_share < 0.25 (noisy / rounded / voxel-remeshed / double-shell)",
+          "node": "noisy_program_coverage"
+        },
+        {
+          "when": "flat_dihedral_share >= 0.25 (clean sharp authored CAD)",
+          "node": "clean_cad_structure"
+        }
+      ]
+    },
+    {
+      "id": "noisy_program_coverage",
+      "question": "explained_surface_share (visible exterior): what fraction of visible surface do fidelity-passing & draft-gated S1b program terms explain?",
+      "branches": [
+        {
+          "when": "explained_surface_share >= 0.70 AND has_sharp_creases (not pure smooth sphere / fillet_box)",
+          "node": "noisy_program_budget"
+        },
+        {
+          "when": "explained_surface_share >= 0.70 AND pure_smooth_or_filleted (sphere, fillet_box: no creases or fillet radius > 3h)",
+          "node": "leaf_smooth_or_fillet_fallback"
+        },
+        {
+          "when": "explained_surface_share < 0.70 (stones, taper_hex rejected by draft gate, r4 detector miss)",
+          "node": "leaf_all_residual_fallback"
+        }
+      ]
+    },
+    {
+      "id": "noisy_program_budget",
+      "question": "budget_band: target triangle ratio relative to input (1% vs <= 0.25% / program minimum)",
+      "branches": [
+        {
+          "when": "budget_ratio <= 0.0025 OR budget == 'min'",
+          "node": "leaf_structure_emit_low_budget"
+        },
+        {
+          "when": "budget_ratio > 0.0025 (e.g. 1% budget)",
+          "node": "leaf_structure_emit_mid_budget"
+        }
+      ]
+    },
+    {
+      "id": "clean_cad_structure",
+      "question": "explained_surface_share on clean authored CAD: does the analytic program explain >= 98% of surface (exact CAD primitives) or leave unmodeled fillets/holes/tabs?",
+      "branches": [
+        {
+          "when": "explained_surface_share >= 0.98",
+          "node": "leaf_structure_emit_low_budget"
+        },
+        {
+          "when": "explained_surface_share < 0.98 (e.g. gopro_clamp 84.4%: bolt ears, fillets, holes unmodeled)",
+          "node": "leaf_clean_cad_qem_preferred"
+        }
+      ]
+    },
+    {
+      "id": "multipart_assembly_check",
+      "question": "multipart_coverage: what share of visible exterior surface do per-component analytic fits (box/cyl/cone/sphere/extrusion/revolve/slab) explain, and is repetition significant?",
+      "branches": [
+        {
+          "when": "explained_surface_share >= 0.50",
+          "node": "leaf_multipart_hybrid_high_cov"
+        },
+        {
+          "when": "explained_surface_share < 0.50 AND hidden_area_share >= 0.20 (e.g. deltic_engine, flight_helmet)",
+          "node": "leaf_multipart_vis_cull_then_voxel"
+        },
+        {
+          "when": "explained_surface_share < 0.50 AND hidden_area_share < 0.20 (e.g. drill_press 6.6% explained)",
+          "node": "leaf_multipart_low_cov_fallback"
+        }
+      ]
+    },
+    {
+      "id": "leaf_structure_emit_low_budget",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": [
+              "box", "box_boss", "two_boxes", "hex_prism", "l_extrusion",
+              "double_shell", "occluded_cyl", "cavity_sphere", "blind_pocket"
+            ],
+            "budgets": ["0.25%", "min"],
+            "metrics_vs_baseline": "Synthetic r0 min: 10/11 wins, median 9.34x lower mean_vis vs clean design (6.69x vs input); r2 min: 9/11 wins, median 5.95x lower mean_vis (max 105.1x on double_shell 12t, 40.6x on blind_pocket 28t, 25.6x on box 20t, 8.4x on box_boss 76t), sil_iou_min +0.06..+0.32, ndev 0.0-1.4 deg vs 8-17 deg, 0 boundary edges; r2 0.25%: 7/11 wins, median 2.68x better.",
+            "sheet_path": "out/structure_v01/syn_box_boss_r2_sheet.jpg"
+          }
+        },
+        {
+          "recipe_id": "rust:structure.analyse+structure.emit",
+          "file": "docs/research/STRUCTURE_SPIKE_v03.md",
+          "status": "blocked(needs rust structure.analyse + manifold/CSG emit module)",
+          "evidence": {
+            "models": ["synthetic r0/r2/r4"],
+            "budgets": ["<= 0.25%", "min"],
+            "metrics_vs_baseline": "Proposed first-class Rust port of structure_arm.py (~2,600 LOC + CSG backend).",
+            "sheet_path": "out/structure_v01/syn_blind_pocket_r2_sheet.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_structure_emit_mid_budget",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["box", "box_boss", "two_boxes", "l_extrusion", "cavity_sphere", "blind_pocket", "cylinder", "hex_prism"],
+            "budgets": ["1%"],
+            "metrics_vs_baseline": "r2 1%: 6/11 wins vs clean design (median 1.48x better: blind_pocket 1.79x, box 1.89x, box_boss 1.94x, cavity_sphere 1.74x, l_extrusion 1.50x, two_boxes 1.48x at 5-40x fewer tris). Loses on cylinder (cap blur inset 3.1h -> 0.37x) and double_shell hybrid (bug: buried inner shell triggered hybrid residual -> fixed by exterior-only explained_surface_share).",
+            "sheet_path": "out/structure_v01/syn_two_boxes_r2_sheet.jpg"
+          }
+        },
+        {
+          "recipe_id": "builtin:voxel",
+          "file": "crates/fymesher-core/src/voxel/mod.rs",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["cylinder", "hex_prism", "sphere", "occluded_cyl"],
+            "budgets": ["1%"],
+            "metrics_vs_baseline": "At 1% (~700-1,100 tris) voxel beats structure on blurred cylinder (0.00115 vs 0.00310) and smooth sphere (0.00056 vs 0.00268).",
+            "sheet_path": "out/structure_v01/syn_cylinder_r2_sheet.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_smooth_or_fillet_fallback",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "builtin:voxel",
+          "file": "crates/fymesher-core/src/voxel/mod.rs",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["sphere", "fillet_box"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "Beats structure on sphere r2 (0.00056 vs 0.00268 at 1%, 0.00547 vs 0.01448 at min: inscribed geodesic sphere has sagitta bias vs QEM) and fillet_box r2 (0.00093 vs 0.00626 at 1%: no fillet term in vocabulary).",
+            "sheet_path": "out/structure_v01/syn_fillet_box_r2_sheet.jpg"
+          }
+        },
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["sphere", "fillet_box"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "0.15-0.88x of voxel on fillet_box (missing fillet term); 0.16-0.38x on sphere (inscribed radius bias + symmetry seam).",
+            "sheet_path": "out/structure_v01/syn_sphere_r2_sheet.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_clean_cad_qem_preferred",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "builtin:decimate",
+          "file": "crates/fymesher-core/recipes/decimate.json",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["gopro_clamp"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "Clean authored CAD: decimate gets mvis=0.00023 (1%, 474t, iou 0.984) and 0.00064 (min, 262t, iou 0.964), beating structure 6-8x because input already has sharp planes and QEM keeps the unmodeled 15.6% bolt ears/holes."
+          }
+        },
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["gopro_clamp"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "Explains 84.4% (5 extrusions) and cuts mirror asymmetry 23.5x vs QEM (0.00066 vs 0.01544), but misses 15.6% rounded bolt ears/holes (mvis 0.00183 at 1%, 0.00393 at min; 0.13-0.16x of decimate). Only beats baselines if exact global symmetry is prioritized over bolt ears."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_multipart_hybrid_high_cov",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "untested",
+          "evidence": {
+            "models": [],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "No real gallery assembly reached >= 50% per-component analytic coverage (max was drill_press 6.6%); needs compound casting/bevel detectors or per-part S1b.",
+            "sheet_path": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_multipart_vis_cull_then_voxel",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "builtin:voxel",
+          "file": "crates/fymesher-core/src/voxel/mod.rs",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["deltic_engine", "flight_helmet"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "Hits low budgets where QEM/Blender stall 3-10x and drops 30-40% hidden interior (deltic_engine 1%: 0.00400 vs structure 0.00709; flight_helmet min: 0.01926 vs 0.02481)."
+          }
+        },
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["flight_helmet", "deltic_engine"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "flight_helmet 1% beats every baseline (mvis 0.00722 vs voxel 0.00772, crisp 12-tri stand box) and 0.25% slightly leads voxel (0.02481 vs 0.02585); deltic_engine ties voxel at 0.25%/min (1.00x) and finds 23/24 repeated parts (39.1% input tris / 902 KB instancing saving), but loses at 1% because hidden internal pistons/rods were instanced before visibility culling.",
+            "sheet_path": "out/structure_v01/flight_helmet_sheet.jpg"
+          }
+        },
+        {
+          "recipe_id": "rust:visibility_cull+repetition_instance",
+          "file": "docs/research/STRUCTURE_SPIKE_v03.md",
+          "status": "blocked(needs visibility-gated component instancing)",
+          "evidence": {
+            "models": ["deltic_engine", "flight_helmet"],
+            "budgets": ["1%", "0.25%"],
+            "metrics_vs_baseline": "Cull hidden components via analysis.visibility before emitting repeated instances so 39% interior junk does not steal budget."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_multipart_low_cov_fallback",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "builtin:voxel",
+          "file": "crates/fymesher-core/src/voxel/mod.rs",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["drill_press"],
+            "budgets": ["1%", "min"],
+            "metrics_vs_baseline": "drill_press 1% (584t): voxel mvis 0.01086 (iou 0.460) vs structure 0.02371 (iou 0.393); QEM/Blender stall 3-5x over budget.",
+            "sheet_path": "out/structure_v01/drill_press_sheet.jpg"
+          }
+        },
+        {
+          "recipe_id": "ext:structure_arm",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["drill_press"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "Finds 8 analytic parts (1 revolve, 1 box, 5 cyl, 1 extrusion = 6.6% area) + 17 repetition groups (6.1% tris), but spending 300t on 6.6% area starved the 93.4% residual casting at 0.25% (iou 0.074). Requires explained_surface_share >= 0.50 gate.",
+            "sheet_path": "out/structure_v01/drill_press_sheet.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_all_residual_fallback",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "ext:structure_arm(all_residual_fallback=voxel)",
+          "file": "scripts/spikes/structure/structure_arm.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["stone", "stone2", "taper_hex", "hex_prism_r4", "occluded_cyl_r4"],
+            "budgets": ["1%", "0.25%", "min"],
+            "metrics_vs_baseline": "0 accepted terms (draft gate rejects taper_hex FP); delegates directly to voxel fallback and equals best baseline 1.00x on all 9 cells of stone/stone2 and r2/r4 of taper_hex (0% slivers, bnd=0).",
+            "sheet_path": "out/structure_v01/syn_stone_r2_sheet.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf_organic_or_scan_fallback",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "ext:bl_collapse_or_qem",
+          "file": "scripts/spikes/structure/blender_baseline.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["lincoln_mask", "nerdy_bear"],
+            "budgets": ["1%", "0.25%"],
+            "metrics_vs_baseline": "bl_collapse leads on lincoln_mask (0.00137 vs voxel 0.00170 at 1%, 0.00398 vs 0.00761 at 0.25%) and nerdy_bear 1%/0.25%; voxel (= structure fallback) leads on nerdy_bear min 80t (0.02453 vs 0.03594). Structure arm correctly finds 0 terms (0.0% explained) and equals voxel fallback.",
+            "sheet_path": "out/structure_v01/lincoln_mask_sheet.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}

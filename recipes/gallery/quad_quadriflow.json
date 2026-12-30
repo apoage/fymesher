@@ -1,0 +1,48 @@
+{
+  "recipe": 1,
+  "id": "quad-quadriflow",
+  "doc": "Needs a CLI built with --features quadriflow and the upstream QuadriFlow executable (FYMESHER_QUADRIFLOW; scripts/quadriflow/build_upstream.sh). Gentle clean (clean.t210 as in quad_default but seal=false: the pinhole seal made upstream stop with 'wrong init' and no output on ph-portable-generator x3, FYM-QF2) so open / non-manifold inputs that QuadriFlow rejects can run -> upstream QuadriFlow (seed 1, -boundary) solved in a unit box, with up to 2 extra solves to land within 5 % of the quad budget (budget.tris / 2) Load weld exact (like the Blender arm's merge-doubles prep: weld raw kept glTF seam splits and gave SJ 0.41-0.60 on helen_bust / flight_helmet, FYM-QF2).",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "strip": false,
+        "strip_after_seal": false,
+        "seal": false,
+        "seal_big": false,
+        "seal_max_edges": 64,
+        "passes": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.quadriflow",
+      "params": {
+        "target_tris": "$budget.tris",
+        "seed": 1,
+        "preserve_boundary": true,
+        "normalize": true,
+        "budget_retries": 2,
+        "budget_tol": 0.05
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quadriflow_dir",
+      "writer": "quad.quadriflow_dir"
+    }
+  ]
+}

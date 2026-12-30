@@ -1,0 +1,36 @@
+{
+  "recipe": 1,
+  "id": "game-voxel-hi-decimate",
+  "doc": "High-resolution outer-shell voxel remesh (max_cell_rel=0.006, 20x oversample, 3 projection rounds) -> non-stalling QEM",
+  "budget": { "tris": 5000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vox",
+      "module": "voxel.remesh",
+      "params": {
+        "target_faces": "$budget.tris",
+        "oversample": 20.0,
+        "sharp": false,
+        "project": true,
+        "project_rounds": 3,
+        "min_cell_rel": 0.0025,
+        "max_cell_rel": 0.006
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 50.0,
+        "crease_weight": 2.0,
+        "min_angle_deg": 0.0,
+        "max_normal_turn_deg": 95.0
+      }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

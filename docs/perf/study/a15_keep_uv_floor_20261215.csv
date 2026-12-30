@@ -1,0 +1,13 @@
+model,arm,faces_in,charts_in,seam_edges_in,target,faces,stopped,cause,layout_floor,lock_floor,chart_corners,v_chart_corner,v_seam,v_crease,v_boundary,v_nonmanifold,v_material,v_interior,refused_uv_flip,refused_uv_stretch,refused_normal_flip,live_core_legal,live_locked,live_link,live_normal_flip,live_nonmanifold,sec
+arena-trellis2-baseball-hat,main,281270,11563,54191,2812,40328,error_bound,error_bound,35097,35105,56532,6545,6301,125,6,4457,0,385,577,8671,0,16124,28036,6721,2830,3387,3.57
+arena-trellis2-baseball-hat,noguard,281270,11563,54191,2812,40292,,locked,35097,35105,56532,6545,6297,125,6,4457,0,371,577,8671,0,16114,28082,6720,2741,3387,3.75
+arena-trellis2-bowl,main,290218,5453,42757,2902,23944,error_bound,error_bound,20929,20929,28345,1792,9593,0,0,6,0,583,163,1928,0,25838,6999,2116,957,3,3.25
+arena-trellis2-bowl,noguard,290218,5453,42757,2902,23804,,attribute_refusals,20929,20929,28345,1788,9543,0,0,6,0,567,171,1931,0,25623,7098,2111,868,3,3.18
+obja-abandoned-washed-up-boat-a806f2,main,200000,2031,19241,2000,11526,error_bound,uv_layout,7289,11091,10953,2195,2666,607,0,0,0,251,305,7243,0,3614,11755,495,1425,0,2.24
+obja-abandoned-washed-up-boat-a806f2,noguard,200000,2031,19241,2000,11438,,uv_layout,7289,11091,10953,2186,2639,613,0,0,0,237,312,7249,0,3498,11856,489,1314,0,2.28
+si-helen-keller-bust,main,149999,366,8939,1499,2276,error_bound,error_bound,1945,1945,2677,869,201,4,14,0,0,30,202,5526,0,611,2354,205,251,0,1.26
+si-helen-keller-bust,noguard,149999,366,8939,1499,2101,,locked,1945,1945,2677,866,143,1,9,0,0,9,218,5531,0,322,2525,181,128,0,1.41
+si-lincoln-life-mask,main,150000,384,10862,1500,2894,error_bound,error_bound,2657,2657,3425,1231,208,1,0,0,0,9,180,7032,0,603,3401,127,210,0,1.68
+si-lincoln-life-mask,noguard,150000,384,10862,1500,2884,,locked,2657,2657,3425,1231,206,1,0,0,0,6,180,7032,0,594,3408,127,197,0,1.74
+unirig-tripo-carrot,main,289924,54,5563,2899,2898,target,,,,,,,,,,,,358,7017,0,,,,,,3.15
+unirig-tripo-carrot,noguard,289924,54,5563,2899,2898,,,,,,,,,,,,,358,7017,0,,,,,,2.93

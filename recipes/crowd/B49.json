@@ -1,0 +1,49 @@
+{
+  "recipe": 1,
+  "id": "crowd-B49-component-imbalance-floors",
+  "doc": "Crowd B49: multi-component mesh whose component sizes vary >10x at <=10% budget: per-component floors + most-visible protection instead of unweighted global QEM (decimate.qem_multipart min_component_tris; tune via --set decimate.target_faces / decimate.min_component_tris)",
+  "budget": {
+    "tris": 300,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "min_component_tris": 64,
+        "keep_largest": 1,
+        "crease_deg": 35.0,
+        "crease_weight": 100.0
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

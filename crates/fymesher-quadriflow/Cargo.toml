@@ -1,0 +1,17 @@
+[package]
+name = "fymesher-quadriflow"
+description = "fymesher router module quad.quadriflow: runs the upstream QuadriFlow executable (not vendored, not linked) as an external process"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+
+[lib]
+# FYM-STR4: no doctests and no unit tests in this crate: cargo would still start a rustdoc run and a unit-test harness that report `running 0 tests`.
+doctest = false
+test = false
+
+[dependencies]
+fymesher-core = { path = "../fymesher-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,66 @@
+{
+  "recipe": 1,
+  "id": "game-voxel-proxy",
+  "doc": "Coarse proxy voxel remesh (fuses multi-part gaps) -> drop tiny fragments -> smooth QEM for 1% budgets",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vox",
+      "module": "voxel.remesh",
+      "params": {
+        "target_faces": "$budget.tris",
+        "oversample": 8.0,
+        "sharp": false,
+        "project": true,
+        "project_rounds": 2,
+        "min_cell_rel": 0.012,
+        "max_cell_rel": 0.035
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 32
+      }
+    },
+    {
+      "do": "run",
+      "id": "drop",
+      "module": "topo.drop_hidden",
+      "params": {
+        "threshold": 0.0,
+        "min_component_faces": 32
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "min_angle_deg": 0.0,
+        "max_normal_turn_deg": 65.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "recipe": 1,
+  "id": "generated-consolidate-decimate",
+  "doc": "FYM-R5 router arm (family consolidate; added by scripts/router/route.py only when the consolidation signal fires): generated_consolidate (zip split patch borders -> one outer skin, buried parts removed -> T210 clean keep_closed -> FYM-GM3 skin.self_shell: the hidden inner layer of a wall folded back on itself removed, the rim bridged) then the router's global rank-1 decimation (recipes/game/qem_balanced.json parameters) to the budget. FYM-GM4: the clean step ends CLOSED (close: outer = MeshFix-style erosion + Liepa re-fill rounds, a forced last seal and skin.outer with the arrangement fallback, FYM-C1 / C3b), and skin.self_shell decides region by region (a region it cannot close stays, the others go; single rim loops are capped) and removes debris components below 1e-3 of the area that are buried in the largest one. FYM-GM4b: the closing is undone when it hides more than 10 % of the surface's area (close_max_hidden_gain 0.1: an open thin-walled shape whose inside is seen, such as a cap, stays open as before) and a small part that can be seen is never debris. FYM-GM4c: the seal does not depend on the vertex numbering (order_free: each rim loop starts at its smallest position), and a small part of which less than 10 % of the area is seen (a crumb in a closed fold) is debris too (drop_hidden_debris 0.1).",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "zip",
+      "module": "weld.components"
+    },
+    {
+      "do": "run",
+      "id": "skin",
+      "module": "skin.outer"
+    },
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "inner_parts": "drop",
+        "keep_closed": true,
+        "close": "outer",
+        "close_skin_arrangement": true,
+        "close_max_hidden_gain": 0.1,
+        "order_free": true,
+        "seal_zip": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "self_shell",
+      "module": "skin.self_shell",
+      "params": {
+        "per_region": true,
+        "drop_debris_below": 0.001,
+        "drop_hidden_debris": 0.1
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 2.0,
+        "min_angle_deg": 0.0,
+        "max_normal_turn_deg": 85.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

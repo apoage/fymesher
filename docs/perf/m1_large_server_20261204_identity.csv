@@ -1,0 +1,40 @@
+# title: M1 memory work, large synthetic meshes: output identity before vs after
+# measured: each output file of the after arm compared with the before arm (meshes byte for byte; JSON after removing timings, RSS and paths)
+# before: x0 = commit 82e0955; after: xn = commit 466da03
+# host: benchmark server, 64 cores, 503 GB RAM
+# date: 2026-12-04
+# columns: mesh, stage, check, file, result (no header row in the source; kept as measured)
+ico10,clean,identity,ico10_clean.glb,same
+ico10,clean,identity,ico10_clean_report.json,same
+ico10,info,identity,ico10_clean_report.json,same
+ico10,featdih,identity,ico10_clean_report.json,same
+ico10,featdih,identity,ico10_dih.json,same
+ico10,featvote,identity,ico10_clean_report.json,same
+ico10,featvote,identity,ico10_dih.json,same
+ico10,featvote,identity,ico10_vote.json,same
+ico10,decimate,identity,ico10_clean_report.json,same
+ico10,decimate,identity,ico10_dec.glb,same
+ico10,decimate,identity,ico10_dih.json,same
+ico10,decimate,identity,ico10_vote.json,same
+ico10,remesh,identity,ico10_clean_report.json,same
+ico10,remesh,identity,ico10_dec.glb,same
+ico10,remesh,identity,ico10_dih.json,same
+ico10,remesh,identity,ico10_rem.obj,same
+ico10,remesh,identity,ico10_vote.json,same
+box_31,clean,identity,box_31_clean.glb,same
+box_31,clean,identity,box_31_clean_report.json,same
+box_31,info,identity,box_31_clean_report.json,same
+box_31,featdih,identity,box_31_clean_report.json,same
+box_31,featdih,identity,box_31_dih.json,same
+box_31,featvote,identity,box_31_clean_report.json,same
+box_31,featvote,identity,box_31_dih.json,same
+box_31,featvote,identity,box_31_vote.json,same
+box_31,decimate,identity,box_31_clean_report.json,same
+box_31,decimate,identity,box_31_dec.glb,same
+box_31,decimate,identity,box_31_dih.json,same
+box_31,decimate,identity,box_31_vote.json,same
+box_31,remesh,identity,box_31_clean_report.json,same
+box_31,remesh,identity,box_31_dec.glb,same
+box_31,remesh,identity,box_31_dih.json,same
+box_31,remesh,identity,box_31_rem.obj,same
+box_31,remesh,identity,box_31_vote.json,same

@@ -1,0 +1,20 @@
+Dense distance between two surfaces (area samples of both + their vertices): Hausdorff, mean, p99 both ways
+
+Usage: fymesher dist [OPTIONS] <REFERENCE> <CANDIDATE>
+
+Arguments:
+  <REFERENCE>  Reference mesh (.obj, .glb, .gltf, .ply)
+  <CANDIDATE>  Candidate mesh to compare with the reference (.obj, .glb, .gltf, .ply)
+
+Options:
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --samples <SAMPLES>
+          Area samples per surface, at most 5e7 (~3 GB) [default: 200000]
+      --cand-bench-frame <CAND_BENCH_FRAME>
+          The candidate is in the benchmark frame: map it back with this bakeref_v01.json ("frame": offset, scale)
+  -h, --help
+          Print help
+
+Example:
+  fymesher dist reference.glb candidate.obj --samples 200000

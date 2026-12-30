@@ -1,0 +1,139 @@
+{
+  "jitter_p95_rel_d": 0.00154616,
+  "n_meshes": 32,
+  "schema": "fymesher.degrader_calibration/1",
+  "statistics": {
+    "double_wall_offset_rel_d": {
+      "n_meshes": 24,
+      "n_meshes_skipped": 8,
+      "n_samples": 83645,
+      "quantiles": {
+        "p05": 0.00154772,
+        "p25": 0.00191267,
+        "p50": 0.002301,
+        "p75": 0.00442397,
+        "p95": 0.0138343
+      }
+    },
+    "edge_wobble_long_rel_d": {
+      "n_meshes": 3,
+      "n_meshes_skipped": 29,
+      "n_samples": 16,
+      "quantiles": {
+        "p05": 2.04305e-05,
+        "p25": 3.93172e-05,
+        "p50": 8.64929e-05,
+        "p75": 9.85254e-05,
+        "p95": 0.000214376
+      }
+    },
+    "edge_wobble_mid_rel_d": {
+      "n_meshes": 15,
+      "n_meshes_skipped": 17,
+      "n_samples": 285,
+      "quantiles": {
+        "p05": 1.72633e-05,
+        "p25": 0.000101978,
+        "p50": 0.000187439,
+        "p75": 0.000312163,
+        "p95": 0.000647799
+      }
+    },
+    "edge_wobble_short_rel_d": {
+      "n_meshes": 15,
+      "n_meshes_skipped": 17,
+      "n_samples": 285,
+      "quantiles": {
+        "p05": 4.23233e-05,
+        "p25": 0.000109471,
+        "p50": 0.000170045,
+        "p75": 0.000243836,
+        "p95": 0.000370209
+      }
+    },
+    "hoop_axis_residual_rel_d": {
+      "n_meshes": 29,
+      "n_meshes_skipped": 3,
+      "n_samples": 252,
+      "quantiles": {
+        "p05": 5.59981e-05,
+        "p25": 0.000282056,
+        "p50": 0.00120376,
+        "p75": 0.00326428,
+        "p95": 0.00952079
+      }
+    },
+    "hoop_radius_residual_rel_d": {
+      "n_meshes": 29,
+      "n_meshes_skipped": 3,
+      "n_samples": 258,
+      "quantiles": {
+        "p05": 0.00036981,
+        "p25": 0.000743541,
+        "p50": 0.00116344,
+        "p75": 0.00199265,
+        "p95": 0.00437443
+      }
+    },
+    "hoop_radius_residual_rel_r": {
+      "n_meshes": 29,
+      "n_meshes_skipped": 3,
+      "n_samples": 258,
+      "quantiles": {
+        "p05": 0.0136312,
+        "p25": 0.0258823,
+        "p50": 0.0319583,
+        "p75": 0.0368537,
+        "p95": 0.0414706
+      }
+    },
+    "plane_normal_spread_deg": {
+      "n_meshes": 16,
+      "n_meshes_skipped": 16,
+      "n_samples": 168,
+      "quantiles": {
+        "p05": 1.45734,
+        "p25": 2.78292,
+        "p50": 4.65216,
+        "p75": 6.65942,
+        "p95": 7.87167
+      }
+    },
+    "plane_offset_rel_d": {
+      "n_meshes": 16,
+      "n_meshes_skipped": 16,
+      "n_samples": 168,
+      "quantiles": {
+        "p05": 4.26552e-05,
+        "p25": 0.000123398,
+        "p50": 0.000307682,
+        "p75": 0.000722639,
+        "p95": 0.00159833
+      }
+    },
+    "rounding_radius_cv": {
+      "n_meshes": 6,
+      "n_meshes_skipped": 26,
+      "n_samples": 33,
+      "quantiles": {
+        "p05": 0.00356442,
+        "p25": 0.0811394,
+        "p50": 0.179139,
+        "p75": 0.264306,
+        "p95": 0.711119
+      }
+    },
+    "rounding_radius_rel_d": {
+      "n_meshes": 8,
+      "n_meshes_skipped": 24,
+      "n_samples": 54,
+      "quantiles": {
+        "p05": 5.65468e-05,
+        "p25": 0.000119403,
+        "p50": 0.00282327,
+        "p75": 0.0181458,
+        "p95": 0.0283781
+      }
+    }
+  }
+}

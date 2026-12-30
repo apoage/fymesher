@@ -1,0 +1,35 @@
+{
+  "recipe": 1,
+  "id": "found-14-hard-surface-qem",
+  "doc": "FYM-M1 search-found recipe (hard-surface; won 1 cell(s): wheel_rim_1pct)",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 1e-05
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 35.0,
+        "crease_weight": 0.5,
+        "max_normal_turn_deg": 120.0,
+        "target_faces": "$budget.tris"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "doc": "FYM-DC1v second held-out set (10 public models: 2 per class across cad, scan, generated, gameprop, organic; 0 overlap with FYM-DC1 train or heldout_models.json), pre-registered BEFORE the first measurement run (2026-12-18). Paths relative to ~/.cache/fymesher-bench. Budgets 5 % and 1 % of input triangles; arms: fymesher decimate new default, old default (--crease-deg 35 --crease-weight 100 --max-normal-turn-deg 60 --stall-recovery off), Blender Decimate COLLAPSE.",
+  "registered": "2026-12-18",
+  "budgets_pct": [5, 1],
+  "models": [
+    {"id": "t10k-40583-caliper-roller-hook", "class": "cad", "path": "converted/t10k-40583-caliper-roller-hook.obj", "licence": "CC-BY 3.0 (Thingiverse via Thingi10K)"},
+    {"id": "t10k-44950-mk7-extruder-part", "class": "cad", "path": "converted/t10k-44950-mk7-extruder-part.obj", "licence": "Public Domain (Thingiverse via Thingi10K)"},
+    {"id": "gso-threshold-porcelain-teapot-white", "class": "scan", "path": "raw/gso-threshold-porcelain-teapot-white/model.obj", "licence": "CC-BY-4.0 (Google Scanned Objects)"},
+    {"id": "obja-diane-iv-louvre-museum-84dbfc", "class": "scan", "path": "raw/obja-diane-iv-louvre-museum-84dbfc/84dbfc59f41a4ceaa71be6cce3bc3899.glb", "licence": "CC-BY-4.0 (Objaverse / Sketchfab)"},
+    {"id": "arena-trellis-bowl", "class": "generated", "path": "raw/arena-trellis-bowl/a_bowl.glb", "licence": "MIT (3d-arena / TRELLIS)"},
+    {"id": "arena-unilat3d-tshirt", "class": "generated", "path": "raw/arena-unilat3d-tshirt/a_blue_t-shirt_with_a_dinosaur_on_it.glb", "licence": "MIT (3d-arena / UniLat3D)"},
+    {"id": "khr-water-bottle", "class": "gameprop", "path": "raw/khr-water-bottle/WaterBottle.glb", "licence": "CC0-1.0 (Khronos glTF-Sample-Assets)"},
+    {"id": "khr-chair-damask", "class": "gameprop", "path": "raw/khr-chair-damask/ChairDamaskPurplegold.glb", "licence": "CC-BY-4.0 (Khronos glTF-Sample-Assets)"},
+    {"id": "crane-spot", "class": "organic", "path": "raw/crane-spot/spot_triangulated.obj", "licence": "CC0-1.0 (Keenan Crane 3D Model Repository)"},
+    {"id": "crane-blub", "class": "organic", "path": "raw/crane-blub/blub_triangulated.obj", "licence": "CC0-1.0 (Keenan Crane 3D Model Repository)"}
+  ]
+}

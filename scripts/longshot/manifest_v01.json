@@ -1,0 +1,465 @@
+{
+  "set": "beat_blender_v01",
+  "items": [
+    {
+      "id": "ph-portable-generator",
+      "shape_id": "ph-portable-generator",
+      "classes": [
+        "hard-surface"
+      ],
+      "class": "hard-surface",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/ph-portable-generator/portable_generator_1k.gltf",
+      "rel_path": "raw/ph-portable-generator/portable_generator_1k.gltf",
+      "budgets": [
+        6605,
+        1321,
+        300
+      ],
+      "props": {
+        "id": "ph-portable-generator",
+        "class": "hard-surface",
+        "rel": "raw/ph-portable-generator/portable_generator_1k.gltf",
+        "path": "~/.cache/fymesher-bench/raw/ph-portable-generator/portable_generator_1k.gltf",
+        "tris": 26419,
+        "verts": 14845,
+        "edges": 41147,
+        "components": 207,
+        "boundary_edges": 3081,
+        "boundary_edge_share": 0.07488,
+        "nonmanifold_edges": 22,
+        "closed_manifold": false,
+        "euler": 117,
+        "genus": null,
+        "hidden_area_share": 0.13453,
+        "hidden05_area_share": 0.212,
+        "inner_only_area_share": 8e-05,
+        "crease_dihedral_35_share": 0.29737,
+        "crease_voting_share": 0.37755,
+        "budgets": [
+          6605,
+          1321,
+          300
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "crane-sdcc-building",
+      "shape_id": "crane-sdcc-building",
+      "classes": [
+        "hard-surface"
+      ],
+      "class": "hard-surface",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/crane-sdcc-building/building.obj",
+      "rel_path": "raw/crane-sdcc-building/building.obj",
+      "budgets": [
+        9874,
+        1975,
+        395
+      ],
+      "props": {
+        "id": "crane-sdcc-building",
+        "class": "hard-surface",
+        "rel": "raw/crane-sdcc-building/building.obj",
+        "path": "~/.cache/fymesher-bench/raw/crane-sdcc-building/building.obj",
+        "tris": 39498,
+        "verts": 24302,
+        "edges": 63792,
+        "components": 210,
+        "boundary_edges": 9090,
+        "boundary_edge_share": 0.14249,
+        "nonmanifold_edges": 0,
+        "closed_manifold": false,
+        "euler": 8,
+        "genus": null,
+        "hidden_area_share": 0.24872,
+        "hidden05_area_share": 0.27093,
+        "inner_only_area_share": 0.02533,
+        "crease_dihedral_35_share": 0.38616,
+        "crease_voting_share": 0.43447,
+        "budgets": [
+          9874,
+          1975,
+          395
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "ph-rusted-wheel-rim-01",
+      "shape_id": "ph-rusted-wheel-rim-01",
+      "classes": [
+        "hard-surface"
+      ],
+      "class": "hard-surface",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/ph-rusted-wheel-rim-01/rusted_wheel_rim_01_1k.gltf",
+      "rel_path": "raw/ph-rusted-wheel-rim-01/rusted_wheel_rim_01_1k.gltf",
+      "budgets": [
+        4110,
+        822,
+        300
+      ],
+      "props": {
+        "id": "ph-rusted-wheel-rim-01",
+        "class": "hard-surface",
+        "rel": "raw/ph-rusted-wheel-rim-01/rusted_wheel_rim_01_1k.gltf",
+        "path": "~/.cache/fymesher-bench/raw/ph-rusted-wheel-rim-01/rusted_wheel_rim_01_1k.gltf",
+        "tris": 16440,
+        "verts": 8180,
+        "edges": 24660,
+        "components": 3,
+        "boundary_edges": 0,
+        "boundary_edge_share": 0.0,
+        "nonmanifold_edges": 0,
+        "closed_manifold": true,
+        "euler": -40,
+        "genus": 23,
+        "hidden_area_share": 0.08778,
+        "hidden05_area_share": 0.10123,
+        "inner_only_area_share": 0.0,
+        "crease_dihedral_35_share": 0.06606,
+        "crease_voting_share": 0.10552,
+        "budgets": [
+          4110,
+          822,
+          300
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "ph-dead-tree-trunk",
+      "shape_id": "ph-dead-tree-trunk",
+      "classes": [
+        "photoscan"
+      ],
+      "class": "photoscan",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf",
+      "rel_path": "raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf",
+      "budgets": [
+        25450,
+        5090,
+        1018
+      ],
+      "props": {
+        "id": "ph-dead-tree-trunk",
+        "class": "photoscan",
+        "rel": "raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf",
+        "path": "~/.cache/fymesher-bench/raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf",
+        "tris": 101802,
+        "verts": 50900,
+        "edges": 152703,
+        "components": 1,
+        "boundary_edges": 0,
+        "boundary_edge_share": 0.0,
+        "nonmanifold_edges": 0,
+        "closed_manifold": true,
+        "euler": -1,
+        "genus": null,
+        "hidden_area_share": 5e-05,
+        "hidden05_area_share": 8e-05,
+        "inner_only_area_share": 2e-05,
+        "crease_dihedral_35_share": 0.06447,
+        "crease_voting_share": 0.09522,
+        "budgets": [
+          25450,
+          5090,
+          1018
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "si-helen-keller-bust",
+      "shape_id": "si-helen-keller-bust",
+      "classes": [
+        "photoscan"
+      ],
+      "class": "photoscan",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+      "rel_path": "raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+      "budgets": [
+        37500,
+        7500,
+        1500
+      ],
+      "props": {
+        "id": "si-helen-keller-bust",
+        "class": "photoscan",
+        "rel": "raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+        "path": "~/.cache/fymesher-bench/raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+        "tris": 149999,
+        "verts": 75237,
+        "edges": 225263,
+        "components": 1,
+        "boundary_edges": 529,
+        "boundary_edge_share": 0.00235,
+        "nonmanifold_edges": 0,
+        "closed_manifold": false,
+        "euler": -27,
+        "genus": null,
+        "hidden_area_share": 6e-05,
+        "hidden05_area_share": 7e-05,
+        "inner_only_area_share": 1e-05,
+        "crease_dihedral_35_share": 0.03466,
+        "crease_voting_share": 0.07516,
+        "budgets": [
+          37500,
+          7500,
+          1500
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "crane-blub",
+      "shape_id": "crane-blub",
+      "classes": [
+        "organic"
+      ],
+      "class": "organic",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/crane-blub/blub_triangulated.obj",
+      "rel_path": "raw/crane-blub/blub_triangulated.obj",
+      "budgets": [
+        3552,
+        710,
+        300
+      ],
+      "props": {
+        "id": "crane-blub",
+        "class": "organic",
+        "rel": "raw/crane-blub/blub_triangulated.obj",
+        "path": "~/.cache/fymesher-bench/raw/crane-blub/blub_triangulated.obj",
+        "tris": 14208,
+        "verts": 7106,
+        "edges": 21312,
+        "components": 1,
+        "boundary_edges": 0,
+        "boundary_edge_share": 0.0,
+        "nonmanifold_edges": 0,
+        "closed_manifold": true,
+        "euler": 2,
+        "genus": 0,
+        "hidden_area_share": 0.0,
+        "hidden05_area_share": 0.0,
+        "inner_only_area_share": 0.0,
+        "crease_dihedral_35_share": 0.00624,
+        "crease_voting_share": 0.01497,
+        "budgets": [
+          3552,
+          710,
+          300
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "arena-trellis-sweatshirt",
+      "shape_id": "arena-trellis-sweatshirt",
+      "classes": [
+        "organic"
+      ],
+      "class": "organic",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+      "rel_path": "raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+      "budgets": [
+        12700,
+        2540,
+        508
+      ],
+      "props": {
+        "id": "arena-trellis-sweatshirt",
+        "class": "organic",
+        "rel": "raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+        "path": "~/.cache/fymesher-bench/raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+        "tris": 50802,
+        "verts": 25352,
+        "edges": 76202,
+        "components": 1,
+        "boundary_edges": 0,
+        "boundary_edge_share": 0.0,
+        "nonmanifold_edges": 1,
+        "closed_manifold": false,
+        "euler": -48,
+        "genus": null,
+        "hidden_area_share": 0.24617,
+        "hidden05_area_share": 0.40143,
+        "inner_only_area_share": 0.0,
+        "crease_dihedral_35_share": 0.04433,
+        "crease_voting_share": 0.10051,
+        "budgets": [
+          12700,
+          2540,
+          508
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "ph-anthurium-botany-01",
+      "shape_id": "ph-anthurium-botany-01",
+      "classes": [
+        "thin-sheet"
+      ],
+      "class": "thin-sheet",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/ph-anthurium-botany-01/anthurium_botany_01_1k.gltf",
+      "rel_path": "raw/ph-anthurium-botany-01/anthurium_botany_01_1k.gltf",
+      "budgets": [
+        16788,
+        3358,
+        672
+      ],
+      "props": {
+        "id": "ph-anthurium-botany-01",
+        "class": "thin-sheet",
+        "rel": "raw/ph-anthurium-botany-01/anthurium_botany_01_1k.gltf",
+        "path": "~/.cache/fymesher-bench/raw/ph-anthurium-botany-01/anthurium_botany_01_1k.gltf",
+        "tris": 67152,
+        "verts": 36491,
+        "edges": 103600,
+        "components": 43,
+        "boundary_edges": 5744,
+        "boundary_edge_share": 0.05544,
+        "nonmanifold_edges": 0,
+        "closed_manifold": false,
+        "euler": 43,
+        "genus": null,
+        "hidden_area_share": 0.0001,
+        "hidden05_area_share": 0.00015,
+        "inner_only_area_share": 0.00042,
+        "crease_dihedral_35_share": 0.1404,
+        "crease_voting_share": 0.18262,
+        "budgets": [
+          16788,
+          3358,
+          672
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "khr-flight-helmet",
+      "shape_id": "khr-flight-helmet",
+      "classes": [
+        "multi-part-hidden"
+      ],
+      "class": "multi-part-hidden",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/raw/khr-flight-helmet/FlightHelmet.gltf",
+      "rel_path": "raw/khr-flight-helmet/FlightHelmet.gltf",
+      "budgets": [
+        23680,
+        4736,
+        947
+      ],
+      "props": {
+        "id": "khr-flight-helmet",
+        "class": "multi-part-hidden",
+        "rel": "raw/khr-flight-helmet/FlightHelmet.gltf",
+        "path": "~/.cache/fymesher-bench/raw/khr-flight-helmet/FlightHelmet.gltf",
+        "tris": 94722,
+        "verts": 47561,
+        "edges": 142231,
+        "components": 85,
+        "boundary_edges": 296,
+        "boundary_edge_share": 0.00208,
+        "nonmanifold_edges": 0,
+        "closed_manifold": false,
+        "euler": 52,
+        "genus": null,
+        "hidden_area_share": 0.30682,
+        "hidden05_area_share": 0.36887,
+        "inner_only_area_share": 0.0,
+        "crease_dihedral_35_share": 0.1856,
+        "crease_voting_share": 0.25177,
+        "budgets": [
+          23680,
+          4736,
+          947
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    },
+    {
+      "id": "t10k-1483721-gopro-longboard-clamp",
+      "shape_id": "t10k-1483721-gopro-longboard-clamp",
+      "classes": [
+        "cad"
+      ],
+      "class": "cad",
+      "provenance": "public",
+      "truth": "input",
+      "mesh": "~/.cache/fymesher-bench/converted/t10k-1483721-gopro-longboard-clamp.obj",
+      "rel_path": "converted/t10k-1483721-gopro-longboard-clamp.obj",
+      "budgets": [
+        11858,
+        2372,
+        474
+      ],
+      "props": {
+        "id": "t10k-1483721-gopro-longboard-clamp",
+        "class": "cad",
+        "rel": "converted/t10k-1483721-gopro-longboard-clamp.obj",
+        "path": "~/.cache/fymesher-bench/converted/t10k-1483721-gopro-longboard-clamp.obj",
+        "tris": 47432,
+        "verts": 23708,
+        "edges": 71148,
+        "components": 1,
+        "boundary_edges": 0,
+        "boundary_edge_share": 0.0,
+        "nonmanifold_edges": 0,
+        "closed_manifold": true,
+        "euler": -8,
+        "genus": 5,
+        "hidden_area_share": 0.00536,
+        "hidden05_area_share": 0.0099,
+        "inner_only_area_share": 0.0,
+        "crease_dihedral_35_share": 0.02426,
+        "crease_voting_share": 0.02583,
+        "budgets": [
+          11858,
+          2372,
+          474
+        ],
+        "bbox_diag": null,
+        "inconsistent_edges": 0,
+        "degenerate_faces": 0
+      }
+    }
+  ]
+}

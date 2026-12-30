@@ -1,0 +1,61 @@
+{
+  "recipe": 1,
+  "id": "spec-r15-hlod-merged-proxy",
+  "doc": "[R15] Unreal Proxy Geometry / HLOD (cull -> vox -> QEM -> hard angle 45): clean.t210(seal=true) -> analysis.visibility -> decimate.qem_vis(w_floor=0.05) -> features.dihedral(45). Missing: voxel.remesh merge-distance wrap, landscape/volume cull, material atlas bake.",
+  "budget": {
+    "tris": 2000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 45.0,
+        "crease_weight": 100.0,
+        "w_floor": 0.05,
+        "vis_low": 0.02,
+        "vis_high": 0.25
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "hard",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 45.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

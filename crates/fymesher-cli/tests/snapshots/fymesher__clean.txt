@@ -1,0 +1,31 @@
+S1 clean of a raw double-shell HIGH (T210 method): visibility drop, strip, repairs, manifold fix, seal, passes. Writes the cleaned mesh (.glb / .obj) and, with --report, the full JSON report
+
+Usage: fymesher clean [OPTIONS] --output <OUTPUT> <INPUT>
+
+Arguments:
+  <INPUT>  Input mesh (.obj, .glb, .gltf, .ply)
+
+Options:
+  -o, --output <OUTPUT>
+          Output cleaned mesh (.obj / .glb)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --report <REPORT>
+          Full report (per pass: every step's counts, open loops with reasons, seconds)
+      --params <PARAMS>
+          Parameter overrides as JSON (any CleanParams field), e.g. '{"passes": 1, "seal": false}'
+      --allow-open
+          Accept an output that breaks the WATERTIGHT RULE (closed input, open output): exit 0 instead of 3 (the `watertight_check` fields still say so)
+      --prepass <PREPASS>
+          Fast first stage for huge inputs (FYM-P3/P5): grid vertex clustering with a quadric-optimal representative per cell (Lindstrom 2000) to about --prepass-faces faces before the command runs; the error bound is in the JSON (`prepass`). off | on | auto (only when the input has more than --prepass-threshold faces). Default: auto on visibility without --scores / --glb / -o (measured: FYM-P5 / FYM-P5v), off on the other commands [possible values: off, on, auto]
+      --prepass-faces <PREPASS_FACES>
+          Pre-pass output face count (>= 1; never below the command's own face budget) [default: 1500000]
+      --prepass-threshold <PREPASS_THRESHOLD>
+          --prepass auto runs only above this input face count [default: 4000000]
+      --prepass-crease-deg <PREPASS_CREASE_DEG>
+          Pre-pass crease split (FYM-P5): inside a cell, vertices whose (ring-smoothed) normals differ by more than this angle keep separate representatives, one per smooth sheet (also keeps the two sides of a thin part apart); 0 = one representative per cell (FYM-P3) [default: 30]
+  -h, --help
+          Print help
+
+Example:
+  fymesher clean raw.glb -o clean.glb --report clean_report.json

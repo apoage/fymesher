@@ -1,0 +1,48 @@
+{
+  "recipe": 1,
+  "id": "spec-r05-small-prop-lod0-2step",
+  "doc": "[R05] Small prop LOD0 optimization + 2-step chain (50%/10% of 1080p): weld tol 1e-5 -> topo.split_pinch -> decimate.qem -> metric.quality. Missing: LOD0 max-deviation stop + screen-height switcher.",
+  "budget": {
+    "tris": 5000,
+    "screen": {
+      "height_px": 1080,
+      "fov_deg": 60.0,
+      "distance": 2.0,
+      "max_error_px": 2.0
+    }
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 1e-05
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 40.0,
+        "crease_weight": 75.0,
+        "max_normal_turn_deg": 50.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

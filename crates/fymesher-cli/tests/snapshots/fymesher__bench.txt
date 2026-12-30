@@ -1,0 +1,16 @@
+M6 bench: run a benchmark spec JSON across props and arms (tri_iso, tri_qem, quad_a, quad_guides, route_b_lod0), writing resumable per-arm outputs and dense distances
+
+Usage: fymesher bench [OPTIONS] <CONFIG>
+
+Arguments:
+  <CONFIG>  Benchmark spec JSON file (the props, arms and budgets to run)
+
+Options:
+      --dry-run       Print the resolved plan without running any arm
+      --progress <T>  Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --only <ONLY>   Run only the named prop id or short name
+      --out <OUT>     Override the spec's out_dir
+  -h, --help          Print help
+
+Example:
+  fymesher bench bench.json --dry-run

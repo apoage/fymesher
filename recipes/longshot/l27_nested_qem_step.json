@@ -1,0 +1,16 @@
+{
+  "recipe": 1,
+  "id": "l27-nested-qem-step",
+  "doc": "L27: Single reduction step in a chained LOD(k-1) -> LOD(k) QEM sequence",
+  "budget": { "tris": 5000, "tolerance": 1.02 },
+  "load": { "weld": { "mode": "exact" }, "provenance": "unknown" },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": { "target_faces": "$budget.tris" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb", "what": "surface" }
+  ]
+}

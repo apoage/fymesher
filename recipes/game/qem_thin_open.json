@@ -1,0 +1,37 @@
+{
+  "recipe": 1,
+  "id": "game-qem-thin-open",
+  "doc": "Thin open-sheet QEM: moderate boundary/crease weight 15 so rims simplify cleanly without collapsing interior",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 50.0,
+        "crease_weight": 15.0,
+        "min_angle_deg": 2.5,
+        "max_normal_turn_deg": 50.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

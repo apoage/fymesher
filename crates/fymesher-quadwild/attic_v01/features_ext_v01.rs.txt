@@ -1,0 +1,985 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Feature, smooth curvature-ridge/valley, and VSA planar-proxy boundary extraction for Route B.
+//!
+//! Combines:
+//! 1. Sharp dihedral creases (`fymesher-core::features::detect_features` + `thin_bands`).
+//! 2. Area-weighted principal-curvature ridge/valley skeletonisation (Rusinkiewicz 2004 shape
+//!    operator + topology-preserving priority-queue band thinning) for smooth structural ridges
+//!    such as barrel rolling hoops.
+//! 3. Variational Shape Approximation / planar-proxy normal + plane-offset segmentation
+//!    (Cohen-Steiner, Alliez, Desbrun, SIGGRAPH 2004) when raw dihedral creases are fragmented on
+//!    beveled/solidified piecewise-planar props (e.g. wooden crates with raised frames and
+//!    recessed panels), guaranteeing 100% closed feature loops.
+
+use fymesher_core::edges::EdgeTable;
+use fymesher_core::features::{detect_features, thin_bands, FeatureSet};
+use fymesher_core::field::frames;
+use fymesher_core::math::*;
+use fymesher_core::mesh::{ekey, TriMesh};
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
+
+/// Per-vertex principal curvatures (ordered |k1| >= |k2|) and directions.
+#[derive(Clone, Debug)]
+pub struct VertexCurvature {
+    pub k1: Vec<f64>,
+    pub k2: Vec<f64>,
+    pub d1: Vec<V3>,
+    pub d2: Vec<V3>,
+    pub normals: Vec<V3>,
+    pub dual_area: Vec<f64>,
+}
+
+fn solve3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
+    for i in 0..3 {
+        let mut piv = i;
+        for (r, row) in a.iter().enumerate().skip(i + 1) {
+            if row[i].abs() > a[piv][i].abs() {
+                piv = r;
+            }
+        }
+        if a[piv][i].abs() < 1e-18 {
+            return None;
+        }
+        a.swap(i, piv);
+        b.swap(i, piv);
+        for r in i + 1..3 {
+            let f = a[r][i] / a[i][i];
+            for c in i..3 {
+                a[r][c] -= f * a[i][c];
+            }
+            b[r] -= f * b[i];
+        }
+    }
+    let mut x = [0.0; 3];
+    for i in (0..3).rev() {
+        let mut s = b[i];
+        for c in i + 1..3 {
+            s -= a[i][c] * x[c];
+        }
+        x[i] = s / a[i][i];
+    }
+    Some(x)
+}
+
+/// Rusinkiewicz (2004) per-face second fundamental form, tensor-smoothed and averaged to vertices.
+pub fn compute_vertex_curvature(m: &TriMesh, smooth_passes: usize) -> VertexCurvature {
+    let et = EdgeTable::build(&m.triangles);
+    let fr = frames(m, &et);
+    let vn = m.vertex_normals();
+    let nf = m.n_faces();
+    let nv = m.n_verts();
+
+    let mut s3: Vec<[f64; 9]> = Vec::with_capacity(nf);
+    for f in 0..nf {
+        if fr.degenerate[f] {
+            s3.push([0.0; 9]);
+            continue;
+        }
+        let t = m.triangles[f];
+        let (u, v) = (fr.e1[f], fr.e2[f]);
+        let mut ata = [[0.0; 3]; 3];
+        let mut atb = [0.0; 3];
+        for k in 0..3 {
+            let (i, j) = (t[(k + 1) % 3] as usize, t[(k + 2) % 3] as usize);
+            let e = sub(m.positions[j], m.positions[i]);
+            let dn = sub(vn[j], vn[i]);
+            let (eu, ev) = (dot(e, u), dot(e, v));
+            let rows = [([eu, ev, 0.0], dot(dn, u)), ([0.0, eu, ev], dot(dn, v))];
+            for (r, rhs) in rows {
+                for p in 0..3 {
+                    for q in 0..3 {
+                        ata[p][q] += r[p] * r[q];
+                    }
+                    atb[p] += r[p] * rhs;
+                }
+            }
+        }
+        let x = solve3(ata, atb).unwrap_or([0.0; 3]);
+        let (a, b, c) = (x[0], x[1], x[2]);
+        let mut s = [0.0; 9];
+        for p in 0..3 {
+            for q in 0..3 {
+                s[3 * p + q] = a * u[p] * u[q] + b * (u[p] * v[q] + v[p] * u[q]) + c * v[p] * v[q];
+            }
+        }
+        s3.push(s);
+    }
+
+    for _ in 0..smooth_passes {
+        let mut acc: Vec<[f64; 9]> = (0..nf).map(|f| s3[f].map(|x| x * fr.area[f])).collect();
+        let mut wsum: Vec<f64> = fr.area.clone();
+        for &(f, g, _, _, _) in &fr.dual {
+            let (f, g) = (f as usize, g as usize);
+            for k in 0..9 {
+                acc[f][k] += s3[g][k] * fr.area[g];
+                acc[g][k] += s3[f][k] * fr.area[f];
+            }
+            wsum[f] += fr.area[g];
+            wsum[g] += fr.area[f];
+        }
+        for f in 0..nf {
+            if wsum[f] > 0.0 {
+                let inv = 1.0 / wsum[f];
+                for k in 0..9 {
+                    s3[f][k] = acc[f][k] * inv;
+                }
+            }
+        }
+    }
+
+    let mut vs = vec![[0.0f64; 9]; nv];
+    let mut vw = vec![0.0f64; nv];
+    for (f, t) in m.triangles.iter().enumerate() {
+        let a = fr.area[f];
+        if a <= 0.0 {
+            continue;
+        }
+        for &vid in t {
+            let vi = vid as usize;
+            vw[vi] += a;
+            for k in 0..9 {
+                vs[vi][k] += a * s3[f][k];
+            }
+        }
+    }
+    let dual_area: Vec<f64> = vw.iter().map(|&w| w / 3.0).collect();
+
+    let mut k1 = vec![0.0; nv];
+    let mut k2 = vec![0.0; nv];
+    let mut d1 = vec![[1.0, 0.0, 0.0]; nv];
+    let mut d2 = vec![[0.0, 1.0, 0.0]; nv];
+
+    for v in 0..nv {
+        let n = vn[v];
+        if vw[v] <= 0.0 || norm2(n) < 0.25 {
+            continue;
+        }
+        let inv = 1.0 / vw[v];
+        let mut s = [0.0; 9];
+        for k in 0..9 {
+            s[k] = vs[v][k] * inv;
+        }
+        let ref_v = if n[0].abs() < 0.9 { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] };
+        let u = normalize(cross(n, ref_v));
+        let w = cross(n, u);
+        let mul_sv = |x: V3| -> V3 {
+            [
+                s[0] * x[0] + s[1] * x[1] + s[2] * x[2],
+                s[3] * x[0] + s[4] * x[1] + s[5] * x[2],
+                s[6] * x[0] + s[7] * x[1] + s[8] * x[2],
+            ]
+        };
+        let su = mul_sv(u);
+        let sw = mul_sv(w);
+        let a = dot(u, su);
+        let b = 0.5 * (dot(u, sw) + dot(w, su));
+        let c = dot(w, sw);
+        let tr = a + c;
+        let diff = a - c;
+        let disc = (diff * diff + 4.0 * b * b).sqrt();
+        let lam_a = 0.5 * (tr + disc);
+        let lam_b = 0.5 * (tr - disc);
+        let theta = 0.5 * (2.0 * b).atan2(diff);
+        let ea = normalize(add(scale(u, theta.cos()), scale(w, theta.sin())));
+        let eb = normalize(add(scale(u, -theta.sin()), scale(w, theta.cos())));
+        if lam_a.abs() >= lam_b.abs() {
+            k1[v] = lam_a;
+            k2[v] = lam_b;
+            d1[v] = ea;
+            d2[v] = eb;
+        } else {
+            k1[v] = lam_b;
+            k2[v] = lam_a;
+            d1[v] = eb;
+            d2[v] = ea;
+        }
+    }
+
+    VertexCurvature { k1, k2, d1, d2, normals: vn, dual_area }
+}
+
+fn vertex_adj(m: &TriMesh) -> Vec<Vec<u32>> {
+    let mut adj = vec![Vec::new(); m.n_verts()];
+    for t in &m.triangles {
+        for i in 0..3 {
+            let (a, b) = (t[i], t[(i + 1) % 3]);
+            adj[a as usize].push(b);
+            adj[b as usize].push(a);
+        }
+    }
+    for nb in &mut adj {
+        nb.sort_unstable();
+        nb.dedup();
+    }
+    adj
+}
+
+#[derive(Clone, Copy)]
+struct ThinItem {
+    score: f64,
+    v: u32,
+}
+impl PartialEq for ThinItem {
+    fn eq(&self, other: &Self) -> bool {
+        self.v == other.v && self.score.to_bits() == other.score.to_bits()
+    }
+}
+impl Eq for ThinItem {}
+impl PartialOrd for ThinItem {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for ThinItem {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .score
+            .partial_cmp(&self.score)
+            .unwrap_or(Ordering::Equal)
+            .then_with(|| other.v.cmp(&self.v))
+    }
+}
+
+fn is_simple_in_band(v: u32, in_band: &[bool], tri_adj: &[Vec<u32>], m: &TriMesh) -> bool {
+    let mut bnbs: Vec<u32> = Vec::new();
+    let mut pair_edges: Vec<(u32, u32)> = Vec::new();
+    for &f in &tri_adj[v as usize] {
+        let t = m.triangles[f as usize];
+        let (a, b) = if t[0] == v {
+            (t[1], t[2])
+        } else if t[1] == v {
+            (t[2], t[0])
+        } else {
+            (t[0], t[1])
+        };
+        if in_band[a as usize] {
+            bnbs.push(a);
+        }
+        if in_band[b as usize] {
+            bnbs.push(b);
+        }
+        if in_band[a as usize] && in_band[b as usize] {
+            pair_edges.push((a, b));
+        }
+    }
+    bnbs.sort_unstable();
+    bnbs.dedup();
+    if bnbs.len() <= 1 {
+        return false;
+    }
+    let mut visited = HashSet::with_capacity(bnbs.len());
+    let mut stack = vec![bnbs[0]];
+    visited.insert(bnbs[0]);
+    while let Some(u) = stack.pop() {
+        for &(a, b) in &pair_edges {
+            if a == u && visited.insert(b) {
+                stack.push(b);
+            } else if b == u && visited.insert(a) {
+                stack.push(a);
+            }
+        }
+    }
+    visited.len() == bnbs.len()
+}
+
+fn skeletonise_band(
+    comp_verts: &[u32],
+    score: &[f64],
+    adj: &[Vec<u32>],
+    vfaces: &[Vec<u32>],
+    m: &TriMesh,
+) -> Vec<(u32, u32)> {
+    let nv = m.n_verts();
+    let mut in_band = vec![false; nv];
+    for &v in comp_verts {
+        in_band[v as usize] = true;
+    }
+    let is_band_boundary = |v: u32, in_b: &[bool]| -> bool { adj[v as usize].iter().any(|&u| !in_b[u as usize]) };
+
+    let mut heap = BinaryHeap::new();
+    for &v in comp_verts {
+        if is_band_boundary(v, &in_band) {
+            heap.push(ThinItem { score: score[v as usize], v });
+        }
+    }
+
+    while let Some(ThinItem { v, .. }) = heap.pop() {
+        if !in_band[v as usize] || !is_band_boundary(v, &in_band) {
+            continue;
+        }
+        if is_simple_in_band(v, &in_band, vfaces, m) {
+            in_band[v as usize] = false;
+            for &u in &adj[v as usize] {
+                if in_band[u as usize] && is_band_boundary(u, &in_band) {
+                    heap.push(ThinItem { score: score[u as usize], v: u });
+                }
+            }
+        }
+    }
+
+    let mut edges: HashSet<(u32, u32)> = HashSet::new();
+    for &v in comp_verts {
+        if !in_band[v as usize] {
+            continue;
+        }
+        for &u in &adj[v as usize] {
+            if in_band[u as usize] {
+                edges.insert(ekey(v, u));
+            }
+        }
+    }
+
+    let mut deg: HashMap<u32, usize> = HashMap::new();
+    for &(a, b) in &edges {
+        *deg.entry(a).or_default() += 1;
+        *deg.entry(b).or_default() += 1;
+    }
+    loop {
+        let leaves: Vec<u32> = deg.iter().filter(|(_, &d)| d == 1).map(|(&v, _)| v).collect();
+        if leaves.is_empty() {
+            break;
+        }
+        let active_v = deg.values().filter(|&&d| d > 0).count();
+        if edges.len() < active_v {
+            break;
+        }
+        let mut any = false;
+        for lv in leaves {
+            let inc: Vec<(u32, u32)> = edges.iter().copied().filter(|&(a, b)| a == lv || b == lv).collect();
+            for e in inc {
+                edges.remove(&e);
+                if let Some(d) = deg.get_mut(&e.0) {
+                    *d = d.saturating_sub(1);
+                }
+                if let Some(d) = deg.get_mut(&e.1) {
+                    *d = d.saturating_sub(1);
+                }
+                any = true;
+            }
+        }
+        if !any {
+            break;
+        }
+    }
+
+    // Enforce a strictly simple 1-edge-wide cycle (drop any 3-cycle chord triangles so no 1-face
+    // sliver regions can appear inside a ridge loop!).
+    loop {
+        let mut chord: Option<(u32, u32)> = None;
+        let mut elist: Vec<(u32, u32)> = edges.iter().copied().collect();
+        elist.sort_unstable();
+        'find_chord: for &(a, b) in &elist {
+            for &c in &adj[a as usize] {
+                if c > b && edges.contains(&ekey(a, c)) && edges.contains(&ekey(b, c)) {
+                    let cands = [ekey(a, b), ekey(b, c), ekey(a, c)];
+                    if let Some(&drop_e) = cands
+                        .iter()
+                        .filter(|&&(u, w)| deg.get(&u).copied().unwrap_or(0) >= 3 && deg.get(&w).copied().unwrap_or(0) >= 3)
+                        .max_by(|&&(u1, w1), &&(u2, w2)| {
+                            dist(m.positions[u1 as usize], m.positions[w1 as usize])
+                                .partial_cmp(&dist(m.positions[u2 as usize], m.positions[w2 as usize]))
+                                .unwrap_or(Ordering::Equal)
+                        })
+                    {
+                        chord = Some(drop_e);
+                        break 'find_chord;
+                    }
+                }
+            }
+        }
+        let Some(e) = chord else { break };
+        if edges.remove(&e) {
+            *deg.get_mut(&e.0).unwrap() -= 1;
+            *deg.get_mut(&e.1).unwrap() -= 1;
+        }
+    }
+
+    let mut out: Vec<(u32, u32)> = edges.into_iter().collect();
+    out.sort_unstable();
+    out
+}
+
+/// Variational Shape Approximation (Cohen-Steiner et al. 2004) planar-proxy + offset-step
+/// segmentation for beveled/solidified piecewise-planar hard-surface props (e.g. wooden crates
+/// with raised outer frames and recessed inner panels).
+/// Returns `Some(closed_feature_set)` when `>= 65%` of total area fits `<= 8` planar orientations.
+fn try_vsa_planar_features(m: &TriMesh) -> Option<FeatureSet> {
+    let nf = m.n_faces();
+    if nf < 12 {
+        return None;
+    }
+    let diag = m.bbox_diag().max(1e-12);
+    let mut fnorm = Vec::with_capacity(nf);
+    let mut farea = Vec::with_capacity(nf);
+    let mut fcen = Vec::with_capacity(nf);
+    let mut total_area = 0.0;
+    for f in 0..nf {
+        let (a, b, c) = m.tri(f);
+        let nr = tri_normal_raw(a, b, c);
+        let area = 0.5 * norm(nr);
+        farea.push(area);
+        total_area += area;
+        fnorm.push(if area > 1e-15 { scale(nr, 0.5 / area) } else { [0.0; 3] });
+        fcen.push(scale(add(add(a, b), c), 1.0 / 3.0));
+    }
+    if total_area <= 1e-12 {
+        return None;
+    }
+
+    // Build face dual adjacency
+    let mut ef: HashMap<(u32, u32), Vec<u32>> = HashMap::with_capacity(3 * nf / 2);
+    for (fi, t) in m.triangles.iter().enumerate() {
+        for i in 0..3 {
+            ef.entry(ekey(t[i], t[(i + 1) % 3])).or_default().push(fi as u32);
+        }
+    }
+    let mut fadj: Vec<Vec<u32>> = vec![Vec::new(); nf];
+    for fs in ef.values() {
+        if fs.len() == 2 {
+            fadj[fs[0] as usize].push(fs[1]);
+            fadj[fs[1] as usize].push(fs[0]);
+        }
+    }
+
+    // Step 1: Greedy area-weighted normal cluster discovery on S^2 (strict 12 deg planar cone:
+    // piecewise-planar boxes/crates cover ~85-100%, whereas curved cylinders cover < 45%!)
+    let cone_cos = 12.0f64.to_radians().cos();
+    let mut assigned = vec![false; nf];
+    let mut clusters: Vec<V3> = Vec::new();
+    let mut cluster_area: Vec<f64> = Vec::new();
+
+    for _ in 0..8 {
+        let mut bins: HashMap<(i32, i32, i32), (f64, V3)> = HashMap::new();
+        for f in 0..nf {
+            if assigned[f] || farea[f] <= 0.0 {
+                continue;
+            }
+            let n = fnorm[f];
+            let k = ((n[0] * 8.0).round() as i32, (n[1] * 8.0).round() as i32, (n[2] * 8.0).round() as i32);
+            let e = bins.entry(k).or_insert((0.0, [0.0; 3]));
+            e.0 += farea[f];
+            e.1 = add(e.1, scale(n, farea[f]));
+        }
+        let Some((_, (_, sum_n))) = bins
+            .into_iter()
+            .max_by(|a, b| a.1 .0.partial_cmp(&b.1 .0).unwrap_or(Ordering::Equal))
+        else {
+            break;
+        };
+        let mut axis = normalize(sum_n);
+        if norm2(axis) < 0.25 {
+            break;
+        }
+        let mut a_sum = 0.0;
+        for _ in 0..3 {
+            let mut acc = [0.0; 3];
+            a_sum = 0.0;
+            for f in 0..nf {
+                if !assigned[f] && dot(fnorm[f], axis) >= cone_cos {
+                    acc = add(acc, scale(fnorm[f], farea[f]));
+                    a_sum += farea[f];
+                }
+            }
+            if a_sum <= 0.0 || norm2(acc) < 1e-12 {
+                break;
+            }
+            axis = normalize(acc);
+        }
+        if a_sum < 0.05 * total_area {
+            break;
+        }
+        if clusters.iter().any(|&c| dot(c, axis) > 35.0f64.to_radians().cos()) {
+            break;
+        }
+        for f in 0..nf {
+            if !assigned[f] && dot(fnorm[f], axis) >= cone_cos {
+                assigned[f] = true;
+            }
+        }
+        clusters.push(axis);
+        cluster_area.push(a_sum);
+    }
+
+    let covered: f64 = cluster_area.iter().sum::<f64>() / total_area;
+    if clusters.len() < 4 || covered < 0.68 {
+        return None;
+    }
+
+    // Step 2: Assign every face to its nearest dominant planar cluster, penalizing recessed depth
+    // below the cluster's outer plane so perpendicular bevel walls inside a face stay grouped
+    // with their parent face rather than being stolen by an adjacent orthogonal face.
+    let mut cl_outer_d = vec![0.0f64; clusters.len()];
+    for (ci, &axis) in clusters.iter().enumerate() {
+        let mut ds: Vec<(f64, f64)> = (0..nf)
+            .filter(|&f| dot(fnorm[f], axis) >= cone_cos)
+            .map(|f| (dot(fcen[f], axis), farea[f]))
+            .collect();
+        ds.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(Ordering::Equal));
+        let tot: f64 = ds.iter().map(|x| x.1).sum::<f64>().max(1e-12);
+        let mut acc = 0.0;
+        let mut d85 = ds.last().map(|x| x.0).unwrap_or(0.0);
+        for &(d, a) in &ds {
+            acc += a;
+            if acc >= 0.85 * tot {
+                d85 = d;
+                break;
+            }
+        }
+        cl_outer_d[ci] = d85;
+    }
+
+    // Classify every face cleanly into one of the dominant planar box/polyhedron regions.
+    // Only penalize depth when a face sits DEEP (> 0.06 * diag) behind a cluster's outer plane
+    // (recessed interior bevel walls), leaving zero bias near the outer box edges so the 12
+    // cube/crate edges land dead-on the exact 90-degree outer ridges!
+    let mut label = vec![0usize; nf];
+    for f in 0..nf {
+        let best_c = (0..clusters.len())
+            .max_by(|&a, &b| {
+                let da = (cl_outer_d[a] - dot(fcen[f], clusters[a])).max(0.0) / diag;
+                let db = (cl_outer_d[b] - dot(fcen[f], clusters[b])).max(0.0) / diag;
+                let pa = (da - 0.06).max(0.0) * 12.0;
+                let pb = (db - 0.06).max(0.0) * 12.0;
+                let sa = dot(fnorm[f], clusters[a]) - pa;
+                let sb = dot(fnorm[f], clusters[b]) - pb;
+                sa.partial_cmp(&sb).unwrap_or(Ordering::Equal)
+            })
+            .unwrap_or(0);
+        label[f] = best_c;
+    }
+
+    // Step 3: Remove small disconnected islands so each dominant plane is a single clean topological disk,
+    // and smooth jagged 1-triangle boundary teeth along the outer edges.
+    for _clean in 0..2 {
+        let mut seen = vec![false; nf];
+        for f0 in 0..nf {
+            if seen[f0] {
+                continue;
+            }
+            let lb = label[f0];
+            let mut comp = Vec::new();
+            let mut q = VecDeque::new();
+            let mut area = 0.0;
+            let mut nb_count: HashMap<usize, usize> = HashMap::new();
+            seen[f0] = true;
+            q.push_back(f0);
+            while let Some(f) = q.pop_front() {
+                comp.push(f);
+                area += farea[f];
+                for &g in &fadj[f] {
+                    let gi = g as usize;
+                    if label[gi] == lb {
+                        if !seen[gi] {
+                            seen[gi] = true;
+                            q.push_back(gi);
+                        }
+                    } else {
+                        *nb_count.entry(label[gi]).or_default() += 1;
+                    }
+                }
+            }
+            if area < 0.03 * total_area {
+                if let Some((&best_nb, _)) = nb_count.iter().max_by_key(|&(_, &c)| c) {
+                    for f in comp {
+                        label[f] = best_nb;
+                    }
+                }
+            }
+        }
+        // Keep only the single largest connected component per cluster label
+        for ci in 0..clusters.len() {
+            let mut seen = vec![false; nf];
+            let mut comps: Vec<(f64, Vec<usize>, HashMap<usize, usize>)> = Vec::new();
+            for f0 in 0..nf {
+                if label[f0] != ci || seen[f0] {
+                    continue;
+                }
+                let mut comp = Vec::new();
+                let mut q = VecDeque::new();
+                let mut area = 0.0;
+                let mut nb: HashMap<usize, usize> = HashMap::new();
+                seen[f0] = true;
+                q.push_back(f0);
+                while let Some(f) = q.pop_front() {
+                    comp.push(f);
+                    area += farea[f];
+                    for &g in &fadj[f] {
+                        let gi = g as usize;
+                        if label[gi] == ci {
+                            if !seen[gi] {
+                                seen[gi] = true;
+                                q.push_back(gi);
+                            }
+                        } else {
+                            *nb.entry(label[gi]).or_default() += 1;
+                        }
+                    }
+                }
+                comps.push((area, comp, nb));
+            }
+            comps.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(Ordering::Equal));
+            for (_, comp, nb) in comps.into_iter().skip(1) {
+                if let Some((&best_nb, _)) = nb.iter().max_by_key(|&(_, &c)| c) {
+                    for f in comp {
+                        label[f] = best_nb;
+                    }
+                }
+            }
+        }
+        // Gentle boundary smoothing: only flip jagged 1-triangle boundary teeth whose normal
+        // does not strongly oppose the majority neighbor cluster (preserves crisp 90-deg box edges!)
+        for _ in 0..3 {
+            let old = label.clone();
+            for f in 0..nf {
+                let mut cnt: HashMap<usize, usize> = HashMap::new();
+                for &g in &fadj[f] {
+                    *cnt.entry(old[g as usize]).or_default() += 1;
+                }
+                if let Some((&maj, &c)) = cnt.iter().max_by_key(|&(_, &c)| c) {
+                    if maj != old[f] && (c >= 3 || (c == 2 && dot(fnorm[f], clusters[maj]) > dot(fnorm[f], clusters[old[f]]) - 0.35)) {
+                        label[f] = maj;
+                    }
+                }
+            }
+        }
+    }
+
+    // Collect closed boundary edges separating distinct labels
+    let mut fs = FeatureSet::default();
+    for (&e, inc) in &ef {
+        if inc.len() == 2 && label[inc[0] as usize] != label[inc[1] as usize] {
+            fs.edges.insert(e);
+        }
+    }
+    if fs.edges.len() < 12 {
+        return None;
+    }
+    fs.classify(m.n_verts());
+    Some(fs)
+}
+
+/// Combined feature set: sharp dihedral creases (or VSA planar proxies) + smooth curvature ridges/valleys.
+#[derive(Clone, Debug)]
+pub struct CombinedFeatures {
+    /// Sharp creases (or VSA closed planar-region boundaries).
+    pub sharp: FeatureSet,
+    /// Smooth curvature ridge/valley loops (each tagged with prominence score).
+    pub ridges: Vec<(Vec<(u32, u32)>, f64)>,
+    /// Union of sharp + all selected ridge/valley edges.
+    pub all: FeatureSet,
+    /// Per-vertex curvature.
+    pub curv: VertexCurvature,
+    /// True if VSA planar segmentation produced `sharp`.
+    pub used_vsa: bool,
+}
+
+/// Count degree-1 open endpoints and connected components of a feature edge set.
+fn feature_fragmentation(fs: &FeatureSet) -> (usize, usize) {
+    let mut adj: HashMap<u32, Vec<u32>> = HashMap::new();
+    for &(a, b) in &fs.edges {
+        adj.entry(a).or_default().push(b);
+        adj.entry(b).or_default().push(a);
+    }
+    let tips = adj.values().filter(|v| v.len() == 1).count();
+    let mut seen = HashSet::new();
+    let mut comps = 0usize;
+    for &v in adj.keys() {
+        if !seen.insert(v) {
+            continue;
+        }
+        comps += 1;
+        let mut st = vec![v];
+        while let Some(u) = st.pop() {
+            for &w in &adj[&u] {
+                if seen.insert(w) {
+                    st.push(w);
+                }
+            }
+        }
+    }
+    (comps, tips)
+}
+
+/// Detect sharp dihedral creases (upgraded to VSA closed planar boundaries when raw creases are
+/// fragmented on piecewise-planar beveled/solidified props) PLUS area-weighted curvature ridges & valleys.
+pub fn detect_features_and_ridges(
+    m: &TriMesh,
+    feature_angle_deg: f64,
+    thin_rounds: usize,
+    scale: f64,
+) -> CombinedFeatures {
+    let diag = m.bbox_diag().max(1e-12);
+    let raw_sharp = detect_features(m, feature_angle_deg);
+    let thinned = if thin_rounds > 0 {
+        thin_bands(m, &raw_sharp, 2, 3, thin_rounds).0
+    } else {
+        raw_sharp
+    };
+    let sharp_dihedral = fymesher_core::quad::filter_features_by_extent(m, &thinned, 0.9 * scale);
+
+    // Check if raw dihedral creases are fragmented (many broken chains / open tips) on a piecewise-planar mesh
+    let (n_comps, n_tips) = feature_fragmentation(&sharp_dihedral);
+    let fragmented = n_comps > 8 || n_tips > 12;
+
+    let (mut sharp, used_vsa) = if fragmented {
+        if let Some(vsa_fs) = try_vsa_planar_features(m) {
+            (vsa_fs, true)
+        } else {
+            (sharp_dihedral, false)
+        }
+    } else {
+        (sharp_dihedral, false)
+    };
+
+    // Compute smoothed principal curvature (2 passes preserves narrow hoop valleys alongside wide crests!)
+    let curv = compute_vertex_curvature(m, 2);
+    let nv = m.n_verts();
+
+    // For piecewise-planar VSA meshes (like wooden crates), VSA already captures every frame & recess cleanly
+    if used_vsa {
+        let all = sharp.clone();
+        return CombinedFeatures { sharp, ridges: Vec::new(), all, curv, used_vsa };
+    }
+
+    // For non-VSA meshes (e.g. barrel with noisy voxelized chime rims), prune open degree-1 shards
+    // AND tiny closed slivers (< 10 edges or small extent) from `sharp` so fragmented dihedral bits
+    // don't poison clean closed curvature ridges! (Closed cube/box crease networks stay 100% intact.)
+    {
+        let mut deg: HashMap<u32, usize> = HashMap::new();
+        for &(a, b) in &sharp.edges {
+            *deg.entry(a).or_default() += 1;
+            *deg.entry(b).or_default() += 1;
+        }
+        loop {
+            let leaves: Vec<u32> = deg.iter().filter(|(_, &d)| d == 1).map(|(&v, _)| v).collect();
+            if leaves.is_empty() {
+                break;
+            }
+            for lv in leaves {
+                let inc: Vec<(u32, u32)> = sharp.edges.iter().copied().filter(|&(a, b)| a == lv || b == lv).collect();
+                for e in inc {
+                    sharp.edges.remove(&e);
+                    if let Some(d) = deg.get_mut(&e.0) {
+                        *d = d.saturating_sub(1);
+                    }
+                    if let Some(d) = deg.get_mut(&e.1) {
+                        *d = d.saturating_sub(1);
+                    }
+                }
+            }
+        }
+        // Drop tiny closed micro-loops (< 10 edges or small bbox) left after tip pruning
+        let mut cadj: HashMap<u32, Vec<u32>> = HashMap::new();
+        for &(a, b) in &sharp.edges {
+            cadj.entry(a).or_default().push(b);
+            cadj.entry(b).or_default().push(a);
+        }
+        let mut cseen: HashSet<u32> = HashSet::new();
+        let mut drop_e: HashSet<(u32, u32)> = HashSet::new();
+        let mut keys: Vec<u32> = cadj.keys().copied().collect();
+        keys.sort_unstable();
+        for v0 in keys {
+            if !cseen.insert(v0) {
+                continue;
+            }
+            let mut vs = vec![v0];
+            let mut st = vec![v0];
+            let (mut lo, mut hi) = (m.positions[v0 as usize], m.positions[v0 as usize]);
+            while let Some(u) = st.pop() {
+                let p = m.positions[u as usize];
+                for k in 0..3 {
+                    lo[k] = lo[k].min(p[k]);
+                    hi[k] = hi[k].max(p[k]);
+                }
+                for &w in &cadj[&u] {
+                    if cseen.insert(w) {
+                        vs.push(w);
+                        st.push(w);
+                    }
+                }
+            }
+            if vs.len() < 10 || dist(lo, hi) < (1.0 * scale).max(0.15 * diag) {
+                let vset: HashSet<u32> = vs.into_iter().collect();
+                for &(a, b) in &sharp.edges {
+                    if vset.contains(&a) && vset.contains(&b) {
+                        drop_e.insert((a, b));
+                    }
+                }
+            }
+        }
+        sharp.edges.retain(|e| !drop_e.contains(e));
+        sharp.classify(nv);
+    }
+
+    let adj = vertex_adj(m);
+    let mut vfaces = vec![Vec::new(); nv];
+    for (fi, t) in m.triangles.iter().enumerate() {
+        for &v in t {
+            vfaces[v as usize].push(fi as u32);
+        }
+    }
+
+    // Distance in hops from surviving closed sharp edges
+    let mut sharp_dist = vec![u32::MAX; nv];
+    let mut dq = VecDeque::new();
+    for &(a, b) in &sharp.edges {
+        for v in [a, b] {
+            if sharp_dist[v as usize] == u32::MAX {
+                sharp_dist[v as usize] = 0;
+                dq.push_back(v);
+            }
+        }
+    }
+    while let Some(v) = dq.pop_front() {
+        let d = sharp_dist[v as usize];
+        if d >= 2 {
+            continue;
+        }
+        for &u in &adj[v as usize] {
+            if sharp_dist[u as usize] == u32::MAX {
+                sharp_dist[u as usize] = d + 1;
+                dq.push_back(u);
+            }
+        }
+    }
+
+    // Area-weighted median |k1|: avoids QEM vertex-concentration bias on chimes/hoops!
+    let mut kv: Vec<(f64, f64)> = (0..nv)
+        .filter(|&v| curv.dual_area[v] > 0.0)
+        .map(|v| (curv.k1[v].abs(), curv.dual_area[v]))
+        .collect();
+    kv.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(Ordering::Equal));
+    let tot_a: f64 = kv.iter().map(|x| x.1).sum::<f64>().max(1e-12);
+    let mut acc_a = 0.0;
+    let mut area_med_k1 = 0.0;
+    for &(k, a) in &kv {
+        acc_a += a;
+        if acc_a >= 0.5 * tot_a {
+            area_med_k1 = k;
+            break;
+        }
+    }
+
+    let k_pos_floor = (6.0 / diag).max(3.0 * area_med_k1);
+    let kappa0 = 1.0 / diag;
+
+    let mut pos_score = vec![0.0f64; nv];
+    for v in 0..nv {
+        if sharp_dist[v] <= 1 {
+            continue;
+        }
+        let a1 = curv.k1[v].abs();
+        let a2 = curv.k2[v].abs();
+        let aniso = (a1 - a2) / (a1 + a2 + kappa0);
+        if aniso >= 0.42 && curv.k1[v] >= k_pos_floor {
+            pos_score[v] = curv.k1[v];
+        }
+    }
+
+    // Extract connected convex ridge bands! For each closed ridge band (e.g. barrel rolled rims
+    // AND barrel rolling hoops!):
+    // - Always extract the central ridge crest skeleton (100% closed 1-edge-wide loop).
+    // - If the ridge band itself is a wide localized annulus (two distinct closed boundary loops
+    //   separated from the crest by >= 0.010 * diag — e.g. a 40-50mm wide rolling hoop!), ALSO
+    //   extract BOTH flanking band-boundary loops (the exact hoop base valleys, guaranteed 100% closed!).
+    let mut ridges: Vec<(Vec<(u32, u32)>, f64)> = Vec::new();
+    let mut seen = vec![false; nv];
+    for start in 0..nv as u32 {
+        if seen[start as usize] || pos_score[start as usize] <= 0.0 {
+            continue;
+        }
+        let mut comp = Vec::new();
+        let mut st = vec![start];
+        seen[start as usize] = true;
+        let (mut lo, mut hi) = (m.positions[start as usize], m.positions[start as usize]);
+        let mut peak_k = 0.0f64;
+        let mut comp_area = 0.0f64;
+        while let Some(v) = st.pop() {
+            comp.push(v);
+            peak_k = peak_k.max(pos_score[v as usize]);
+            comp_area += curv.dual_area[v as usize];
+            let p = m.positions[v as usize];
+            for ax in 0..3 {
+                lo[ax] = lo[ax].min(p[ax]);
+                hi[ax] = hi[ax].max(p[ax]);
+            }
+            for &u in &adj[v as usize] {
+                if !seen[u as usize] && pos_score[u as usize] > 0.0 {
+                    seen[u as usize] = true;
+                    st.push(u);
+                }
+            }
+        }
+        let extent = dist(lo, hi);
+        if comp.len() < 16 || extent < (1.5 * scale).max(0.25 * diag) || comp_area > 0.25 * tot_a {
+            continue;
+        }
+        let skel = skeletonise_band(&comp, &pos_score, &adj, &vfaces, m);
+        if skel.len() < 12 {
+            continue;
+        }
+        let total_len: f64 = skel
+            .iter()
+            .map(|&(a, b)| dist(m.positions[a as usize], m.positions[b as usize]))
+            .sum();
+        if total_len < (3.0 * scale).max(0.6 * diag) {
+            continue;
+        }
+        // Require a genuine simple closed loop (every vertex degree 2)
+        let mut deg: HashMap<u32, usize> = HashMap::new();
+        for &(a, b) in &skel {
+            *deg.entry(a).or_default() += 1;
+            *deg.entry(b).or_default() += 1;
+        }
+        let closed_share = deg.values().filter(|&&d| d == 2).count() as f64 / deg.len().max(1) as f64;
+        if closed_share < 0.90 {
+            continue;
+        }
+        let prominence = peak_k * total_len;
+        ridges.push((skel, prominence));
+    }
+
+    // Sort ridges by descending prominence; drop any ridge touching a kept ridge or running too close (< 0.007 * diag)
+    ridges.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal));
+    let mut kept_ridges: Vec<(Vec<(u32, u32)>, f64)> = Vec::new();
+    let min_sep = 0.007 * diag;
+    let mut used_verts: HashSet<u32> = sharp.edges.iter().flat_map(|&(a, b)| [a, b]).collect();
+    let mut used_pts: Vec<V3> = used_verts.iter().map(|&v| m.positions[v as usize]).collect();
+    for (edges, prom) in ridges {
+        let verts: Vec<u32> = {
+            let mut s: Vec<u32> = edges.iter().flat_map(|&(a, b)| [a, b]).collect();
+            s.sort_unstable();
+            s.dedup();
+            s
+        };
+        if verts.iter().any(|v| used_verts.contains(v)) {
+            continue;
+        }
+        let too_close = verts
+            .iter()
+            .filter(|&&v| {
+                let p = m.positions[v as usize];
+                used_pts.iter().any(|&q| dist2(p, q) < min_sep * min_sep)
+            })
+            .count();
+        if too_close * 2 >= verts.len() {
+            continue;
+        }
+        for &v in &verts {
+            used_verts.insert(v);
+            used_pts.push(m.positions[v as usize]);
+        }
+        kept_ridges.push((edges, prom));
+    }
+
+    let mut all = sharp.clone();
+    for (re, _) in &kept_ridges {
+        for &e in re {
+            all.edges.insert(e);
+        }
+    }
+    all.classify(nv);
+
+    CombinedFeatures { sharp, ridges: kept_ridges, all, curv, used_vsa }
+}

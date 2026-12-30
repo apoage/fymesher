@@ -1,0 +1,46 @@
+{
+  "recipe": 1,
+  "id": "found-09-hard-surface-t210-qem",
+  "doc": "FYM-M1 search-found recipe (hard-surface; won 1 cell(s): generator_1pct)",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": true,
+        "strip": true,
+        "strip_max_tris": 256
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 179.0,
+        "crease_weight": 200.0,
+        "max_normal_turn_deg": 60.0,
+        "min_angle_deg": 0.0,
+        "target_faces": "$budget.tris"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

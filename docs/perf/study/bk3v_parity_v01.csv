@@ -1,0 +1,21 @@
+category,model_id,size,ao_psnr,auto_s,basecolor_psnr,blender_s,delta_auto,delta_survey,error,flip_auto,flip_blender,flip_survey,high_faces,lit_auto,lit_blender,lit_survey,normal_mean_deg,normal_p95_deg,normal_psnr,survey_s
+character,arena-instantmesh-nerdy-bear,1024,,,,,,,blender reference: bake.py: refused: high model 'a_nerdy_bear_wearing_glasses_and_a_bowtie.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,79516,,,,,,,
+character,arena-instantmesh-nerdy-bear,2048,,,,,,,blender reference: bake.py: refused: high model 'a_nerdy_bear_wearing_glasses_and_a_bowtie.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,79516,,,,,,,
+generated,arena-trellis2-bowl,1024,3.86,9.1,55.82,12.5,0.703,1.372,,0.01407,0.01664,0.0134,290218,45.861,45.158,46.53,2.12,5.02,29.32,11.31
+generated,arena-trellis2-bowl,2048,3.86,41.11,55.95,35.71,0.263,1.181,,0.01427,0.01603,0.01358,290218,45.694,45.431,46.612,2.06,4.68,29.15,48.95
+pbr,khr-chair-damask,1024,13.52,6.61,18.5,124.56,0.042,-0.324,,0.24135,0.24052,0.25382,9984,20.459,20.417,20.093,10.16,83.28,18.55,6.13
+pbr,khr-chair-damask,2048,13.25,29.75,17.46,117.05,0.038,-0.323,,0.24117,0.24053,0.2536,9984,20.467,20.429,20.106,11.36,85.96,18.11,28.79
+pbr,khr-toy-car,1024,15.13,12.46,15.26,35.2,0.07,0.521,,0.2694,0.27157,0.2648,108936,20.366,20.296,20.817,9.98,104.77,17.66,10.9
+pbr,khr-toy-car,2048,14.99,44.36,14.96,160.14,0.064,0.521,,0.26935,0.27151,0.26469,108936,20.365,20.301,20.822,10.18,112.51,17.4,39.58
+pbr,khr-traffic-cone,1024,16.1,8.67,20.04,54.09,0.058,7.856,,0.0577,0.06786,0.04305,17224,31.169,31.111,38.967,6.38,4.71,19.43,9.73
+pbr,khr-traffic-cone,2048,16.1,24.39,19.95,176.34,0.06,7.866,,0.05723,0.06757,0.04251,17224,31.181,31.121,38.987,6.54,5.05,19.28,28.12
+cad,quadwild300-gearbox,1024,19.17,6.87,60.0,7.05,0.702,0.68,,0.08956,0.09295,0.09028,128606,32.162,31.46,32.14,13.18,135.31,16.61,6.7
+cad,quadwild300-gearbox,2048,18.95,27.57,60.0,23.1,0.574,0.537,,0.08949,0.09224,0.0904,128606,32.212,31.638,32.175,13.15,137.93,16.43,26.53
+cad,rocker-arm,1024,27.54,6.12,60.0,7.64,0.015,-0.014,,0.09885,0.09909,0.09893,20088,31.232,31.217,31.203,1.06,5.65,36.23,5.67
+cad,rocker-arm,2048,27.53,28.46,60.0,23.7,-0.003,-0.032,,0.09886,0.09896,0.09896,20088,31.232,31.235,31.203,0.67,3.62,37.6,21.74
+scan,si-helen-keller-bust,1024,,,,,,,blender reference: bake.py: refused: high model 'HK_NPG_75_16-150k-4096.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,149999,,,,,,,
+scan,si-helen-keller-bust,2048,,,,,,,blender reference: bake.py: refused: high model 'HK_NPG_75_16-150k-4096.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,149999,,,,,,,
+scan,si-shuttle-discovery,1024,8.87,11.49,12.81,13.04,0.356,-1.277,,0.32092,0.33409,0.40112,150000,16.139,15.783,14.506,38.99,124.42,11.85,12.04
+scan,si-shuttle-discovery,2048,9.13,36.74,12.99,50.63,0.34,-1.241,,0.32088,0.33587,0.4009,150000,16.147,15.807,14.566,37.67,123.48,12.02,40.37
+generated,step1x3d-texture-example-000,1024,,,,,,,blender reference: bake.py: refused: high model '000.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,200000,,,,,,,
+generated,step1x3d-texture-example-000,2048,,,,,,,blender reference: bake.py: refused: high model '000.glb' has no base-colour texture; vertex / flat colour baking is not implemented,,,,200000,,,,,,,

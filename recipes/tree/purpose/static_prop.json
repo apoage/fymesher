@@ -1,0 +1,208 @@
+{
+ "schema": "fymesher.purpose_rules/1",
+ "purpose": "static_prop",
+ "lane": "FYM-RT6",
+ "source_doc": "docs/research/TOPOLOGY_BY_PURPOSE_v01.md",
+ "text": "General / render use of a static object (games with LODs, offline render, viewer). Quality = visible error + silhouette + clean shading; topology secondary. The router's behaviour before FYM-RT6, written out: every guard kept, lowest mean_vis wins.",
+ "want": "tris",
+ "families": {
+  "allowed": "all",
+  "card": "SP_ERROR_FIRST",
+  "evidence": "router sets v1 / v2: every family wins cells (scripts/router/README.md FYM-RT4 / RT5 tables)"
+ },
+ "inner_parts": {
+  "policy": "keep",
+  "card": "SP_KEEP_INNER_PARTS (FYM-K1, decision 2026-12-16)",
+  "why": "Keep deliberate inner parts (bulb, liquid, screws) by default because a static prop such as glass, a lamp shade or a bottle can be opened, cut or seen through.",
+  "lane": "FYM-K1"
+ },
+ "guards": [
+  {
+   "id": "usable",
+   "rule": "status ok, 0 < tris_out <= 1.02 x budget, mean_vis present",
+   "card": "G_CLEAN_MANIFOLD; LP_BUDGET_IN_TRIANGLES",
+   "evidence": "route.usable_row; LP_BUDGET_IN_TRIANGLES [PC-POLY], [KILA]",
+   "change": "kept"
+  },
+  {
+   "id": "manifold_kept",
+   "rule": "input manifold -> output manifold",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "watertight_kept",
+   "rule": "input watertight -> output watertight",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "opened",
+   "rule": "the arm's watertight_check: input watertight and output not, without open_by_design -> fail (fymesher run exits 3)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "FYM-WT1 (project goals WATERTIGHT RULE); route.opened_unlabelled + crates/fymesher-core/src/watertight.rs",
+   "change": "kept"
+  },
+  {
+   "id": "hidden_area_share",
+   "rule": "hidden_area_share <= input + 0.05 (score.HIDDEN_DELTA)",
+   "card": "SP_DELETE_HIDDEN / LP_DELETE_HIDDEN",
+   "evidence": "[BYF2], [KILA]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "sliver_area_share",
+   "rule": "sliver_area_share <= input + 0.02 (score.SLIVER_AREA_DELTA)",
+   "card": "SP_NO_SLIVERS / LP_NO_SLIVERS",
+   "evidence": "[BYF2], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "sliver_tri_share",
+   "rule": "sliver_tri_share <= input + 0.05 (score.SLIVER_TRI_DELTA)",
+   "card": "SP_NO_SLIVERS / LP_NO_SLIVERS",
+   "evidence": "[BYF2], [PC-GRT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "boundary_edges",
+   "rule": "boundary_edges <= 1.10 x input + 8 (blocks rim holes)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "area_ratio",
+   "rule": "visible-area ratio in [0.80, 1.25] and total area ratio <= 1.25",
+   "card": "LF_THIN_PARTS (parts must not vanish)",
+   "evidence": "[UNITY-MLODT]; FYM-MP1 (score.area_ratio_visible)",
+   "change": "kept"
+  },
+  {
+   "id": "component_coverage",
+   "rule": "component_coverage >= input - 0.05",
+   "card": "LF_THIN_PARTS",
+   "evidence": "[UNITY-MLODT], [SG-IMP]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "normal_dev_vis_deg",
+   "rule": "normal_dev_vis_deg <= min(comparator + 5, 45) deg",
+   "card": "LF_NORMALS",
+   "evidence": "[UNITY-MLODT]; route.guard_reasons + scripts/bench/score.py",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_haus_vis",
+   "rule": "haus_vis <= 1.10 x builtin:decimate (when the comparator passes its own absolute guards)",
+   "card": "SP_ERROR_FIRST",
+   "evidence": "[UE-AUTOLOD]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_sil_iou_min",
+   "rule": "sil_iou_min >= builtin:decimate - 0.01",
+   "card": "LP_SILHOUETTE_PER_TRIANGLE / SP_ERROR_FIRST",
+   "evidence": "[PC-TOPO], [GD-LP], [UE-AUTOLOD]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_sil_contour_px_max",
+   "rule": "sil_contour_px_max <= builtin:decimate + 1.0 px (512 px frame)",
+   "card": "LP_ENOUGH_SIDES",
+   "evidence": "[MARMO], [KILA]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_pinch_vertices",
+   "rule": "pinch_vertices <= builtin:decimate",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO], [PC-GRT]; score.comparative_guard_reasons",
+   "change": "kept"
+  },
+  {
+   "id": "cmp_components_out",
+   "rule": "components_out <= builtin:decimate (no new loose / overlapping shells)",
+   "card": "LP_OVERLAP_OK_STATIC (NOT relaxed: open owner question)",
+   "evidence": "LP_OVERLAP_OK_STATIC is UNSOURCED; the only fetched statement [KILA] forbids overlap for rigged characters",
+   "change": "kept"
+  },
+  {
+   "id": "abs_pinch_vertices",
+   "rule": "comparator absent: pinch_vertices <= input",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "[PC-TOPO]; GLM-R8 F3",
+   "change": "kept"
+  },
+  {
+   "id": "abs_components_out",
+   "rule": "comparator absent: components_out <= input",
+   "card": "LP_OVERLAP_OK_STATIC (NOT relaxed: open owner question)",
+   "evidence": "LP_OVERLAP_OK_STATIC is UNSOURCED; GLM-R8 F3",
+   "change": "kept"
+  },
+  {
+   "id": "abs_shape",
+   "rule": "comparator absent: haus_vis <= 0.12 and sil_iou_min >= 0.65",
+   "card": "SP_ERROR_FIRST",
+   "evidence": "score.abs_shape_guard_reasons (FYM-I3)",
+   "change": "kept"
+  },
+  {
+   "id": "abs_selfcheck",
+   "rule": "comparator absent: back-facing <= input + 0.20; not (normal dev > 15 deg and haus_vis < 5 x mean_vis)",
+   "card": "G_CLEAN_MANIFOLD",
+   "evidence": "score.abs_selfcheck_guard_reasons (FYM-RT5)",
+   "change": "kept"
+  }
+ ],
+ "select": {
+  "mode": "lowest_mean_vis",
+  "card": "SP_ERROR_FIRST",
+  "evidence": "[UE-AUTOLOD]: an engine collapses the edge with the least visual impact; route.pick_winner (FYM-RT1..RT5)",
+  "text": "guard-passing row with the lowest mean_vis; ties -> earlier row"
+ },
+ "cards": [
+  {
+   "id": "SP_ERROR_FIRST",
+   "measure": "guards + select lowest mean_vis",
+   "src": "[UE-AUTOLOD]"
+  },
+  {
+   "id": "SP_DELETE_HIDDEN",
+   "measure": "guard hidden_area_share",
+   "src": "[BYF2], [KILA]"
+  },
+  {
+   "id": "SP_NO_SLIVERS",
+   "measure": "guards sliver_area_share / sliver_tri_share",
+   "src": "[BYF2], [PC-GRT]"
+  },
+  {
+   "id": "POLE_CURVATURE_ISOLATION",
+   "measure": null,
+   "src": "[TG-EP], [PC-TOPO]",
+   "note": "spike only (R7, A2:pole), not in the router"
+  },
+  {
+   "id": "SP_UNIFORM_TEXEL",
+   "measure": null,
+   "src": "[BYF2]",
+   "note": "no UV metric"
+  },
+  {
+   "id": "SP_STATIC_NOT_SKINNED",
+   "measure": null,
+   "src": "[UNITY-SMR]",
+   "note": "skins not read by the loader"
+  },
+  {
+   "id": "SP_NANITE_KEEP_DENSE",
+   "measure": null,
+   "src": "[UE-NANITE]",
+   "note": "no platform input"
+  }
+ ]
+}

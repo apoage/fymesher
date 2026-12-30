@@ -1,0 +1,15 @@
+{
+  "doc": "FYM-DC1 held-out set, pre-registered BEFORE the first measurement run (2026-12-18). Not used for tuning the decimate default. Paths relative to ~/.cache/fymesher-bench. Budgets 5 % and 1 % of input triangles; arms: fymesher decimate (old default, new default), Blender Decimate COLLAPSE (PG9 settings).",
+  "registered": "2026-12-18",
+  "budgets_pct": [5, 1],
+  "models": [
+    {"id": "t10k-136023-violin-bracket", "class": "cad", "path": "converted/t10k-136023-violin-bracket.obj", "licence": "CC-BY-SA 3.0 (Thingiverse via Thingi10K)"},
+    {"id": "t10k-34785-spiral-bevel-gear", "class": "cad", "path": "converted/t10k-34785-spiral-bevel-gear.obj", "licence": "CC-BY-SA 3.0 (Thingiverse via Thingi10K)"},
+    {"id": "gso-schleich-lion-action-figure", "class": "scan", "path": "raw/gso-schleich-lion-action-figure/model.obj", "licence": "CC-BY-4.0 (Google Scanned Objects)"},
+    {"id": "si-lincoln-life-mask", "class": "scan", "path": "raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb", "licence": "CC0-1.0 (Smithsonian Open Access)"},
+    {"id": "arena-instantmesh-nerdy-bear", "class": "generated", "path": "raw/arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb", "licence": "MIT (3d-arena)"},
+    {"id": "arena-triposr-baby-penguin", "class": "generated", "path": "raw/arena-triposr-baby-penguin/a_baby_penguin.glb", "licence": "MIT (3d-arena)"},
+    {"id": "khr-lantern", "class": "gameprop", "path": "raw/khr-lantern/Lantern.glb", "licence": "CC0-1.0 (Khronos glTF sample models)"},
+    {"id": "khr-toy-car", "class": "gameprop", "path": "raw/khr-toy-car/ToyCar.glb", "licence": "CC0-1.0 (Khronos glTF sample models)"}
+  ]
+}

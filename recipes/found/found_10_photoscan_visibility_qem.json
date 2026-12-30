@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "id": "found-10-photoscan-visibility-qem",
+  "doc": "FYM-M1 search-found recipe (photoscan; won 1 cell(s): keller_bust_5pct) [duplicate of game:qem_zero_crease: hand recipe plus a dead analysis.visibility step: decimate.qem does not read it, the output file is byte-identical to game:qem_zero_crease]",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 32
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "max_normal_turn_deg": 90.0,
+        "min_angle_deg": 0.0,
+        "target_faces": "$budget.tris"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

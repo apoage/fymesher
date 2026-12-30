@@ -1,0 +1,244 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-G2",
+  "source_doc": "docs/research/BRIDGE_SPIKE_v01.md",
+  "results_csv": "out/bridge_v01/real_joins.csv",
+  "results_json": "out/bridge_v01/benchmark.json",
+  "sheets_dir": "out/bridge_v01",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "boundary_loops & euler / genus",
+        "module": "metric.info",
+        "field": "topology.{boundary_edges,euler,components}",
+        "purpose": "Classify gap topology: disc (b=1, g=0), annulus (b=2, g=0), or complex (g>0 / b>2 -> decline)"
+      },
+      {
+        "property": "area_share",
+        "module": "metric.info",
+        "field": "geometry.surface_area",
+        "purpose": "Decline large amorphous gaps (>45% of total area) and route them to voxel / decimate glue"
+      }
+    ],
+    "missing_today": [
+      {
+        "property": "gap_side_counts & corner_segmentation (k=2..6, n_1..n_k)",
+        "note": "Computed by bridge.analyse from open boundary chains of adjacent solved quad parts"
+      },
+      {
+        "property": "gap_curvature_spread (normal_spread_deg, total_abs_gauss_curv)",
+        "note": "Gates simple planar/mildly curved gaps (<=115 deg disc spread, |K|<=2.2*pi) vs amorphous blobs"
+      },
+      {
+        "property": "seam_edge_length_cv (density ratio along open boundary loops)",
+        "note": "Triggers edge-length-guided reducer placement or isotropic seam remeshing before bridging"
+      }
+    ]
+  },
+  "root": {
+    "id": "bridge.root",
+    "question": "Is the uncovered gap G between solved quad parts topologically and geometrically simple (g == 0, b in {1, 2}, area_share <= 0.45, curvature within gate, ratio <= 8:1)?",
+    "computed_by": "bridge.assess_gap_simplicity (scripts/spikes/bridge/search.py)",
+    "branches": [
+      {
+        "when": "genus > 0 OR boundary_loops > 2 OR area_share > 0.45 OR normal_spread_deg > 115 (disc) OR abs_gauss_curv > 2.2*pi OR disc_sides > 6 OR annulus_ratio > 8",
+        "node": {
+          "id": "bridge.decline_to_voxel_glue",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "fymesher:voxel_or_decimate_glue",
+              "recipe_id": "builtin:remesh-quad-dominant",
+              "status": "fallback-for-complex-blobs",
+              "evidence": {
+                "summary": "All 4 decline gates verified (g=1, k=7, area=0.65, spread=145 deg); complex/amorphous regions route to voxel remesh or QEM decimate glue instead of distorting a local pattern."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "simple gap: b == 1 (k-sided disc hole, 2 <= k <= 6)",
+        "node": {
+          "id": "bridge.disc.parity",
+          "question": "Is the disc boundary edge sum even (all-quad feasible) or odd (requires parity repair)?",
+          "computed_by": "sum(n_1..n_k) % 2",
+          "branches": [
+            {
+              "when": "sum(n_i) % 2 == 0",
+              "node": {
+                "id": "bridge.disc.even_all_quad",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "bridge:pattern_ilp_disc",
+                    "recipe_id": "spike:bridge_disc_ilp",
+                    "status": "tested-best",
+                    "evidence": {
+                      "summary": "100% solve rate on 151/151 random even k-gons (k=2..6, n=1..12), 0 flipped faces; beats Blender fill_grid on SJ (+0.20 to +0.62 on reducers/tris/pentagons); 0 poles on grid, 1 pole on tri/pent, 2 poles on 4-to-2/lens/hex. Valid / 0 flipped = the spike's own five 2-D pattern flags (no Euler / connectivity / vertex-manifold / 3-D / weld check); re-measured with independent checks 300/300 on the worker's seed and 300/300 on a new seed, review R2.",
+                      "sheets": [
+                        "out/bridge_v01/synth_reducers_sheet.jpg",
+                        "out/bridge_v01/synth_kgons_sphere_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "sum(n_i) % 2 == 1",
+              "node": {
+                "id": "bridge.disc.odd_parity_repair",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "bridge:pattern_ilp_disc_1tri_or_neighbor_req",
+                    "recipe_id": "spike:bridge_disc_odd",
+                    "status": "tested-best",
+                    "evidence": {
+                      "summary": "100% solve rate on 149/149 random odd k-gons with exact 1 non-degenerate triangle (0 flipped) + optimal neighbor +1/-1 edge request to restore 100% quads. Blender fill_grid fails completely (noop, 0 faces). Valid / 0 flipped = the spike's own five 2-D pattern flags (no Euler / connectivity / vertex-manifold / 3-D / weld check); re-measured with independent checks 300/300 on the worker's seed and 300/300 on a new seed, review R2.",
+                      "sheets": [
+                        "out/bridge_v01/synth_reducers_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "simple gap: b == 2 (annulus band or circle-in-grid transition)",
+        "node": {
+          "id": "bridge.annulus.kind",
+          "question": "Is the outer boundary a sharp 4-sided rectilinear frame around a circular boss (circle-in-grid) or a general two-loop band (template stitch / ring-lane strip mismatch)?",
+          "computed_by": "outer_corner_detector + loop_edge_counts",
+          "branches": [
+            {
+              "when": "circle_in_grid (4-sided rectilinear frame + circular inner loop, e.g. FYM-S2 box+boss fillet)",
+              "node": {
+                "id": "bridge.circle_in_grid",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "bridge:circle_in_grid_fillet",
+                    "recipe_id": "spike:bridge_circle_in_grid",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "box_boss_r2"
+                      ],
+                      "metrics": {
+                        "quads": 365,
+                        "tris": 0,
+                        "sj_neg": 0,
+                        "watertight": true,
+                        "t_junctions": 0,
+                        "sj_mean": 0.945,
+                        "mean_vis": 0.00145,
+                        "blender_added_quads": 56,
+                        "blender_added_tris": 28,
+                        "blender_mean_vis": 0.00157,
+                        "blender_over_ours_mean_vis": 1.081,
+                        "blender_sj_mean": 0.955,
+                        "blender_sj_neg": 0
+                      },
+                      "summary": "100% pure quads, 0 T-junctions, watertight, beats Blender bridge_edge_loops on mean_vis (0.00145 vs 0.00157) while eliminating all 28 injected triangles. Mean SJ 0.945 (0 neg) vs Blender 0.955 (0 neg) on the same join (re-measured, review R2).",
+                      "sheets": [
+                        "out/bridge_v01/synth_annulus_circle_sheet.jpg",
+                        "out/bridge_v01/real_structure_box_boss_fillet_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "general annulus band (equal or unequal loop counts, e.g. T1 template-to-remainder stitch or K1 ring-lane reducer)",
+              "node": {
+                "id": "bridge.annulus.reduced",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "bridge:annulus_density_aware_reducers",
+                    "recipe_id": "spike:bridge_annulus_reduced",
+                    "status": "tested-best-for-stitch",
+                    "evidence": {
+                      "models": [
+                        "si-lincoln-life-mask",
+                        "crane_spot",
+                        "armadillo"
+                      ],
+                      "metrics": {
+                        "lincoln_stitch": {
+                          "loops": [96, 66],
+                          "bridge_quads": 309,
+                          "bridge_tris": 0,
+                          "bridge_quads_flipped_after_relax": 32,
+                          "bridge_sj_min": -0.986,
+                          "bridge_sj_mean": 0.42,
+                          "watertight": true,
+                          "t_junctions": 0,
+                          "mean_vis": 0.00193,
+                          "sj_mean": 0.772,
+                          "sj_neg": 37,
+                          "final_quads": 1450,
+                          "final_tris": 2910,
+                          "blender_mean_vis": 0.00205,
+                          "blender_over_ours_mean_vis": 1.058,
+                          "blender_sj_mean": 0.839,
+                          "blender_sj_neg": 15,
+                          "blender_added_tris": 162,
+                          "tpl_only_mean_vis": 0.06520,
+                          "tpl_only_area_covered": 0.228,
+                          "tpl_only_boundary_edges": 96
+                        },
+                        "rings_crane_spot": {
+                          "quads": 2298,
+                          "mean_vis": 0.00133,
+                          "k1_mean_vis": 0.00136,
+                          "qf_mean_vis": 0.00053,
+                          "sj_mean": 0.774,
+                          "sj_neg": 44,
+                          "k1_sj_mean": 0.858,
+                          "blender_added_quads": 348,
+                          "blender_added_tris": 116,
+                          "blender_mean_vis": 0.0014,
+                          "blender_over_ours_mean_vis": 1.05,
+                          "blender_sj_mean": 0.789,
+                          "blender_sj_neg": 39
+                        },
+                        "rings_armadillo": {
+                          "quads": 2255,
+                          "mean_vis": 0.00311,
+                          "k1_mean_vis": 0.00360,
+                          "qf_mean_vis": 0.00138,
+                          "sj_mean": 0.758,
+                          "sj_neg": 31,
+                          "k1_sj_mean": 0.868,
+                          "blender_added_quads": 300,
+                          "blender_added_tris": 100,
+                          "blender_mean_vis": 0.00312,
+                          "blender_over_ours_mean_vis": 1.003,
+                          "blender_sj_mean": 0.761,
+                          "blender_sj_neg": 30
+                        }
+                      },
+                      "summary": "Solves template-to-remainder stitching (mean_vis 0.00193 vs 0.00205 for Blender's bridge on the same complete mesh = 1.06x; the earlier '33.7x' was against the template-only partial mesh, which covers 22.8% of the surface and has 96 open edges; 0 bridge tris vs Blender's 162 tris, but 32 of the 309 band quads are flipped after relax and the final mesh has mean SJ 0.772 with 37 negative-SJ quads vs Blender 0.839 / 15; requires isotropic seam remesh + density-aware reducer placement; re-measured, review R2). On K1 ring mesher, cuts quads 22-28% and reduces mean_vis/haus_vis, but adds reducer poles in tight necks and still trails QuadriFlow 2.2-2.5x; against Blender's bridge on the same joins: mean_vis Blender/ours 1.050 (crane_spot) / 1.003 (armadillo), mean SJ 0.789 / 0.761 vs ours 0.774 / 0.758, negative-SJ quads 39 / 30 vs 44 / 31 (re-measured, review R2).",
+                      "sheets": [
+                        "out/bridge_v01/real_template_lincoln_stitch_sheet.jpg",
+                        "out/bridge_v01/real_rings_crane_spot_sheet.jpg",
+                        "out/bridge_v01/real_rings_armadillo_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

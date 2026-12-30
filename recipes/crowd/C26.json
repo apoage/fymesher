@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "crowd-C26-extreme-reduction-guards-off",
+  "doc": "Crowd C26 (A12): ~70:1 far-LOD reduction (35k -> 500): pre-weld narrow part gaps (tol weld), then QEM with balanced feature guards OFF (high crease_deg, crease_weight 1, no normal-turn or min-angle guard) so silhouette beats UV/normal/shading at distance",
+  "budget": {
+    "tris": 1000,
+    "tolerance": 1.1
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 0.002
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 80.0,
+        "crease_weight": 1.0,
+        "max_normal_turn_deg": 180.0,
+        "min_angle_deg": 0.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

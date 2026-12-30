@@ -1,0 +1,49 @@
+S1b working copy: pinch-vertex split + crease-aware QEM decimation to N faces
+
+Usage: fymesher decimate [OPTIONS] --output <OUTPUT> --target-faces <TARGET_FACES> <INPUT>
+
+Arguments:
+  <INPUT>  Input mesh (.obj, .glb, .gltf, .ply)
+
+Options:
+  -o, --output <OUTPUT>
+          Output mesh (.obj / .glb)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --target-faces <TARGET_FACES>
+          Target output face count (>= 1)
+      --crease-deg <CREASE_DEG>
+          Dihedral crease angle threshold in degrees (FYM-DC1 default 60; before: 35) [default: 60]
+      --crease-weight <CREASE_WEIGHT>
+          Crease / boundary constraint-plane weight (QEM; FYM-DC1 default 0.5; before: 100) [default: 0.5]
+      --max-normal-turn-deg <MAX_NORMAL_TURN_DEG>
+          Refuse a collapse that turns a face normal by more than this many degrees (FYM-DC1 default 90; before: 60) [default: 90]
+      --stall-recovery <STALL_RECOVERY>
+          When strict QEM stalls above the budget: staged stall recovery (relaxed placements, then topology-simplifying contractions; a closed mesh stays closed). on (FYM-DC1 default) | off (before DC1: stop above the budget). The pre-DC1 output: --crease-deg 35 --crease-weight 100 --max-normal-turn-deg 60 --stall-recovery off [default: on] [possible values: on, off]
+      --keep-components
+          FYM-DC3 (opt-in, default off): no collapse deletes a closed part (vertex-connected component) of the input, opens it or loses its volume sign (outward-wound stays outward, inward-wound stays inward; nesting is not checked: a cavity part may end up outside its solid); when the budget needs that, the output stops above it (a missed budget: exit 4 outside the BH1 tolerance band, exit 0 inside it; an open output's exit 3 first) and the JSON `keep_components` says so (`target_met`). Fail closed (FYM-DC3f): a flat closed part, or an output that would still lose / open / flip a part (e.g. at a GLB's f32 precision), is refused with nothing written (exit 2). Plain QEM with --stall-recovery on only (refused with --work / --weights / --controls / --prepass)
+      --work <WORK>
+          rework-1 S1b working copy: WorkParams as JSON (creases dihedral|chains|none, fair, fair_params, ...); when given, `decimate::working_copy` runs (QEM with the chosen creases + defect fairing) instead of plain QEM
+      --weights <WEIGHTS>
+          External per-face weights / locked vertices / crease edges JSON file (`{"face_weights":[...], "locked":[...], "crease_edges":[[u,v], ...]}`; vertex ids use input file vertex order: OBJ 0-based `v` order, glTF/GLB concatenated `POSITION` accessor order; <= 64 MiB; conflicts with --work)
+      --controls <CONTROLS>
+          FYM-X2 native collapse controls JSON file (`{"version":1, "locked_vertices":[...], "edge_cost":[[a,b,mult|"inf"],...], "protected_curves":[{"vertices":[...],"closed":bool,"corners":[...]}], "curve_tol":x}`; vertex ids use input file vertex order: OBJ 0-based `v` order, glTF/GLB concatenated `POSITION` accessor order; <= 64 MiB; no pinch split; conflicts with --work; see docs/API.md)
+      --allow-open
+          Accept an output that breaks the WATERTIGHT RULE (closed input, open output): exit 0 instead of 3 (the `watertight_check` fields still say so)
+      --allow-over-budget
+          Accept an output with more faces than its budget x (1 + tolerance): exit 0 instead of 4 (the `budget_missed` / `budget_check` fields still say so; FYM-BH1)
+      --allow-volume-loss
+          Continue to the budget even when a closed part drops below 80 % of its volume (default: such a part is frozen before it would, the other parts keep reducing, and exit 4 only when no allowed collapse is left; every closed part, whichever way its faces are wound; open parts are not protected and are counted in the report; FYM-FIX319, FYM-FIX345). The loss is still reported
+      --prepass <PREPASS>
+          Fast first stage for huge inputs (FYM-P3/P5): grid vertex clustering with a quadric-optimal representative per cell (Lindstrom 2000) to about --prepass-faces faces before the command runs; the error bound is in the JSON (`prepass`). off | on | auto (only when the input has more than --prepass-threshold faces). Default: auto on visibility without --scores / --glb / -o (measured: FYM-P5 / FYM-P5v), off on the other commands [possible values: off, on, auto]
+      --prepass-faces <PREPASS_FACES>
+          Pre-pass output face count (>= 1; never below the command's own face budget) [default: 1500000]
+      --prepass-threshold <PREPASS_THRESHOLD>
+          --prepass auto runs only above this input face count [default: 4000000]
+      --prepass-crease-deg <PREPASS_CREASE_DEG>
+          Pre-pass crease split (FYM-P5): inside a cell, vertices whose (ring-smoothed) normals differ by more than this angle keep separate representatives, one per smooth sheet (also keeps the two sides of a thin part apart); 0 = one representative per cell (FYM-P3) [default: 30]
+  -h, --help
+          Print help
+
+Example:
+  fymesher decimate model.obj -o work.glb --target-faces 20000

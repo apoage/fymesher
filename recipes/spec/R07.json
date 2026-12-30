@@ -1,0 +1,36 @@
+{
+  "recipe": 1,
+  "id": "spec-r07-meshopt-error-bounded",
+  "doc": "[R07] meshoptimizer simplify (error 1% extent, keep 20%): decimate.qem -> metric.info. Missing: relative target_error stop (0.01*extent), optimizeVertexCache/Fetch post-pass.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0,
+        "max_normal_turn_deg": 60.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "info",
+      "module": "metric.info"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

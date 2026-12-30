@@ -1,0 +1,51 @@
+{
+  "recipe": 1,
+  "id": "spec-r28-houdini-scan-to-quads",
+  "doc": "[R28] Houdini scan -> quads (clean -> QEM 0.3 -> curvature-adaptive Quad Remesh): clean.t210(passes=1, seal=true) -> quad.route_a(quad, work_mode=qem, sizing curvature adaptive). Missing: post-quad PolyDoctor on Poly surface, UV Autoseam+Flatten.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 1,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad",
+        "work_mode": "qem",
+        "feature_angle": 40.0,
+        "sizing": {
+          "enabled": true,
+          "curv_angle_deg": 20.0,
+          "min_density": 0.6,
+          "max_density": 1.8
+        },
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "recipe": 1,
+  "id": "spec-r01-ue-manual-ratio-ladder",
+  "doc": "[R01] Unreal manual ratio ladder (75/25/12% from LOD0): clean.t210 -> decimate.qem -> metric.quality. Missing: relative % ratio budget syntax, screen-size distance auto-compute.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

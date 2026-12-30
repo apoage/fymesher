@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "id": "spec-r43-hard-edges-at-uv-seams",
+  "status": "blocked",
+  "card": "R43",
+  "title": "Hard edges at UV seams (vertex-neutral shading)",
+  "doc": "[R43] Blocked: TriMesh ignores TEXCOORD/NORMAL attributes; requires UV-seam reader, hard-edge-to-UV alignment, and post-split GPU vertex count metric.",
+  "missing": [
+    "uv_seam_awareness",
+    "gpu_vertex_count_metric"
+  ],
+  "source_url": "https://polycount.com/discussion/83495/multiple-smoothing-groups-more-vert-count-in-game-engine",
+  "steps": []
+}

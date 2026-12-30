@@ -1,0 +1,36 @@
+{
+  "recipe": 1,
+  "id": "spec-r25-quad-lod-halving",
+  "doc": "[R25] Quad LOD chain by halving + Hoppe refit (QUAD(n/2)^k): quad.route_a(quad, chain_skips_fallback=true, refit=true). Missing: relative n/2 $budget.lods syntax.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad",
+        "feature_angle": 35.0,
+        "chain_skips_fallback": true,
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

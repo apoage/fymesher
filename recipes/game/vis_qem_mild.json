@@ -1,0 +1,46 @@
+{
+  "recipe": 1,
+  "id": "game-vis-qem-mild",
+  "doc": "Mild visibility-weighted QEM (w_floor=0.125, crease_weight=1.0, crease_deg=60) for double-shell organic meshes",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "w_floor": 0.125,
+        "vis_low": 0.02,
+        "vis_high": 0.25,
+        "crease_deg": 60.0,
+        "crease_weight": 1.0,
+        "min_angle_deg": 0.0,
+        "max_normal_turn_deg": 85.0
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

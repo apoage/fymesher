@@ -1,0 +1,1670 @@
+{
+ "schema": "fymesher.spec_budgets/1",
+ "lane": "GLM-C1",
+ "source_doc": "review FYM-R3a-recipes-budgets-lods + FYM-R3b + FYM-R3c (crowd-sourced; numbers verbatim per card, sources preserved)",
+ "description": "Crowd-sourced budget / LOD-ratio / texel-density tables per asset class and platform tier, plus practitioner rule-of-thumb cards that are not tool recipes. Sibling of recipes/tree/budgets.json (owner-spec lane).",
+ "units_default": "triangles",
+ "entries": [
+  {
+   "id": "uefn_2026_per_class",
+   "source_card": "A04",
+   "asset_class": "game prop per complexity tier",
+   "platform": "multi (UEFN/UE5)",
+   "unit": "polys",
+   "claim": "Enforce UEFN cross-platform budgets per class (Simple 400/900/2500, Medium 700/2000/6000, Complex 1200/4000/9000 polys), generate 4 LODs for any static mesh >=500 verts with collision=LOD2 (<=10 UCX hulls), set screen sizes (architecture 1.0/0.4/0.1/0.03, props 1.0/0.2/0.08/0.02) and platform MinLOD Low=2/Mid=2/High=1/Epic=1.",
+   "numbers": [
+    {
+     "value": 500,
+     "unit": "count",
+     "what": "vertex threshold triggering 4-LOD requirement"
+    },
+    {
+     "value": 4,
+     "unit": "count",
+     "what": "LODs per mesh"
+    },
+    {
+     "value": 2,
+     "unit": "count",
+     "what": "collision LOD index and Mobile/Switch MinLOD"
+    },
+    {
+     "value": 0.03,
+     "unit": "ratio",
+     "what": "architecture LOD3 screen size (props 0.02)"
+    },
+    {
+     "value": 512,
+     "unit": "px",
+     "what": "mobile texture cap (2048 elsewhere)"
+    }
+   ],
+   "note": "Simple 400/900/2500, Medium 700/2000/6000, Complex 1200/4000/9000; LOD3 at ~6-24% of source",
+   "sources": [
+    "https://dev.epicgames.com/documentation/fortnite/level-of-detail-lod-best-practices-in-fortnite",
+    "https://dev.epicgames.com/documentation/fortnite/architectural-modeling-guidelines-in-unreal-editor-for-fortnite",
+    "https://dev.epicgames.com/documentation/fortnite/fortniteready-assets-best-practices-in-fortnite"
+   ],
+   "independent_sources": 3,
+   "budget_band_or_ratio": "LOD0 400-9000 polys by class; LOD3 ~50-1000 verts (6-17% of LOD0); MinLOD Mobile/Switch=2"
+  },
+  {
+   "id": "msfs_aviation_7tier",
+   "source_card": "A31",
+   "asset_class": "hero vehicle (aircraft)",
+   "platform": "MSFS (PC)",
+   "unit": "tris/verts/mats",
+   "claim": "For hero vehicles spanning 100% -> 0.5% screen coverage use a 7-tier MSFS ladder (x0 >=100%: 1.5M tris/250k verts/65 mats/600 draws; x1 75%: 700k; x2 55%: 350k; x3 35%: 100k; x4 8%: 50k/1.5k verts; x5 5%: 10k/300 verts; x6 1%: 100 tris/150 verts/1 mat), with engine floors (last LOD 0.5% & <=150 verts; second-to-last >=1% & <=300) and <=64px textures or vertex colors below 5%.",
+   "numbers": [
+    {
+     "value": 1500000,
+     "unit": "tris",
+     "what": "x0 hero LOD"
+    },
+    {
+     "value": 700000,
+     "unit": "tris",
+     "what": "x1 (~50% cut)"
+    },
+    {
+     "value": 350000,
+     "unit": "tris",
+     "what": "x2 (~50% cut)"
+    },
+    {
+     "value": 100000,
+     "unit": "tris",
+     "what": "x3 (~70% cut)"
+    },
+    {
+     "value": 50000,
+     "unit": "tris",
+     "what": "x4 (1,500 verts)"
+    },
+    {
+     "value": 10000,
+     "unit": "tris",
+     "what": "x5 (300 verts)"
+    },
+    {
+     "value": 100,
+     "unit": "tris",
+     "what": "x6 final LOD (150 verts, 1 material)"
+    },
+    {
+     "value": 64,
+     "unit": "px",
+     "what": "texture cap below 5% screen size"
+    }
+   ],
+   "note": "7 tiers x0..x6 by screen coverage 100%..0.5%; LOD3/4 merged + baked + impostor",
+   "sources": [
+    "https://docs.flightsimulator.com/msfs2024/retail/models-and-textures/modeling/aircraft/aircraft-modeling-general-principles/",
+    "https://docs.flightsimulator.com/html/Asset_Creation/3D_Models/LODs.htm"
+   ],
+   "independent_sources": 2,
+   "budget_band_or_ratio": "1,500,000 -> 700,000 -> 350,000 -> 100,000 -> 50,000 -> 10,000 -> 100 tris; ends at exactly 100 tris / 150 verts / 1 material"
+  },
+  {
+   "id": "gltf_msft_lod_tiers",
+   "source_card": "A32",
+   "asset_class": "AR/glTF asset",
+   "platform": "glTF (MSFT_lod)",
+   "unit": "tris",
+   "claim": "Ship AR/glTF assets as 3 MSFT_lod tiers of 10,000 / 5,000 / 2,500 tris with MSFT_screencoverage [0.5, 0.2, 0.01], <=64 nodes, <=32 submeshes per LOD, <=8,192 morph-target verts, textures <=4096px, and triangulate before export (quads silently inflate tri counts 1.5-2x and get rejected).",
+   "numbers": [
+    {
+     "value": 10000,
+     "unit": "tris",
+     "what": "LOD0 cap"
+    },
+    {
+     "value": 5000,
+     "unit": "tris",
+     "what": "LOD1 cap"
+    },
+    {
+     "value": 2500,
+     "unit": "tris",
+     "what": "LOD2 cap"
+    },
+    {
+     "value": 0.5,
+     "unit": "ratio",
+     "what": "MSFT_screencoverage tier 1 (then 0.2, 0.01)"
+    },
+    {
+     "value": 64,
+     "unit": "count",
+     "what": "max nodes (32 submeshes per LOD)"
+    },
+    {
+     "value": 8192,
+     "unit": "count",
+     "what": "max morph-target vertices"
+    },
+    {
+     "value": 250000,
+     "unit": "tris",
+     "what": "D365 Guides whole-scene cap"
+    }
+   ],
+   "note": "10,000 / 5,000 / 2,500 tris; MSFT_screencoverage [0.5, 0.2, 0.01]; <=64 nodes",
+   "sources": [
+    "https://learn.microsoft.com/en-us/windows/mixed-reality/distribute/creating-3d-models-for-use-in-the-windows-mixed-reality-home",
+    "https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Vendor/MSFT_lod/README.md",
+    "https://learn.microsoft.com/en-us/windows/mixed-reality/develop/advanced-concepts/understanding-performance-for-mixed-reality"
+   ],
+   "independent_sources": 3,
+   "budget_band_or_ratio": "LOD0 <=10,000 -> LOD1 5,000 -> LOD2 2,500 tris (50% halving); screencoverage 0.5/0.2/0.01"
+  },
+  {
+   "id": "vrchat_2026_avatars",
+   "source_card": "A33",
+   "asset_class": "VR avatar",
+   "platform": "VRChat PC/Quest",
+   "unit": "tris",
+   "claim": "Hit VRChat avatar tiers: Mobile/Quest Excellent/Good/Medium/Poor = 7,500/10,000/15,000/20,000 tris with 1-2 skinned meshes, 1-4 materials, 75-150 bones, 10-40 MB textures; PC = 32,000 (Excellent) else <=70,000 tris, 4-32 materials, 75-400 bones, 40-150 MB - and strip under-clothing geometry while merging skinned meshes.",
+   "numbers": [
+    {
+     "value": 7500,
+     "unit": "tris",
+     "what": "Mobile Excellent cap (10k/15k/20k Good/Medium/Poor)"
+    },
+    {
+     "value": 32000,
+     "unit": "tris",
+     "what": "PC Excellent cap (70k otherwise)"
+    },
+    {
+     "value": 2,
+     "unit": "count",
+     "what": "max skinned meshes on Mobile tiers"
+    },
+    {
+     "value": 75,
+     "unit": "count",
+     "what": "bone budget Mobile Excellent (75-150 by tier, 400 PC)"
+    },
+    {
+     "value": 10,
+     "unit": "px",
+     "what": "texture memory Mobile Excellent in MB (10-40 MB mobile)"
+    }
+   ],
+   "note": "Excellent/Good/Medium/Poor = 7,500/10,000/15,000/20,000 (Mobile/Quest), 1-2 skinned meshes",
+   "sources": [
+    "https://creators.vrchat.com/avatars/avatar-performance-ranking-system/"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "Mobile 7.5k-20k tris; PC 32k-70k tris; texture memory 10-150 MB by tier"
+  },
+  {
+   "id": "fortnite_per_class_lod0",
+   "source_card": "A47",
+   "asset_class": "foliage / rocks / props per class",
+   "platform": "UEFN",
+   "unit": "verts",
+   "claim": "Budget Fortnite assets per class at LOD0 with LOD3 at ~6-24% of source: foliage 1,700/5,000/15,000 verts -> 150/1,200/2,000; rocks 600/1,200/2,500 -> 50/100/150; vehicles 1,200/6,000/9,000 -> 200/400/1,000 verts.",
+   "numbers": [
+    {
+     "value": 1700,
+     "unit": "count",
+     "what": "foliage LOD0 verts Simple (5,000 Medium, 15,000 Complex)"
+    },
+    {
+     "value": 600,
+     "unit": "count",
+     "what": "rock LOD0 verts Simple (1,200 / 2,500)"
+    },
+    {
+     "value": 1200,
+     "unit": "count",
+     "what": "vehicle LOD0 verts Simple (6,000 / 9,000)"
+    },
+    {
+     "value": 150,
+     "unit": "count",
+     "what": "rock LOD3 vert floor (foliage 150/1,200/2,000; vehicles 200/400/1,000)"
+    }
+   ],
+   "note": "foliage 1,700/5,000/15,000 verts -> LOD3 150/1,200/2,000",
+   "sources": [
+    "https://dev.epicgames.com/documentation/fortnite/fortniteready-assets-best-practices-in-fortnite",
+    "https://dev.epicgames.com/documentation/fortnite/level-of-detail-lod-best-practices-in-fortnite"
+   ],
+   "independent_sources": 2,
+   "budget_band_or_ratio": "LOD3 = 6-24% of LOD0 verts by class (foliage 150/1200/2000; rocks 50/100/150; vehicles 200/400/1000)"
+  },
+  {
+   "id": "roblox_meshpart_cap",
+   "source_card": "A48",
+   "asset_class": "user mesh part",
+   "platform": "Roblox",
+   "unit": "tris",
+   "claim": "Cap Roblox MeshParts at 20,000 triangles, watertight, no N-gons, <=4 bone influences per vertex; streaming LODs are engine-generated (no ratios published).",
+   "numbers": [
+    {
+     "value": 20000,
+     "unit": "tris",
+     "what": "hard per-MeshPart cap"
+    },
+    {
+     "value": 4,
+     "unit": "count",
+     "what": "max bone influences per vertex"
+    }
+   ],
+   "note": "hard cap 20,000 tris, watertight, no n-gons, <=4 bone influences",
+   "sources": [
+    "https://create.roblox.com/docs/art/modeling/specifications"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "<=20,000 tris hard cap; <=4 bone influences"
+  },
+  {
+   "id": "vegetation_billboard_ladder",
+   "source_card": "A17",
+   "asset_class": "vegetation / grass",
+   "platform": "RTS/fixed-camera",
+   "unit": "tris",
+   "claim": "Run vegetation LODs as 56k -> 43k -> 21k triangle reduction, switch to Billboard Cloud for Vegetation below ~1k tris (QEM shreds the canopy at 1k/512), finish with a 1-quad flipbook impostor, and route only dense bushes/hedges to remeshing (56k -> 774/572 tris).",
+   "numbers": [
+    {
+     "value": 56000,
+     "unit": "tris",
+     "what": "hero tree source"
+    },
+    {
+     "value": 43000,
+     "unit": "tris",
+     "what": "LOD1 after reduction"
+    },
+    {
+     "value": 21000,
+     "unit": "tris",
+     "what": "LOD2 after reduction"
+    },
+    {
+     "value": 1000,
+     "unit": "tris",
+     "what": "switch point where reduction breaks"
+    },
+    {
+     "value": 774,
+     "unit": "tris",
+     "what": "dense bush remesh target (alt 572)"
+    }
+   ],
+   "note": "56k -> 43k -> 21k mesh LODs, Billboard Cloud below ~1k tris",
+   "sources": [
+    "https://developer.microsoft.com/en-us/games/articles/2026/01/how-to-optimize-vegetation-with-simplygon/",
+    "https://documentation.simplygon.com/SimplygonSDK_10.4.272.0/overview/concepts/impostor.html"
+   ],
+   "independent_sources": 2,
+   "budget_band_or_ratio": "56k -> 43k (77%) -> 21k (37.5%) -> billboard cloud -> 1-quad flipbook; dense bushes 56k -> 774/572 tris (1.0-1.4%)"
+  },
+  {
+   "id": "cad_assembly_ladder",
+   "source_card": "A23",
+   "asset_class": "CAD assembly",
+   "platform": "generic",
+   "unit": "ratio",
+   "claim": "Give CAD assemblies 3-4 LODs at ratio ladder [50, 25, 10]% (generateLODChainTarget), and merge + bake the coarsest LOD3/4 into a single mesh with one material (1 draw call); more LODs bloat memory without visible gain.",
+   "numbers": [
+    {
+     "value": 4,
+     "unit": "count",
+     "what": "max recommended LOD count (3-4)"
+    },
+    {
+     "value": 50,
+     "unit": "percent",
+     "what": "LOD1 ratio (then 25%, 10-12%)"
+    },
+    {
+     "value": 1,
+     "unit": "count",
+     "what": "target draw calls at LOD3/4"
+    }
+   ],
+   "note": "3-4 LODs at [50, 25, 10]%, coarsest merged + baked",
+   "sources": [
+    "https://docs.unity.com/en-us/asset-transformer-sdk/2026.5/manual/sdktips/lod-guidelines",
+    "https://docs.unity.com/en-us/asset-transformer-sdk/2025.7/manual/sdktips/lod-guidelines"
+   ],
+   "independent_sources": 2,
+   "budget_band_or_ratio": "LOD1 50%, LOD2 25%, LOD3 10-12%; 3-4 LODs; LOD3/4 = 1 draw call"
+  },
+  {
+   "id": "texel_density_tiers",
+   "source_card": "A49",
+   "asset_class": "any textured asset",
+   "platform": "generic",
+   "unit": "px/cm",
+   "claim": "Set texel density by tier: 20.48 px/cm for hero/FPS close-ups, 10.24 px/cm standard environment/props (trimsheets +/-25%), 5.12 down to 2.56 px/cm mid/background/mobile, with Fortnite mobile textures <=512x512 and everything <=2K; widen UV gutters at lower mip levels.",
+   "numbers": [
+    {
+     "value": 20.48,
+     "unit": "texels-per-meter",
+     "what": "hero/FPS tier (px per cm; 2048 px per m)"
+    },
+    {
+     "value": 10.24,
+     "unit": "texels-per-meter",
+     "what": "standard environment tier (1024 px per m)"
+    },
+    {
+     "value": 5.12,
+     "unit": "texels-per-meter",
+     "what": "mid/background tier (512 px per m; down to 2.56)"
+    },
+    {
+     "value": 25,
+     "unit": "percent",
+     "what": "trimsheet density tolerance (+/-25%)"
+    },
+    {
+     "value": 512,
+     "unit": "px",
+     "what": "Fortnite mobile texture cap (2K elsewhere)"
+    }
+   ],
+   "note": "20.48 px/cm hero/FPS close-up; 10.24 standard (trimsheet +/-25%); 5.12 distant/3rd-person (also crowd card B50)",
+   "sources": [
+    "https://uploads-ssl.webflow.com/6280d2582095efc547d41220/62befe963aa1f205531b3057_DeepDive_TexelDensity_02.pdf"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "20.48 / 10.24 / 5.12 / 2.56 px/cm ladder; trimsheet tolerance +/-25%; mobile 512 px cap"
+  },
+  {
+   "id": "terrain_vdpm",
+   "source_card": "A50",
+   "asset_class": "terrain heightfield",
+   "platform": "generic (1995+ still current)",
+   "unit": "tris active",
+   "claim": "For view-dependent terrain LODs, Hoppe VDPM renders 540k-tri meshes at 2,000-20,000 active tris within <=1 px screen error using 50-75% of the triangles a bintree needs, and vs=vt halves storage at +15% active faces.",
+   "numbers": [
+    {
+     "value": 540000,
+     "unit": "tris",
+     "what": "VDPM benchmark mesh size"
+    },
+    {
+     "value": 2000,
+     "unit": "tris",
+     "what": "active rendered range lower bound (2k-20k)"
+    },
+    {
+     "value": 1,
+     "unit": "px",
+     "what": "screen-space error bound"
+    },
+    {
+     "value": 75,
+     "unit": "percent",
+     "what": "upper fraction of bintree tris used (50-75%)"
+    },
+    {
+     "value": 15,
+     "unit": "percent",
+     "what": "active-face increase for vs=vt storage halving"
+    }
+   ],
+   "note": "Hoppe VDPM: 540k-tri mesh rendered at 2,000-20,000 active tris within <=1 px screen error",
+   "sources": [
+    "https://hhoppe.com/svdlod.pdf"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "540k -> 2k-20k active tris; <=1 px screen error; 50-75% of bintree"
+  },
+  {
+   "id": "aaa_character_range",
+   "source_card": "A52",
+   "asset_class": "AAA hero character",
+   "platform": "current-gen",
+   "unit": "tris",
+   "claim": "Budget complex AAA characters at ~40,000+ triangles (Polycount general range); no primary per-part (head vs hands vs torso) table was found, so drive character LODs by screen size / pixel error rather than fixed ratios.",
+   "numbers": [
+    {
+     "value": 40000,
+     "unit": "tris",
+     "what": "Polycount general range for complex characters (40k+)"
+    }
+   ],
+   "note": "~40,000+ (Polycount range; no primary per-part table found)",
+   "sources": [
+    "http://wiki.polycount.com/wiki/Polygon_Count"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "~40,000+ tris for complex characters; per-part split: not found"
+  },
+  {
+   "id": "mobile_hero_2026",
+   "source_card": "B68",
+   "asset_class": "mobile/standalone-XR hero character",
+   "platform": "mobile/XR 2024+",
+   "unit": "tris",
+   "claim": "Retire 2016-era Unity 5.5 budgets (300-1500 tris mobile character): modern mobile/standalone-XR hero characters run 10k-30k tris (Quest 10-15k) and AAA console/PC heroes 40k-130k+; draw calls, alpha overdraw and vertex-cache thrash bottleneck before raw triangle counts.",
+   "numbers": [
+    {
+     "value": 1500.0,
+     "unit": "tris",
+     "what": "outdated 2016 mobile hero ceiling (300-1500)"
+    },
+    {
+     "value": 30000.0,
+     "unit": "tris",
+     "what": "modern mobile/XR hero upper bound (10-30k)"
+    },
+    {
+     "value": 130000.0,
+     "unit": "tris",
+     "what": "AAA hero upper bound (40-130k+)"
+    }
+   ],
+   "note": "10k-30k tris modern; replaces 2016-era Unity 5.5 300-1500 guidance",
+   "sources": [
+    "https://docs.unity3d.com/550/Documentation/Manual/ModelingOptimizedCharacters.html",
+    "https://80.lv/articles/breakdown-game-ready-bloodborne-s-old-hunter-fan-art",
+    "http://wiki.polycount.com/wiki/Polygon_Count"
+   ],
+   "independent_sources": 3,
+   "budget_band_or_ratio": "modern: 10-30k mobile/XR hero; 40-130k+ AAA hero"
+  },
+  {
+   "id": "hair_card_ladder",
+   "source_card": "C31",
+   "asset_class": "hair cards",
+   "platform": "UE5/MetaHuman",
+   "unit": "mixed (see note)",
+   "claim": "Keep hair cards at 4,000-20,000 tris (hero ~20k LOD0 -> 4k distant) authored as ~6 strand-density tiers on one 4K atlas / single master material with scalp-transferred vertex normals and Masked Dithering + TAA; for LODs never run raw QEM across stacked cards -- reduce bend subdivisions on rigid outer cards and progressively delete hidden inner/wisp layers down to ~4k tris.",
+   "numbers": [
+    {
+     "value": 20000.0,
+     "unit": "tris",
+     "what": "hero hair LOD0 ~20k -> distant ~4k; full hairstyle band 4,000-20,000 tris"
+    },
+    {
+     "value": 6.0,
+     "unit": "count",
+     "what": "~6 strand-density card tiers on one atlas"
+    }
+   ],
+   "note": "hero ~20k LOD0 -> 4k distant, ~6 strand-density tiers on one 4K atlas; MetaHuman counts VERTICES, UE Hair Card Generator counts TRIANGLES",
+   "sources": [
+    "https://himasters.art/real-time-hair-optimization-clipping-overdraw-lod/",
+    "https://80.lv/articles/creating-hair-for-real-time-game-characters"
+   ],
+   "independent_sources": 2,
+   "budget_band_or_ratio": "LOD0 ~20k tris -> distant ~4k (band 4,000-20,000)"
+  },
+  {
+   "id": "fps_viewmodel",
+   "source_card": "C47",
+   "asset_class": "FPS viewmodel weapon",
+   "platform": "PC console",
+   "unit": "tris",
+   "claim": "Budget FPS viewmodels at 18k-30k tris (aim ~20k), delete 100% of hidden interior faces, and bias density toward the camera: 24-32+ sides on the ADS peep sight and muzzle, +50% texel density on sights/screens/gauges with -50 to -100% on hidden backs, and ship a separate reduced 3k-8k-tri world model with a 50/25/12.5% LOD chain.",
+   "numbers": [
+    {
+     "value": 30000.0,
+     "unit": "tris",
+     "what": "FPS viewmodel budget 18k-30k (aim ~20k)"
+    },
+    {
+     "value": 32.0,
+     "unit": "count",
+     "what": "24-32+ cylinder sides on ADS peep sight / muzzle"
+    },
+    {
+     "value": 50.0,
+     "unit": "percent",
+     "what": "+50% texel density on focus zones; -50 to -100% on hidden backs"
+    },
+    {
+     "value": 8000.0,
+     "unit": "tris",
+     "what": "dedicated 3rd-person world model 3k-8k tris + 50/25/12.5% LOD chain"
+    }
+   ],
+   "note": "18k-30k (aim ~20k), 100% hidden-interior delete, camera-biased density",
+   "sources": [
+    "https://80.lv/articles/001agt-weapon-production-building-texturing-lighting",
+    "https://80.lv/articles/production-of-3d-weapons-for-video-games",
+    "https://80.lv/articles/3d-modeling-weathering-18k-triangle-m79-grenade-launcher-prop",
+    "https://80.lv/articles/breakdown-creating-a-game-ready-retro-futuristic-anomaly-detector"
+   ],
+   "independent_sources": 4,
+   "budget_band_or_ratio": "LOD0 viewmodel 18k-30k tris; world model 3k-8k + 50/25/12.5% chain"
+  },
+  {
+   "id": "bake_source_ceiling",
+   "source_card": "B03",
+   "asset_class": "scan bake source",
+   "platform": "generic",
+   "unit": "tris",
+   "claim": "Simplify 100-200M scans to 8-16M polys before baking (4K normal saturates ~16M polys, 8K ~67M), repair with MeshLab Close Holes + Remove T-Vertices (edge flip, ratio 10-20), keep the bake source in surface mode (never voxel/Poisson), pad UVs >= 8 px, and bake 16-bit normals in xNormal at 4x AA (AO/cavity 1x) with ray distance ~0.1.",
+   "numbers": [
+    {
+     "value": 16000000.0,
+     "unit": "tris",
+     "what": "max source polys a 4K normal map resolves"
+    },
+    {
+     "value": 67000000.0,
+     "unit": "tris",
+     "what": "max source polys an 8K normal map resolves"
+    },
+    {
+     "value": 20.0,
+     "unit": "ratio",
+     "what": "Remove T-Vertices edge-flip ratio upper bound (10-20)"
+    },
+    {
+     "value": 0.1,
+     "unit": "ratio",
+     "what": "clamped xNormal min/max ray distance for typical scans"
+    },
+    {
+     "value": 8.0,
+     "unit": "px",
+     "what": "minimum UV island padding"
+    }
+   ],
+   "note": "4K normal saturates ~16M polys; 8K ~67M; bake source cap before final decimation",
+   "sources": [
+    "https://80.lv/articles/full-photogrammetry-guide-for-3d-artists"
+   ],
+   "independent_sources": 1,
+   "budget_band_or_ratio": "100-200M raw -> 8-16M bake source -> 4K-8K maps -> clean low-poly"
+  }
+ ],
+ "switch_rules": [
+  {
+   "id": "gltf_screencoverage",
+   "rule": "MSFT_screencoverage LOD switches at [0.5, 0.2, 0.01] of screen coverage with MSFT_lod tiers 10,000/5,000/2,500 tris",
+   "source_card": "A32",
+   "sources": [
+    "https://learn.microsoft.com/en-us/windows/mixed-reality/distribute/creating-3d-models-for-use-in-the-windows-mixed-reality-home",
+    "https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Vendor/MSFT_lod/README.md",
+    "https://learn.microsoft.com/en-us/windows/mixed-reality/develop/advanced-concepts/understanding-performance-for-mixed-reality"
+   ]
+  },
+  {
+   "id": "msfs_screen_tiers",
+   "rule": "aviation LOD tiers switch by screen coverage 100% -> 0.5% over 7 tiers (x0..x6)",
+   "source_card": "A31",
+   "sources": [
+    "https://docs.flightsimulator.com/msfs2024/retail/models-and-textures/modeling/aircraft/aircraft-modeling-general-principles/",
+    "https://docs.flightsimulator.com/html/Asset_Creation/3D_Models/LODs.htm"
+   ]
+  },
+  {
+   "id": "vrchat_none",
+   "rule": "VRChat has no LOD switches: single-mesh hard tris caps per rank (7,500/10,000/15,000/20,000 Mobile-Quest)",
+   "source_card": "A33",
+   "sources": [
+    "https://creators.vrchat.com/avatars/avatar-performance-ranking-system/"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "rule-A06",
+   "source_card": "A06",
+   "claim": "On extreme-VRAM proxies with no normal map, pair Normal Map bake OFF with Hard Edge Angle 50-80 deg so vertex normals alone give crisp architectural shading; never combine Hard Edge Angle with a baked normal map.",
+   "steps": [
+    "In Proxy Geometry Material Settings disable Normal Map and generate only a tiny Base Color texture.",
+    "Enable Hard Edge Angle; test 0/5/10/50/80/130/180 deg and keep 50-80 deg (right angles crisp, curved roofs smooth).",
+    "Inspect specular/diffuse shading directly on mesh normals.",
+    "If you later bake a normal map, turn Hard Edge Angle back off (hard edges fight baked tangents)."
+   ],
+   "numbers": [
+    {
+     "value": 50,
+     "unit": "degrees",
+     "what": "Hard Edge Angle lower bound"
+    },
+    {
+     "value": 80,
+     "unit": "degrees",
+     "what": "Hard Edge Angle upper bound"
+    }
+   ],
+   "sources": [
+    "https://dev.epicgames.com/documentation/unreal-engine/improving-normals-with-the-proxy-geometry-tool-in-unreal-engine"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-A10",
+   "source_card": "A10",
+   "claim": "Cap Nanite displaced-surface tessellation with Trim Relative Error 0.04 (never <= 0.02), and set spline-mesh Max Edge Length Factor > 0 so bent roads/pipes/cables cannot over-simplify into faceted kinks.",
+   "steps": [
+    "For Nanite Static Displacement set Trim Relative Error = 0.04 to prune flat/low-frequency displaced triangles.",
+    "Never set it to 0 or <= 0.02 (tessellation explodes on flat regions).",
+    "For spline meshes set Max Edge Length Factor > 0 to enforce a max world-space edge length along bends.",
+    "Re-audit V:T < 1:1 and remove stacked surfaces within 10 cm."
+   ],
+   "numbers": [
+    {
+     "value": 0.04,
+     "unit": "ratio",
+     "what": "Trim Relative Error default (good default)"
+    },
+    {
+     "value": 0.02,
+     "unit": "ratio",
+     "what": "hard lower bound for Trim Relative Error"
+    },
+    {
+     "value": 10,
+     "unit": "cm",
+     "what": "stacked-surface overdraw guard"
+    }
+   ],
+   "sources": [
+    "https://dev.epicgames.com/documentation/unreal-engine/working-with-naniteenabled-content"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-A21",
+   "source_card": "A21",
+   "claim": "In Unity, use index-only Mesh LOD for single-material props (zero extra GameObjects) and a full LOD Group with screen-height percent thresholds + Cross Fade (transition width ~0.4) only when materials/shaders/impostors must change; skip LODs entirely for fixed-camera or already-low-poly objects.",
+   "steps": [
+    "Enable Mesh LOD on import when only triangle count must drop.",
+    "Author a LOD Group with relative screen-height percentages when material/shader swaps or billboard impostors are needed.",
+    "Set Fade Mode = Cross Fade (or Speed Tree vertex interpolation for .spm/.st) with Fade Transition Width ~0.4.",
+    "Skip LODs when the camera is fixed, the object is already low-poly, or memory overhead beats triangle savings."
+   ],
+   "numbers": [
+    {
+     "value": 50,
+     "unit": "percent",
+     "what": "example LOD activation threshold (fraction of camera height)"
+    },
+    {
+     "value": 0.4,
+     "unit": "ratio",
+     "what": "Fade Transition Width"
+    }
+   ],
+   "sources": [
+    "https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/lod/lod-group/class-lodgroup",
+    "https://docs.unity.com/en-us/engine/6000.7/manual/analysis/graphics-performance-profiling/lod/level-of-detail"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-A29",
+   "source_card": "A29",
+   "claim": "Build hybrid LOD chains per tier: shared-vertex-buffer simplifyWithAttributes for LOD1-2 (avoids ~2x vertex memory), simplifyWithUpdate (optimal vertex placement) for far LOD3, and topology-ignoring simplifySloppy for extreme LOD4 where QEM stalls at the disjoint-part count.",
+   "steps": [
+    "LOD1-LOD2: meshopt_simplifyWithAttributes sharing LOD0's vertex buffer.",
+    "LOD3: meshopt_simplifyWithUpdate (in-place optimal vertex positions; tiny separate VB is negligible).",
+    "LOD4: meshopt_simplifySloppy (grid/cluster collapse, ignores seams/borders, merges disjoint parts).",
+    "Run optimizeVertexCache + optimizeVertexFetch per buffer."
+   ],
+   "numbers": [
+    {
+     "value": 2,
+     "unit": "ratio",
+     "what": "vertex memory multiplier avoided by sharing the VB on near LODs"
+    }
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/zeux/meshoptimizer/master/README.md"
+   ],
+   "dup_of_existing": "R11"
+  },
+  {
+   "id": "rule-A35",
+   "source_card": "A35",
+   "claim": "On Mali TBDR mobile keep every triangle at >=10-20 fragments (<=250K primitives per 1080p pass, ~16 frags per front-facing tri), bias triangulation equilateral (~60 deg, ban triangle fans and slivers), keep <500 (GLES) / <2,000 (Vulkan) draw calls, and avoid depth prepasses.",
+   "steps": [
+    "Set LOD switch distances so every on-screen triangle covers >=10-20 fragments.",
+    "Decimate/remesh with an aspect-ratio penalty toward equilateral (~60 deg); ban fans and long slivers.",
+    "Profile the Bifrost/Valhall micro-triangle counter; if micro-tris exceed a few percent, pull LOD distances closer or bake bevels into normal maps.",
+    "Keep draw calls <500 (OpenGL ES) / <2,000 (Vulkan); skip depth prepasses on Mali (doubles vertex/tiling bandwidth, defeats FPK/Early-ZS)."
+   ],
+   "numbers": [
+    {
+     "value": 10,
+     "unit": "px",
+     "what": "min fragments per primitive (10-20)"
+    },
+    {
+     "value": 250000,
+     "unit": "tris",
+     "what": "primitives per 1080p render pass"
+    },
+    {
+     "value": 16,
+     "unit": "px",
+     "what": "average frags per front-facing triangle"
+    },
+    {
+     "value": 500,
+     "unit": "count",
+     "what": "GLES draw-call ceiling (2,000 Vulkan)"
+    },
+    {
+     "value": 15,
+     "unit": "degrees",
+     "what": "practical min triangle angle (15-20 deg)"
+    }
+   ],
+   "sources": [
+    "https://armkeil.blob.core.windows.net/developer/Arm%20Developer%20Community/PDF/Arm%20Mali%20GPU%20Best%20Practices.pdf"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-A51",
+   "source_card": "A51",
+   "claim": "Do not voxel-resample sharp hero detail: Nanite's SDF resample of a 2M-tri bust needed 13M voxels (6x the source data) with worse sharp/thin fidelity, and voxels delete flat sheets, double-wall open bottoms, bloat airy trees and blob thin bridges - reserve voxel wraps for dirty kitbash shells with thickening/capping.",
+   "steps": [
+    "Prefer QEM/billboards for sharp or thin hero geometry; do not replace it with an SDF resample.",
+    "If voxelizing dirty kitbash, enable thickening (A07) or pre-Solidify (A38) so sheets survive.",
+    "Cap ground-resting open meshes with a clipping plane / base capping to avoid double walls (A15).",
+    "Route thin lattices to billboard clouds instead (A18)."
+   ],
+   "numbers": [
+    {
+     "value": 2000000,
+     "unit": "tris",
+     "what": "source bust triangle count"
+    },
+    {
+     "value": 13000000,
+     "unit": "count",
+     "what": "sparse SDF voxels needed"
+    },
+    {
+     "value": 6,
+     "unit": "ratio",
+     "what": "voxel data as multiple of source data"
+    }
+   ],
+   "sources": [
+    "https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf",
+    "https://www.simplygon.com/blog/a2ea9a66-7374-4d62-a29f-b0893a58d006",
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/remesh.html"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B05",
+   "source_card": "B05",
+   "claim": "Hand-retopo glossy/hard-surface scan LOD0s and auto-decimate only rough matte organic scans; generate lowest LODs (LOD2+) by decimating sequentially from the LOD immediately above, never directly from the 50M raw scan.",
+   "steps": [
+    "Capture cross-polarized RAW with Macbeth chart + scale bar; automated RealityCapture API reconstruction",
+    "Decision gate: glossy/hard-surface scans bypass automated Houdini decimation/auto-UV; build clean manual low-poly + hand-crafted UVs at consistent texel density",
+    "Rough matte organic scans: allow procedural Houdini/automated decimation for LOD0",
+    "Both paths: auto-decimate LOD2+ sequentially from the LOD above (cascade), not from raw"
+   ],
+   "numbers": [],
+   "sources": [
+    "https://80.lv/articles/rebellion-deep-dive-into-photogrammetry-project"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B24",
+   "source_card": "B24",
+   "claim": "Build mid-poly FWN assets with Bevel (Limit=Angle 30-40, Segments 1-2, Profile 0.5, Clamp Overlap, Face Strength=Affected or Harden Normals) followed by Weighted Normal (Face Area, Weight>50, Keep Sharp, Face Influence), export FBX Custom Normals, import UE with Import Normals (never Compute), and on LOD1+ collapse thin bevel strips into hard edges or Data-Transfer normals instead of raw QEM.",
+   "steps": [
+    "Blender: Exact booleans; single-mesh contiguous panels; scale bevel density to screen size (more on close-up heroes, fewer on tiny bolts)",
+    "Bevel modifier: Limit Method=Angle (30-40) or Weight; Segments=1 (2 hero); Profile=0.50; Clamp Overlap=On; Face Strength=Affected/All or Harden Normals=On",
+    "Weighted Normal modifier (bottom of stack): Weighting Mode=Face Area (or Face Area and Angle); Weight>50 (up to 100); Keep Sharp=On; Face Influence=On so Strong flat faces stay perpendicular",
+    "UV: larger connected shells (no per-90-degree splits); apply modifiers; export FBX Custom Normals=On; UE5 Import Normals; self-bake 4K AO/Curvature/Thickness at 4x4 AA for edge wear",
+    "LOD1+: collapse thin bevel strips fully into hard edges (hardened angle >=45) or Blender Data Transfer (Custom Normals, Nearest Corner and Best Matching Normal) - do not let raw QEM partially fold bevels"
+   ],
+   "numbers": [
+    {
+     "value": 35.0,
+     "unit": "degrees",
+     "what": "bevel limit angle midpoint (30-40 range)"
+    },
+    {
+     "value": 2.0,
+     "unit": "count",
+     "what": "hero bevel segments (1 standard)"
+    },
+    {
+     "value": 50.0,
+     "unit": "ratio",
+     "what": "Weighted Normal weight above 50 biases large flat faces (max 100)"
+    },
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "hardening angle for LOD1+ bevel collapse (>=45)"
+    },
+    {
+     "value": 75.0,
+     "unit": "percent",
+     "what": "worst 2x2 quad overshading waste from bevel slivers (70-75%)"
+    }
+   ],
+   "sources": [
+    "https://docs.blender.org/manual/en/3.6/modeling/modifiers/modify/weighted_normal.html",
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/bevel.html",
+    "https://80.lv/articles/creating-assets-within-the-mid-poly-workflow-in-ue5",
+    "http://wiki.polycount.com/wiki/Face_weighted_normals"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B44",
+   "source_card": "B44",
+   "claim": "Unity forest batching: share one 2048x2048 atlas/material across all foliage types, keep LOD0 uncombined (instanced), merge LOD1 per hex cell into mega-meshes and LOD2 (2-plane impostor) per super-hex, and evaluate LOD distance per hex group instead of per-clump LODGroup components.",
+   "steps": [
+    "Author all forest foliage onto 1 shared 2048x2048 atlas + 1 material so any spatial combination is a single draw call",
+    "Partition instances into a hexagonal grid (better circular distance accuracy than squares) grouped into super-hexes",
+    "Keep LOD0 UNCOMBINED per instance (combining LOD0 explodes unique vertex memory and ruins near-player frustum culling)",
+    "Combine LOD1 per hex cell (respect 16-bit 64k vertex cap or use 32-bit index buffers, Unity 2017.3+)",
+    "Combine LOD2 2-plane impostors per super-hex once all child hexes reach LOD2; replace per-clump LODGroup components with a lightweight hex-group distance manager"
+   ],
+   "numbers": [
+    {
+     "value": 2048.0,
+     "unit": "px",
+     "what": "shared foliage atlas size"
+    }
+   ],
+   "sources": [
+    "https://80.lv/articles/foliage-optimization-in-unity"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B45",
+   "source_card": "B45",
+   "claim": "Cloth: manual quad retopo + UVs FIRST, add thickness afterwards with ZBrush Panel Loops or Blender Solidify, and for LOD1+ always border-lock (Simplygon LockGeometricBorder, ProOptimizer Exclude Borders, UE Lock Mesh Edges, meshopt_SimplifyLockBorder); never voxel-remesh thin sheets or run unconstrained QEM (shell collapse = z-fighting).",
+   "steps": [
+    "Block out garment; subdivide enough to mask/delete torn hems cleanly (or export high-density Marvelous Designer cloth)",
+    "Manual low-poly retopo + straightened UVs FIRST in Maya/Blender matching major folds and joint bending loops (before thickness/displacement)",
+    "Add uniform thickness: ZBrush Panel Loops or Blender Solidify modifier; subdivide + fabric Surface Noise/sculpt folds for the bake source",
+    "LOD1+: enable border locking in the reducer (LockGeometricBorder / Exclude Borders / Lock Mesh Edges / meshopt_SimplifyLockBorder); avoid Voxel Remesh (punches holes through thin sheets) and unconstrained QEM (pulls hems inward, collapses double-sided shells into z-fighting)",
+    "Optionally cull completely hidden inner lining faces before reduction"
+   ],
+   "numbers": [],
+   "sources": [
+    "https://80.lv/articles/breakdown-game-ready-bloodborne-s-old-hunter-fan-art",
+    "https://80.lv/articles/learn-to-create-delicious-stylized-orange-iced-tea-in-blender",
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/remesh.html"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B51",
+   "source_card": "B51",
+   "claim": "High-poly details smaller than 1 texel of the target map will not bake - exaggerate bevels or model them as real mid-poly geometry; never bake vertical 90-degree extrusions (zero projected area) - use sloped walls or bevels with radius above real-world.",
+   "steps": [
+    "Check smallest high-poly detail against target texel size; details < 1 texel cannot bake cleanly - enlarge (exaggerated bevel) or model as real geometry",
+    "Replace vertical 90-degree extrusions with sloped walls or exaggerated bevels - ray-cast bakers record direction change, not vertical depth; perpendicular walls have zero projected area and vanish from the normal map"
+   ],
+   "numbers": [
+    {
+     "value": 1.0,
+     "unit": "px",
+     "what": "minimum bakeable detail size in texels"
+    }
+   ],
+   "sources": [
+    "https://marmoset.co/posts/toolbag-baking-tutorial/",
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B52",
+   "source_card": "B52",
+   "claim": "Always triangulate the low-poly BEFORE baking and engine export (DCC/baker/engine pick different quad diagonals -> X-shaped shading breaks), and in Maya lock vertex normals BEFORE triangulating because triangulation shifts them.",
+   "steps": [
+    "Triangulate the low-poly (or add a Triangulate modifier) before baking and before FBX/glTF export",
+    "In Maya: lock mesh normals first, then triangulate (normals change upon triangulation otherwise)",
+    "Verify no un-triangulated quads/N-gons remain at bake time"
+   ],
+   "numbers": [],
+   "sources": [
+    "https://marmoset.co/posts/toolbag-baking-tutorial/",
+    "http://wiki.polycount.com/wiki/Polygon_Count"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B53",
+   "source_card": "B53",
+   "claim": "Assign hard edges where surfaces bend >45 degrees on mechanical hard-surface (30-40 degrees for FWN bevel detection / Auto Smooth); below 45 smooth interpolation is fine, above 45 interpolated normals create dark gradient breaks across mipmaps and LODs.",
+   "steps": [
+    "Set smoothing-split threshold at 45 degrees for mechanical hard-surface assets",
+    "For FWN workflows use a 30-40 degree bevel-detection limit (Blender Auto Smooth 30 convention)",
+    "Keep transitions below the threshold smooth so low-poly triangles interpolate cleanly"
+   ],
+   "numbers": [
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "hard-edge dihedral threshold (mechanical)"
+    },
+    {
+     "value": 35.0,
+     "unit": "degrees",
+     "what": "FWN bevel detection midpoint (30-40)"
+    }
+   ],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling",
+    "https://docs.blender.org/manual/en/3.6/modeling/modifiers/modify/weighted_normal.html"
+   ],
+   "dup_of_existing": "R43-adjacent (hard edges at UV seams); the numeric thresholds are the delta."
+  },
+  {
+   "id": "rule-B56",
+   "source_card": "B56",
+   "claim": "Avoid triangles covering fewer than 4 pixels and long thin slivers: GPUs shade 2x2 pixel quads, so a triangle touching 1 pixel of a quad wastes 75% of pixel-shader ALU (70% total GPU waste measured on thin/tiny triangles); keep LOD triangles multi-pixel and reject slivers.",
+   "steps": [
+    "Keep LOD triangles spanning multiple pixels (never < 2x2 screen quad)",
+    "Reject long thin sliver triangles (they straddle many 2x2 quads/tiles while covering ~1 pixel each)",
+    "Tighten alpha-card cutouts - alpha-test discard disables early-Z, multiplying transparent overdraw cost"
+   ],
+   "numbers": [
+    {
+     "value": 75.0,
+     "unit": "percent",
+     "what": "pixel-shader ALU wasted by a 1-pixel triangle in a 2x2 quad"
+    },
+    {
+     "value": 70.0,
+     "unit": "percent",
+     "what": "total GPU waste measured on thin/tiny triangles"
+    }
+   ],
+   "sources": [
+    "https://www.gamedeveloper.com/programming/gpu-performance-for-game-artists"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B57",
+   "source_card": "B57",
+   "claim": "Expect true in-engine GPU vertex count to be 2-3x the DCC vertex count (UV seams, hard edges, material boundaries duplicate vertices) and measure it in engine stats (stat RHI, RenderDoc, PIX) - never DCC polygon counters.",
+   "steps": [
+    "Multiply DCC vertex estimates by 2-3x when budgeting GPU vertex load",
+    "Validate in engine profiling (stat RHI / stat SceneRendering / Unity Profiler / RenderDoc / PIX), not DCC counters",
+    "Reduce silent splits: align hard edges with existing UV seams; avoid over-fragmented UV islands and redundant smoothing splits"
+   ],
+   "numbers": [
+    {
+     "value": 3.0,
+     "unit": "ratio",
+     "what": "GPU vertex multiplier range (2x-3x)"
+    }
+   ],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Polygon_Count",
+    "https://www.gamedeveloper.com/programming/gpu-performance-for-game-artists"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B59",
+   "source_card": "B59",
+   "claim": "Keep all valence-3 and valence->=5 poles OFF bending creases and curved silhouettes; park transition poles in flat low-deformation zones (upper thigh, side of cheek, torso flat).",
+   "steps": [
+    "Audit pole (valence 3 or >=5) placement after retopo",
+    "Move poles off bending joints and high-curvature silhouettes into flatter low-deformation areas",
+    "Re-check after LOD reduction - automatic decimation relocates poles onto creases"
+   ],
+   "numbers": [],
+   "sources": [
+    "https://cgtyphoon.com/topology/human-knee-topology/",
+    "http://wiki.polycount.com/wiki/Topology"
+   ],
+   "dup_of_existing": "R46-adjacent."
+  },
+  {
+   "id": "rule-B60",
+   "source_card": "B60",
+   "claim": "Radiate concentric/oval edge loops around shoulders/armpits, hips/crotch, eyes (orbicularis) and mouth/nasolabial folds, and keep hero LOD0 >=95% quads for predictable skinning and blendshape interpolation - auto-retopo spiral loops break joint deformation.",
+   "steps": [
+    "Build radiating loops around ball joints (shoulders, hips) and facial sphincters (eyes, mouth)",
+    "Keep >=95% quads on hero LOD0",
+    "Reject any auto-retopo output with spiral loops on limbs/torso for rigged assets"
+   ],
+   "numbers": [
+    {
+     "value": 95.0,
+     "unit": "percent",
+     "what": "minimum quad share on hero LOD0"
+    }
+   ],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Topology",
+    "http://wiki.polycount.com/wiki/FaceTopology",
+    "https://docs.blender.org/manual/en/latest/modeling/meshes/retopology.html"
+   ],
+   "dup_of_existing": "R46-adjacent."
+  },
+  {
+   "id": "rule-B61",
+   "source_card": "B61",
+   "claim": "Spend edges only where they change the silhouette, support deformation, or prevent severe normal skew - delete coplanar interior loops and put interior detail in the normal map (4K holds ~16M tris of micro-detail); silhouettes cannot be faked with normal maps.",
+   "steps": [
+    "Classify every edge: silhouette-changing, deformation-supporting, or shading-error-preventing; delete the rest (coplanar interior loops)",
+    "Move interior surface bumps into the normal map within the 4K~16M / 8K~67M detail ceilings",
+    "Never trade silhouette edges for interior detail"
+   ],
+   "numbers": [
+    {
+     "value": 16000000.0,
+     "unit": "tris",
+     "what": "micro-detail ceiling a 4K normal map holds"
+    }
+   ],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Topology",
+    "https://80.lv/articles/full-photogrammetry-guide-for-3d-artists",
+    "https://80.lv/articles/creating-a-stylized-leather-bag-prop-in-maya-zbrush-substance-3d-painter"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B62",
+   "source_card": "B62",
+   "claim": "Bake mirrored assets on the COMPLETE welded mesh with the mirrored half's UVs shifted exactly +1.0 U unit - never delete half before baking, because the open boundary bends vertex normals and bakes a permanent bright/dark seam down the symmetry line.",
+   "steps": [
+    "Keep both halves welded during baking",
+    "Offset the mirrored half's UV shells by exactly +1.0 U (any integer outside [0,1])",
+    "Bake, then move the mirrored shells back into 0-1 for packing/export"
+   ],
+   "numbers": [
+    {
+     "value": 1.0,
+     "unit": "ratio",
+     "what": "U offset for mirrored-half UV shells"
+    }
+   ],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B63",
+   "source_card": "B63",
+   "claim": "Mirror the internal quad-to-triangle diagonals identically across both halves of a symmetric mesh before baking and export - non-mirrored diagonal flips alter tangent-basis interpolation and create asymmetric shading creases on the symmetry plane.",
+   "steps": [
+    "Flip diagonals on one half until the tri pattern mirrors the other exactly",
+    "Re-verify after any LOD reduction (decimation re-picks diagonals)"
+   ],
+   "numbers": [],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B64",
+   "source_card": "B64",
+   "claim": "Hide unavoidable mirror center seams via Element Mirroring (unique unmirrored center strip + detached mirrored left/right parts), Offset Mirroring (seam moved to a natural anatomical/panel line), or detail-normal overlay - detached mirrored subparts sharing zero vertices with the center strip show zero mirror shading seams.",
+   "steps": [
+    "Prefer element mirroring: keep a unique center strip and detach mirrored halves (zero shared vertices = zero seam)",
+    "Or offset the seam onto a natural anatomical/panel line",
+    "Optionally overlay detail normals to mask residual seam shading"
+   ],
+   "numbers": [],
+   "sources": [
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-B70",
+   "source_card": "B70",
+   "claim": "Route shading by asset class: baked unique-texture props/weapons get hard edges at UV seams plus >45-degree breaks; large modular architecture/sci-fi hulls get 1-2 segment FWN bevels + tileables (bevels collapsed at LOD1+); smooth organic characters/rocks stay all-soft.",
+   "steps": [
+    "Unique-texture props/weapons: hard edges on all UV seams and >45-degree normal breaks, synced MikkTSpace bake",
+    "Large modular architecture/hero sci-fi hulls: 1-2 segment chamfers + Face-Weighted Normals + tileable/trim materials; collapse bevels to hard edges at LOD1+",
+    "Smooth organic characters/rocks: all-soft normals with synced MikkTSpace (minimum GPU vertex count)"
+   ],
+   "numbers": [
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "hard-break threshold for the baked-prop route"
+    }
+   ],
+   "sources": [
+    "https://marmoset.co/posts/toolbag-baking-tutorial/",
+    "http://wiki.polycount.com/wiki/Normal_Map_Modeling",
+    "https://80.lv/articles/creating-assets-within-the-mid-poly-workflow-in-ue5",
+    "http://wiki.polycount.com/wiki/Face_weighted_normals"
+   ],
+   "dup_of_existing": "R43 partial (covers one of the three routes)."
+  },
+  {
+   "id": "rule-C02",
+   "source_card": "C02",
+   "claim": "Use +4-divisible (never odd) cylinder segment counts and halve radial segments 2:1 at each inward stepped radius (64 or 24 -> 12 -> 6) so outer and inner edge lengths stay equal, saving ~54% tris across LOD halving.",
+   "steps": [
+    "Set outer radius segments to a multiple of 4 (64 for hero/FPS close-up, 24-32 mid prop, 8-12 low-poly)",
+    "At each inward radius step, 2:1-weld vertices on the flat annular transition so outer edge length ~ inner edge length",
+    "Triangulate the flat step ring deterministically so planar shading stays flat",
+    "For LOD1/LOD2 dissolve every second longitudinal loop (32 -> 16 -> 8, 24 -> 12 -> 6)"
+   ],
+   "numbers": [
+    {
+     "value": 64.0,
+     "unit": "count",
+     "what": "hero/FPS outer cylinder segments; allowed set 8, 12, 16, 20, 24, 28, 32, 36, 64 (multiples of 4, never odd)"
+    },
+    {
+     "value": 2.0,
+     "unit": "ratio",
+     "what": "2:1 vertex weld at each stepped radius (24 -> 12 -> 6)"
+    },
+    {
+     "value": 54.0,
+     "unit": "percent",
+     "what": "240 -> 138 tris stepped-cylinder reduction"
+    }
+   ],
+   "sources": [
+    "https://cgtyphoon.com/topology/optimize-low-poly-cylinders/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C03",
+   "source_card": "C03",
+   "claim": "When a pipe/hole inner radius is ~50% of the outer rim, halve the inner bore edges (24 -> 12) and lock inner-hole boundary loops with 90-degree rim creases so reduction cannot eat the thin annular wall or pinch the bore shut.",
+   "steps": [
+    "Measure inner hole radius vs outer rim radius; at ~50% ratio halve inner edges relative to outer",
+    "Weld alternating inner-ring vertices on the planar cap into clean 2:1 triangle fans",
+    "Mark hard edges / smoothing breaks at both 90-degree rim edges and split UVs on the same edges before baking",
+    "In decimation, detect 90-degree rim creases with high crease weight and lock inner-hole boundary loops"
+   ],
+   "numbers": [
+    {
+     "value": 50.0,
+     "unit": "percent",
+     "what": "halve inner edges when inner radius ~ 50% of outer radius"
+    },
+    {
+     "value": 29.0,
+     "unit": "percent",
+     "what": "cap face reduction 48 -> 36 tris"
+    },
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "rim crease angle marked hard (crease_weight 150 in the recipe mapping)"
+    }
+   ],
+   "sources": [
+    "https://cgtyphoon.com/topology/optimize-low-poly-cylinders/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C04",
+   "source_card": "C04",
+   "claim": "Author cylinder caps with segment counts divisible by 4 and triangulate flat game caps with Strip (zigzag) or Wide-area patterns (N-2 tris, no center pole); use Star only when a center chamfer/inset is required, never Fan, and triangulate before export so baker and engine match.",
+   "steps": [
+    "Enforce segment counts divisible by 4 (8, 12, 16, 20, 24, 28, 32, 36; 8 or 12 for low-poly small props) to guarantee two orthogonal central cap loops",
+    "Choose Strip or Wide-area triangulation for flat static caps (removes the center vertex, N -> N-2 tris)",
+    "Use Star (central vertex) only when a radial chamfer/inset or circular center symmetry is needed",
+    "Avoid Fan (all edges to one border vertex) especially on curved/deforming caps",
+    "Triangulate the cap before export so engine triangulation matches the baker"
+   ],
+   "numbers": [
+    {
+     "value": 4.0,
+     "unit": "count",
+     "what": "segment counts divisible by 4 (8..36)"
+    },
+    {
+     "value": 2.0,
+     "unit": "tris",
+     "what": "Strip/Wide-area caps save 2 tris vs Star (N-2 vs N) and avoid a valence-N center pole"
+    }
+   ],
+   "sources": [
+    "https://cgtyphoon.com/topology/creating-cylinder-cap-central-loops/",
+    "https://cgtyphoon.com/fundamentals/types-of-cylinder-cap-triangulation/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C06",
+   "source_card": "C06",
+   "claim": "For mid-poly hard-surface (Star Citizen workflow): apply a 1-segment chamfer to all structural edges, keep the whole object in ONE smoothing group, and align vertex normals to the large adjacent faces (face-weighted normals); in engine always Import Normals (never Recompute), and skip QEM on FWN LOD0 or recompute weighted normals after LOD1 chamfer collapse.",
+   "steps": [
+    "Model clean mid-poly forms on a modular grid; chamfer all structural sharp edges with Segments=1",
+    "Assign the entire object to a single smoothing group (all smooth) so chamfers interpolate",
+    "Apply Weighted Normals (Face Area weighting) so shading gradients are confined to the 1-segment chamfer and flat panels shade flat",
+    "Map UV1 to tiling materials and UV2 to trim/POM decals; bake AO into vertex alpha for wear blending",
+    "Export explicit custom vertex normals; in engine choose Import Normals, never Recompute Normals",
+    "On LOD1+: either skip QEM on the FWN LOD0 or recompute weighted normals after bevel collapse"
+   ],
+   "numbers": [
+    {
+     "value": 1.0,
+     "unit": "count",
+     "what": "single bevel/chamfer segment"
+    },
+    {
+     "value": 50.0,
+     "unit": "ratio",
+     "what": "weighted-normal Face Area weight > 50 biases normals to large flat faces"
+    },
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "max normal turn guard (~45 deg) when collapsing small chamfers at LOD1+"
+    }
+   ],
+   "sources": [
+    "https://80.lv/articles/philip-howlett-cryengine-3-interview",
+    "https://80.lv/articles/creating-a-space-hydroponics-lab-in-ue4",
+    "https://80.lv/articles/creating-a-sci-fi-corridor-in-3ds-max-unreal-engine-5"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C07",
+   "source_card": "C07",
+   "claim": "Do NOT add extra bevel segments just to push every dihedral below the ~30-degree auto-smooth angle; size bevels strictly for silhouette readability (1 segment mid-poly, 2 only where curvature needs it), set the smoothing angle above the chamfer dihedral, and let Weighted Normal (Face Area, Weight > 50, Keep Sharp, Face Influence) carry the shading.",
+   "steps": [
+    "Bevel modifier: Affect=Edges, Limit=Angle or Weight, Segments=1 (2 only where silhouette needs curvature); Face Strength Mode = Affected/New",
+    "Set Smooth By Angle / Auto Smooth angle above the chamfer dihedral (e.g. > 45 deg for a 1-segment 90-deg bevel)",
+    "Stack Weighted Normal below Bevel: Weighting Mode=Face Area (or Face Area and Angle), Weight > 50, Keep Sharp=True, Face Influence=True",
+    "Apply Triangulate before export while preserving custom split normals",
+    "Check for slivers / minimum triangle angle before shipping"
+   ],
+   "numbers": [
+    {
+     "value": 30.0,
+     "unit": "degrees",
+     "what": "auto-smooth angle: never add bevel segments merely to beat it"
+    },
+    {
+     "value": 50.0,
+     "unit": "ratio",
+     "what": "Weighted Normal Weight > 50 biases toward large flat faces (50 = uniform)"
+    },
+    {
+     "value": 1.0,
+     "unit": "count",
+     "what": "bevel segments mid-poly (2 max where silhouette needs curvature)"
+    }
+   ],
+   "sources": [
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/normals/weighted_normal.html",
+    "https://blenderartists.org/t/bevel-best-practice/1529225"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C10",
+   "source_card": "C10",
+   "claim": "After >=50% edge-collapse reduction, recalculate normals with an angle cutoff (30-45 deg for architectural/mechanical, 60-90 deg for organic/rock; 90 deg on rock remesh with ForceSoftEdgesWithinTextureCharts=True) and rebake a LOD-specific normal map instead of reusing LOD0's when vertex normals shifted.",
+   "steps": [
+    "Enable normal recalculation / NormalRepairer / Normal Healing in the reduction processor",
+    "Set HardEdgeAngle / Cusp Angle cutoff: 30-45 deg hard-surface, 60-90 deg organic, 90 deg + ForceSoftEdgesWithinTextureCharts for rock remesh",
+    "Enable high-quality normal calculation and weight ShadingImportance when preserving baked LOD0 shading",
+    "Inspect per-fragment tangent-space normals; if LOD0 has a baked normal map and vertex normals shifted, cast/rebake a LOD-specific normal map"
+   ],
+   "numbers": [
+    {
+     "value": 45.0,
+     "unit": "degrees",
+     "what": "HardEdgeAngle cutoff 30-45 deg for hard-surface props"
+    },
+    {
+     "value": 90.0,
+     "unit": "degrees",
+     "what": "organic/rock cutoff 60-90 deg (Simplygon rock remesh uses 90)"
+    },
+    {
+     "value": 50.0,
+     "unit": "percent",
+     "what": "rule bites at reductions of 50% or lower"
+    }
+   ],
+   "sources": [
+    "https://documentation.simplygon.com/SimplygonSDK_10.1.400.0/api/tools/normalrepairer.html",
+    "https://docs.instalod.io/Products/InstaLOD_Studio/Mesh_Operations/Mesh_Toolkit",
+    "https://www.sidefx.com/docs/houdini/nodes/sop/labs--lod_create-2.0.html"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C12",
+   "source_card": "C12",
+   "claim": "Guarantee deterministic sliver-free triangulation identical between baker and engine: split concave faces, split non-planar quads (max angle ~5-10 deg), triangulate n-gons with Beauty (Min Vertices 5 to spare quads), use Shortest Diagonal / Fixed / Beauty for rigid meshes and Longest Diagonal for cloth, and export pre-triangulated identically to baker and engine.",
+   "steps": [
+    "Run Split Concave Faces to eliminate concave polygons whose ear-clipping can invert edges",
+    "Run Split Non-Planar Faces with Max Angle ~5-10 deg; manually rotate edges where fold direction must match curvature",
+    "Add a Triangulate modifier: Quad Method Beauty/Fixed/Shortest Diagonal for rigid meshes, Longest Diagonal for cloth sim; N-gon Method Beauty; Minimum Vertices 5 to keep quads editable",
+    "Export the already-triangulated mesh identically to baker and engine"
+   ],
+   "numbers": [
+    {
+     "value": 10.0,
+     "unit": "degrees",
+     "what": "split non-planar faces with strict Max Angle ~5-10 deg"
+    },
+    {
+     "value": 5.0,
+     "unit": "count",
+     "what": "Triangulate Minimum Vertices 5 (triangulates n-gons only)"
+    }
+   ],
+   "sources": [
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/triangulate.html",
+    "https://docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/cleanup.html",
+    "https://80.lv/articles/best-practices-for-hard-surface-normal-map-baking"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C13",
+   "source_card": "C13",
+   "claim": "Cut circular holes as an 8-edge (or +4 multiple) ring with 1 concentric support loop, terminate dense loops with pure-quad 3-1 / 4-2 / 5-3 step-down flows, accept controlled triangles/n-gons for 2-1 / 4-1 transitions on flat static areas, and push 5-edge E-poles off hole rims and corner bevels.",
+   "steps": [
+    "Frame the hole in a quad grid; chamfer a central vertex into an 8-sided ring, Circularize, delete the interior, add 1 concentric support loop (Shrinkwrap-project onto a clean guide on curved surfaces)",
+    "Step dense hole/detail loops down into sparse panels with 3-1, 4-2, 5-3 pure-quad U-turn flows (1, 2, 6 connecting quads)",
+    "For 2-1 and 4-1 transitions, accept controlled tris/n-gons on flat non-deforming areas rather than distorting topology",
+    "Push resulting 5-edge E-poles onto flat or low-curvature areas, never on the hole rim or bevel"
+   ],
+   "numbers": [
+    {
+     "value": 8.0,
+     "unit": "count",
+     "what": "octagonal hole rim: 8 edges minimum (+4 multiples) plus 1 concentric support loop"
+    },
+    {
+     "value": 3.0,
+     "unit": "ratio",
+     "what": "pure-quad step-down flows 3-1 / 4-2 / 5-3; 2-1 / 4-1 accept tris/n-gons on flats"
+    },
+    {
+     "value": 4.0,
+     "unit": "ratio",
+     "what": "leaving dense hole loops running across a prop bloats tri count 2-4x"
+    }
+   ],
+   "sources": [
+    "https://cgtyphoon.com/topology/creating-an-octagon-hole-in-the-mesh/",
+    "https://cgtyphoon.com/topology/6-topology-simplifying-tips/",
+    "https://topologyguides.com/loop-reduction"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C15",
+   "source_card": "C15",
+   "claim": "Retopologize joints with 3-4 (mobile) / 4-6 (standard) / 6-8 (hero) / 8+ (cinematic) edge loops perpendicular to the hinge axis, denser on the stretching side and sparser on the compressing crease, quads only in the bend zone, and all E-poles/N-poles parked off the joint; validate at a >=90-degree bend before UVs.",
+   "steps": [
+    "Place a primary central deformation loop on the joint hinge axis, bracketed by supporting loops (3-4 mobile / 4-6 standard / 6-8 hero / 8+ cinematic)",
+    "Concentrate more loops on the stretching side (front of knee / outer elbow); fewer polygons or controlled triangles on the compressing inner crease",
+    "Keep the bending zone quad-based; no n-gons, no triangles on the stretching exterior",
+    "Move all 5-edge E-poles and 3-edge N-poles off the joint crease/cap into flat muscle bellies; avoid 6+ valence poles",
+    "Pose the rigged joint to >=90 deg immediately after retopo to verify volume and zero shading pinch",
+    "During LOD reduction, lock/weight the joint loops so QEM cannot collapse them asymmetrically"
+   ],
+   "numbers": [
+    {
+     "value": 6.0,
+     "unit": "count",
+     "what": "joint loop counts by tier: mobile 3-4, standard 4-6, hero 6-8, cinematic 8+"
+    },
+    {
+     "value": 90.0,
+     "unit": "degrees",
+     "what": "validate at >=90 deg bend"
+    }
+   ],
+   "sources": [
+    "https://cgtyphoon.com/topology/elbow-topology-explained-for-character-modeling/",
+    "https://cgtyphoon.com/topology/human-knee-topology/",
+    "https://topologyguides.com/manipulating-edge-poles",
+    "https://topologyguides.com/modeling-for-animation"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C16",
+   "source_card": "C16",
+   "claim": "Build faces with concentric eye loops (>=2 loops per upper and lower eyelid for a geometric blink; texture-swap blink on ultra-low mobile/crowd heads), densest concentric mouth loops rolled into a mouth bag, a continuous nasolabial loop, and E-poles parked on cheekbone/temple/side forehead -- never at mouth corners, eyelid rims, or the nasolabial crease.",
+   "steps": [
+    "Lay concentric eye (orbicularis oculi) loops first; >=2 loops per lid if blinking geometrically",
+    "Lay concentric mouth loops with the highest facial density, rolling innermost loops into the mouth bag (teeth/tongue/eyeballs separate meshes)",
+    "Wrap the nasolabial loop continuously from nostril, around mouth corners, under lower lip/chin",
+    "Bridge eye/nose/nasolabial loops through the cheek; park unavoidable E-poles on cheekbone, side forehead, temple",
+    "Step density down aggressively on static zones (back of skull, crown); triangles acceptable on non-bending areas for tight mobile budgets",
+    "Test shape keys (jaw open, wide smile, blink) before UVs/baking"
+   ],
+   "numbers": [
+    {
+     "value": 2.0,
+     "unit": "count",
+     "what": "at least 2 loops per upper and lower eyelid for a geometric blink"
+    }
+   ],
+   "sources": [
+    "https://cada-edu.com/guides/face-topology-for-games-edge-loops-poles-and-low-poly-heads",
+    "https://cgtyphoon.com/topology/human-face-topology/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C22",
+   "source_card": "C22",
+   "claim": "Run the meshoptimizer post-pass in strict order on every exported LOD mesh: remap/index -> optimizeVertexCache (ACMR 0.5-1.5) -> optimizeOverdraw(threshold=1.05, SKIP on PowerVR/Apple TBDR GPUs) -> optimizeVertexFetch (pack shared-VB LOD chains coarsest-LOD-first) -> quantize attributes.",
+   "steps": [
+    "meshopt_generateVertexRemap to deduplicate identical vertices",
+    "meshopt_optimizeVertexCache for GPU vertex reuse (or Fifo variant, cache size 16, for 2x faster build); measure ACMR/ATVR with meshopt_analyzeVertexCache",
+    "meshopt_optimizeOverdraw with threshold 1.05f ONLY on non-TBDR GPUs (skip PowerVR/Apple); limits ACMR sacrifice to ~5%",
+    "meshopt_optimizeVertexFetch on the final index buffer; when LODs share one vertex buffer, pack all LOD index buffers coarsest-first so coarse LODs touch a small contiguous vertex prefix",
+    "Quantize attributes (normals 8-bit or 10_10_10_2) and optionally generate dedicated shadow index buffers"
+   ],
+   "numbers": [
+    {
+     "value": 1.05,
+     "unit": "ratio",
+     "what": "optimizeOverdraw threshold 1.05 (max ~5% vertex-cache sacrifice; zero benefit on TBDR)"
+    },
+    {
+     "value": 1.5,
+     "unit": "ratio",
+     "what": "good real-mesh ACMR 0.5-1.5 (ideal grid 0.5, worst unindexed/flat-shaded 3.0); ATVR/overdraw/overfetch target 1.0"
+    },
+    {
+     "value": 16.0,
+     "unit": "count",
+     "what": "FIFO vertex-cache size 16 variant"
+    }
+   ],
+   "sources": [
+    "https://raw.githubusercontent.com/zeux/meshoptimizer/master/README.md"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C24",
+   "source_card": "C24",
+   "claim": "For mirrored/symmetric assets, shift mirrored UV shells by exactly +1.0 in U (or V) before baking, APPLY the Mirror modifier and freeze transforms (negative scale flips normals/tangents), match triangulation diagonals symmetrically across the centerline, and export explicit MikkTSpace Tangent Space (preserve tangent.w for mirrored islands).",
+   "steps": [
+    "Model the positive half with Mirror Clipping/Merge (merge distance ~1e-4) and UV Offsets +1.0 on U (or V) so mirrored islands shift into the [1,2] tile",
+    "Apply the Mirror modifier and all transforms (Reset X-Form / Freeze); Clear Sharp along the smooth centerline; Recalculate Outside for zero flipped normals",
+    "Add a Triangulate modifier so diagonals across the mirror plane match symmetrically",
+    "Bake MikkTSpace (bakers ignore the +1 tile, so no overlap corruption); export FBX Smoothing=Normals Only with Tangent Space checked",
+    "Engine import: explicit normals+tangents, TC_Normal, sRGB off, High Precision Tangent Basis, Full Precision UVs; keep the +1-shifted UVs at runtime"
+   ],
+   "numbers": [
+    {
+     "value": 1.0,
+     "unit": "count",
+     "what": "mirror UV offset +1.0 in U (or V) before baking"
+    },
+    {
+     "value": 0.0001,
+     "unit": "ratio",
+     "what": "mirror merge distance ~1e-4"
+    }
+   ],
+   "sources": [
+    "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/mirror.html",
+    "https://forums.unrealengine.com/t/seam-in-normal-map/2699354",
+    "https://discussions.unity.com/t/ending-the-confusion-about-mirrored-normal-mapping/629948"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C25",
+   "source_card": "C25",
+   "claim": "When casting/rebaking normals onto reduced LODs: reconstruct the blue channel for 2-channel packed maps (blue = sqrt(1 - r*r - g*g)), match the target engine's exact tangent-basis flags (Binormal per Fragment: UE On, Unity/Maya/Blender Off; Normalize per Fragment: Maya/Blender On, UE/Unity Off), keep normal maps Raw/Linear (sRGB off, no stray alpha), and rebake a LOD-specific normal map whenever LOD vertex normals deviate significantly instead of reusing LOD0's map.",
+   "steps": [
+    "Decode 2-channel/packed normals to [-1,1] via n = tex*[2,2,2,1] - [1,1,1,0]; reconstruct blue = sqrt(1 - r^2 - g^2); re-encode after casting",
+    "Sync tangent-space convention per engine: DirectX Y- (flip green) for UE/Max vs OpenGL Y+ for Blender/Unity/Maya; set the per-engine Binormal/Normalize per Fragment flags",
+    "Set normal map color space to Raw/Linear (sRGB off); a stray alpha channel downgrades UE compression to TC_Default and destroys lighting",
+    "If LOD1/LOD2 changes vertex normals significantly (aggressive QEM/remesh), cast a LOD-specific normal map via NormalCaster instead of reusing LOD0's",
+    "Use lower resolution for distant LOD normals (512/256) or merge materials to pay for the rebake"
+   ],
+   "numbers": [
+    {
+     "value": 15.0,
+     "unit": "degrees",
+     "what": "rebake trigger: post-QEM vertex normal deviation > ~10-15 deg (routing rule R27) or visible texture swimming"
+    },
+    {
+     "value": 25.0,
+     "unit": "degrees",
+     "what": "example: LOD2 vertex normals rotated 25 deg cause dark bands if LOD0 map is reused"
+    }
+   ],
+   "sources": [
+    "https://www.simplygon.com/blog/dadb5075-a246-456e-9803-1cfce9eb061f",
+    "https://docs.instalod.io/Products/InstaLOD_Studio/Workflows/Baking/Normal_Map_Baking",
+    "https://techartaid.com/posts/cheatsheet/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C28",
+   "source_card": "C28",
+   "claim": "Foliage cards need a dual cutout strategy: cut LOD0 cards tightly to the alpha leaf silhouette (spend extra tris; OpacityCutoff 0.5, GeometricComplexity 0.95) with up/terrain/sphere-transferred vertex normals, but REVERT distant LODs to plain 2-4 tri flat cross-planes -- tight cutouts on distant billboards double polycount and drop FPS.",
+   "steps": [
+    "LOD0: cut card geometry tightly around the opaque silhouette, spending extra triangles to trim empty alpha corners",
+    "Automated option: Simplygon tight-fitting impostors reading alpha (OpacityCutoff 0.5, BillboardDensity 0.9, MaxPlaneCount 10, GeometricComplexity 0.95) for near-per-pixel opacity tracking",
+    "Replace flat card normals with manually edited up-pointing normals (grass) or sphere/hemisphere/terrain-transferred normals (bushes) via Data Transfer",
+    "LOD1 -> distant: reverse the trade-off -- simplify distant grass to single planes per blade / basic cross-planes (2-4 tris) and cull undergrowth before tree lines"
+   ],
+   "numbers": [
+    {
+     "value": 0.5,
+     "unit": "ratio",
+     "what": "OpacityCutoff 0.5 for alpha-driven tight cutouts"
+    },
+    {
+     "value": 0.95,
+     "unit": "ratio",
+     "what": "GeometricComplexity 0.95 (tight impostor tracking opacity)"
+    },
+    {
+     "value": 4.0,
+     "unit": "tris",
+     "what": "distant grass: 2-4 tri flat cross-planes"
+    },
+    {
+     "value": 2.0,
+     "unit": "ratio",
+     "what": "tight cutouts double distant billboard polycount with almost zero overdraw benefit"
+    }
+   ],
+   "sources": [
+    "https://forums.unrealengine.com/t/foliage-overdraw-testing/80905",
+    "https://unrealartoptimization.github.io/book/pipelines/pixel/",
+    "https://techartaid.com/posts/cheatsheet/",
+    "https://www.simplygon.com/blog/5bc0307a-b796-4947-a845-965d0c46a3c8"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C49",
+   "source_card": "C49",
+   "claim": "Do not force 100% quads on static game meshes: quads are mandatory only in Sub-D cages and deforming zones (joints, eyelids, mouth); on static meshes controlled triangles/n-gons in 2-1/4-1 loop reductions distort less than forced quads, and planar decimation deliberately creates n-gons before a final controlled Beauty triangulation.",
+   "steps": [
+    "Require pure quads only where geometry deforms or a Sub-D cage is authored (elbows, knees, eyelids, mouth -- see C15/C16)",
+    "On static meshes accept controlled triangles and n-gons, especially in 2-1 and 4-1 loop step-downs on flat areas (lowest distortion)",
+    "Triangles are acceptable on static non-bending zones (cheekbone, back of skull) for tight budgets",
+    "Finish planar-dissolved n-gons with a controlled Beauty triangulation before export (see C12)"
+   ],
+   "numbers": [],
+   "sources": [
+    "https://topologyguides.com/loop-reduction",
+    "https://topologyguides.com/modeling-for-animation",
+    "https://cada-edu.com/guides/face-topology-for-games-edge-loops-poles-and-low-poly-heads",
+    "https://cgtyphoon.com/topology/human-knee-topology/"
+   ],
+   "dup_of_existing": null
+  },
+  {
+   "id": "rule-C50",
+   "source_card": "C50",
+   "claim": "Even with MikkTSpace, do not put an un-chamfered hard-surface prop in one smoothing group with zero hard edges/UV splits: averaged normals across ~90-degree edges encode extreme gradients that band under 8-bit/BC5 compression, break on LOD1+ decimation (vertex normals change), and skew cylinder bakes -- split hard edges + UV seams on sharp angles or use 1-segment chamfers + FWN.",
+   "steps": [
+    "On sharp ~90-degree edges, either split hard edges + UV seams (C08) or add a 1-segment chamfer + face-weighted normals (C06); do not rely on MikkTSpace averaging alone",
+    "Expect 8-bit / BC5 compressed averaged-normal gradients to band visibly at gameplay distance",
+    "Assume LOD1+ decimation changes vertex normals and breaks the averaged encoding -- rebake or keep explicit splits",
+    "Watch for skewed/wavy bakes on cylinders when normals are averaged across the profile"
+   ],
+   "numbers": [
+    {
+     "value": 90.0,
+     "unit": "degrees",
+     "what": "split hard edges + UV seams on ~90-degree angles even with MikkTSpace"
+    }
+   ],
+   "sources": [
+    "https://80.lv/articles/tutorial-types-of-normal-maps-common-problems",
+    "https://80.lv/articles/best-practices-for-hard-surface-normal-map-baking",
+    "https://forums.unrealengine.com/t/am-i-the-only-one-still-having-normal-mapping-issues-in-4-4/9149"
+   ],
+   "dup_of_existing": null
+  }
+ ],
+ "disagreements": [
+  {
+   "topic": "Fixed-ratio LOD ladders vs error/deviation-driven reduction",
+   "detail": "Crowd cards A01/A02/A03/A13/A22/A23 and engine presets push fixed 50%/step or [50,25,10]% ladders; crowd cards A11/C41/B49-gate and Simplygon 2026 say ratios over-collapse simple meshes and miss complex ones - use max-deviation/screen-size targets with ratio only as a cap (matches spec rule 1/R04 verdict PARTIAL: we lack the error stop)."
+  },
+  {
+   "topic": "One smoothing group vs hard edges on chamfered hard-surface",
+   "detail": "C06 (Star Citizen mid-poly: 1-segment chamfers + ONE smoothing group) vs C50 (even with MikkTSpace, an un-chamfered prop in one smoothing group bakes wrong normals). Both are crowd-sourced; the reconciler is the chamfer: C50's failure needs zero chamfers, C06 assumes they exist."
+  },
+  {
+   "topic": "Voxel-wrap enthusiasm vs voxel resample cost",
+   "detail": "Kitbash voxel wrap is our tested far-LOD winner (R30/R31/L22/L01/L04), but crowd card A51 (Nanite SDF resample of a 2M-tri bust: 13M voxels = 6x source data, worse fidelity) bounds it: voxel wrap is for DIRTY/hidden-interior far proxies, never for sharp hero detail."
+  },
+  {
+   "topic": "Hard-cull vs soft visibility weights on undersides",
+   "detail": "C39 (delete 100% occluded interior on LOD0, ConservativeMode) vs C40 (never hard-cull what shadows/reflections see; drive weights instead): both Simplygon-sourced. Resolution is budget-dependent: hard cull for LOD0 interior shells, soft weights for fixed-camera showpieces."
+  },
+  {
+   "topic": "Hair-card budget units",
+   "detail": "MetaHuman LOD specs count vertices; UE5 Hair Card Generator and C31 count triangles (also recorded in budgets.json disagreements)."
+  },
+  {
+   "topic": "Era drift in mobile budgets",
+   "detail": "B68: 2016-era Unity guidance (300-1,500 tris) still circulates; modern standalone-XR heroes run 10k-30k. The tree's budget bands must be era-tagged."
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+  "recipe": 1,
+  "id": "quad-default",
+  "doc": "Default general-purpose quad pipeline: gentle clean (visibility drop + small pinhole seal, strip=false) -> vis-QEM -> 48k uniform isotropic remesh -> smooth curvature-aligned 4-RoSy field -> route A (as_is, clean-high refit, 3-stage guarded walk)",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high",
+      "params": {
+        "strip": false,
+        "strip_after_seal": false,
+        "seal": true,
+        "seal_big": false,
+        "seal_max_edges": 64,
+        "passes": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 60000,
+        "crease_deg": 45.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 48000,
+        "iterations": 6,
+        "features": "dihedral",
+        "feature_angle": 45.0,
+        "predecimate": 0,
+        "budget_iterations": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": {
+        "features": "voting",
+        "feature_angle": 45.0,
+        "feature_params": {
+          "angle_hi": 55.0,
+          "angle_lo": 30.0
+        },
+        "thin_bands": 8,
+        "parallel_nms": 1.5,
+        "params": {
+          "hard_features": false,
+          "w_curv": 0.35,
+          "curv_smooth": 8,
+          "proxy_smooth": 4
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "work_mode": "as_is",
+        "high_ref": "high",
+        "use_field_slot": true,
+        "feature_angle": 45.0,
+        "ridge_angle": 0.0,
+        "pos": {
+          "orient_smooth": 20,
+          "snap_features": false
+        },
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.12,
+          "pair_fold_deg": 60.0
+        },
+        "walk_len_dominant": 16,
+        "walk_guards": [
+          {
+            "min_quality": 0.25,
+            "max_fold_deg": 35.0
+          },
+          {
+            "min_quality": 0.1,
+            "max_fold_deg": 50.0
+          },
+          {
+            "min_quality": 0.05,
+            "max_fold_deg": 65.0
+          }
+        ],
+        "relax_iters": 8,
+        "refit": {
+          "rounds": 8,
+          "spring": 0.025
+        }
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

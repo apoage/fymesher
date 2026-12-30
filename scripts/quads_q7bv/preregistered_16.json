@@ -1,0 +1,153 @@
+{
+  "registered_at_local": "2026-12-17T00:08:00+01:00",
+  "task": "FYM-Q7bv-validate-quad-fold-fix",
+  "protocol": {
+    "command": "fymesher quad <permuted_f64.ply> --out <dir> --budgets <B>",
+    "budgets_triangles": [1500, 5000],
+    "renumbering_seeds": [17, 42, 7],
+    "renumbering_format": "exact float64 ASCII PLY with deterministic PRNG vertex table permutation and remapped face indices",
+    "binaries": {
+      "main": "~/fymesher/out/bin/fymesher-0e9a1907 (crates/Cargo.toml/Cargo.lock tree SHAs verified identical to main 988a2012)",
+      "branch": "final merged branch release CLI built inside cargo lease"
+    },
+    "metrics_per_cell": [
+      "exit_codes (3 renumberings)",
+      "si_share (diagnose --self-intersections intersecting_faces / triangulated_faces on lod0_quads_v01.obj)",
+      "flipped_vs_high (quad_report.json lods[0].flipped_vs_high)",
+      "quad_share (quad_report.json lods[0].quad_share)",
+      "mean_vis (bench-score <unpermuted_ref> <lod0_quads_v01.obj> --samples 100000 --seed 1 --json)",
+      "sharp_edge_kept (share of input sharp dihedral>=30deg edge length within 0.5*mean_quad_edge of output sharp/mesh edges, where input sharp_len > 0)",
+      "watertight (closed_input -> closed_output)",
+      "seconds (wall clock)"
+    ],
+    "default_rule": {
+      "visible_error_1db_factor": 1.1220184543019633,
+      "db_formula": "20 * log10(max(median_mean_vis_branch, 1e-7) / max(median_mean_vis_main, 1e-7)); <= +1.0 dB means branch/main <= 1.122",
+      "tie_band_db": 0.2,
+      "si_tie_band": 0.005,
+      "pass_condition": "wins >= losses AND no cell more than 1 dB worse (factor 1.122 on median visible error) AND closed_input -> closed_output preserved"
+    }
+  },
+  "models": [
+    {
+      "id": "quadwild300-bracketinches",
+      "category": "cad_hard_surface",
+      "faces": 16656,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/quadwild300-bracketinches/BracketInches.obj"
+    },
+    {
+      "id": "quadwild300-lowercontrolarm",
+      "category": "cad_hard_surface",
+      "faces": 18642,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/quadwild300-lowercontrolarm/LowerControlArm.obj"
+    },
+    {
+      "id": "t10k-34785-spiral-bevel-gear",
+      "category": "cad_hard_surface",
+      "faces": 11652,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/converted/t10k-34785-spiral-bevel-gear.obj"
+    },
+    {
+      "id": "t10k-136023-violin-bracket",
+      "category": "cad_hard_surface",
+      "faces": 9970,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/converted/t10k-136023-violin-bracket.obj"
+    },
+    {
+      "id": "crane-blub",
+      "category": "closed_organic",
+      "faces": 14208,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/crane-blub/blub_triangulated.obj"
+    },
+    {
+      "id": "gso-schleich-lion-action-figure",
+      "category": "closed_organic",
+      "faces": 15058,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/gso-schleich-lion-action-figure/model.obj"
+    },
+    {
+      "id": "arena-spar3d-fox",
+      "category": "closed_organic",
+      "faces": 24356,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/arena-spar3d-fox/a_fox.glb"
+    },
+    {
+      "id": "gso-reef-star-cushion-flipflops-size-8-black",
+      "category": "closed_organic",
+      "faces": 13916,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/gso-reef-star-cushion-flipflops-size-8-black/model.obj"
+    },
+    {
+      "id": "gso-tag-dishtowel-green",
+      "category": "thin_or_double_walled",
+      "subtype": "cloth",
+      "faces": 20896,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/gso-tag-dishtowel-green/model.obj"
+    },
+    {
+      "id": "arena-trellis-bowl",
+      "category": "thin_or_double_walled",
+      "subtype": "cup_bowl",
+      "faces": 13758,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/arena-trellis-bowl/a_bowl.glb"
+    },
+    {
+      "id": "arena-sf3d-tshirt",
+      "category": "thin_or_double_walled",
+      "subtype": "shell_garment",
+      "faces": 29504,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/raw/arena-sf3d-tshirt/a_black_t-shirt_with_the_peace_sign_on_it.glb"
+    },
+    {
+      "id": "ph-anthurium-botany-01",
+      "category": "thin_or_double_walled",
+      "subtype": "leaves",
+      "faces": 67152,
+      "closed_manifold": false,
+      "path": "~/.cache/fymesher-bench/converted/ph-anthurium-botany-01.gltf"
+    },
+    {
+      "id": "double_shell_00__clean",
+      "category": "generated_style",
+      "subtype": "synthetic_double_shell",
+      "faces": 6144,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/synthetic/meshes/double_shell_00__clean.glb"
+    },
+    {
+      "id": "double_shell_04__gen",
+      "category": "generated_style",
+      "subtype": "synthetic_double_shell_gen",
+      "faces": 18548,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/synthetic/meshes/double_shell_04__gen.glb"
+    },
+    {
+      "id": "metaballs_02__clean",
+      "category": "generated_style",
+      "subtype": "metaball_fixture",
+      "faces": 16132,
+      "closed_manifold": true,
+      "path": "~/.cache/fymesher-bench/synthetic/meshes/metaballs_02__clean.glb"
+    },
+    {
+      "id": "metaballs_00__gen",
+      "category": "generated_style",
+      "subtype": "metaball_fixture_gen",
+      "faces": 11839,
+      "closed_manifold": false,
+      "path": "~/.cache/fymesher-bench/synthetic/meshes/metaballs_00__gen.glb"
+    }
+  ]
+}

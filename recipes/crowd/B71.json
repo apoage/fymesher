@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "id": "crowd-B71-sliver-isotropic-prepass",
+  "doc": "Crowd B71 (A41): sliver-heavy input (min triangle angle < 5 deg or aspect > 40) bound for reduction: guarded isotropic remesh first (3 passes, 30 deg features), then crease-aware QEM. Gate property (sliver share) is computable but not a router metric today - run after metric.info/metric.quality inspection",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 40000,
+        "iterations": 3,
+        "feature_angle": 30.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0,
+        "min_angle_deg": 2.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

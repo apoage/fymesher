@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fymesher/progress_event.schema.json",
+  "title": "fymesher progress event (FYM-P1, docs/API.md section 'Progress events')",
+  "description": "One line of the newline-delimited JSON stream written by `fymesher --progress <stderr|fd:N|append:PATH|PATH>` (or env FYMESHER_PROGRESS) and by the wrapper scripts' --progress. At most 10 events per second; the last event is `done` or `error`.",
+  "type": "object",
+  "required": ["event", "t", "cmd", "stage", "stage_index", "stage_count", "fraction", "overall", "eta_s", "detail"],
+  "properties": {
+    "event": {"enum": ["start", "progress", "heartbeat", "stage_done", "done", "error"],
+              "description": "start: a stage began; progress: the fraction changed; heartbeat: nothing changed for 1 s; stage_done: the previous stage ended; done / error: terminal (exit_code set)"},
+    "t": {"type": "number", "minimum": 0, "description": "seconds since the run started"},
+    "cmd": {"type": "string", "description": "subcommand (decimate, quad, run, ...) or wrapper script name"},
+    "stage": {"type": "string", "description": "current stage: a plan entry (load, decimate, field, integer, extract, lod_reduce, voxelize, uv.charts, uv.param, uv.pack, write, step:<id>, save:<path>, ...) or a sub-stage of it (clean.seal, field.factor, quadriflow, ...)"},
+    "stage_index": {"type": "integer", "minimum": 0, "description": "index of the current plan stage"},
+    "stage_count": {"type": "integer", "minimum": 0, "description": "number of plan stages"},
+    "fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "fraction of the current stage when the algorithm knows it; null = unknown (an external solver, a factorisation): show 'working', never a fake percent"},
+    "overall": {"type": "number", "minimum": 0, "maximum": 1, "description": "whole-run fraction weighted by the measured stage shares"},
+    "eta_s": {"type": ["number", "null"], "minimum": 0, "description": "seconds left (elapsed x (1 - overall) / overall); null below 1 %"},
+    "detail": {"type": "object", "description": "stage facts, e.g. done / total (the fraction's units), faces_in, target, module, step, inner (wrapper scripts)"},
+    "exit_code": {"type": "integer", "description": "terminal events only: the process exit code (0 ok, 2 error, 3 watertight rule broken, 101 internal error, 130 cancelled)"},
+    "reason": {"type": "string", "description": "error events: the error message, or 'cancelled'"},
+    "via": {"enum": ["checkpoint", "watchdog"], "description": "cancelled runs: stopped at a loop checkpoint or by the watchdog 0.5 s after the signal"},
+    "latency_ms": {"type": "integer", "minimum": 0, "description": "cancelled runs: milliseconds from the signal to the stop"}
+  },
+  "allOf": [
+    {"if": {"properties": {"event": {"enum": ["done", "error"]}}}, "then": {"required": ["exit_code"]}},
+    {"if": {"properties": {"event": {"const": "error"}}}, "then": {"required": ["reason"]}}
+  ]
+}

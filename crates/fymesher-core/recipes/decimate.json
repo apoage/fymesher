@@ -1,0 +1,16 @@
+{
+  "recipe": 1,
+  "id": "decimate",
+  "doc": "Pinch-vertex split + crease-aware QEM triangle decimation (legacy `fymesher decimate`)",
+  "budget": { "tris": 50000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": { "target_faces": "$budget.tris" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

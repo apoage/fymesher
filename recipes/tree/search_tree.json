@@ -1,0 +1,1286 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-M1",
+  "source": "offline recipe tree search (MCTS/UCT + Beam + Random) on 10 public B1 models x 2 budgets (5%, 1%)",
+  "counts": {
+    "models": 10,
+    "cells": 20,
+    "found_recipes_saved": 16,
+    "novel_recipes_saved": 14
+  },
+  "review_r3": "novel_recipes_saved corrected 15 -> 14 (re-measured, review R3): found_10 is the hand recipe game:qem_zero_crease with a dead analysis.visibility step prepended (byte-identical output on keller_bust_5pct), not a novel recipe. Before the FYM-S3 export-contract fix (re-measured, review R3): the exported multi-stage recipes were compiled for a 2,000-triangle budget, so 16 of 19 own-cell runs failed the budget guard unless it was set per cell, and then several gave a different mesh (docs/RECIPE_SEARCH.md §4).",
+  "root": {
+    "id": "root",
+    "question": "open thin sheet vs multi-part hidden assembly vs closed/single-shell mesh?",
+    "computed_by": [
+      "metric.info",
+      "analysis.visibility"
+    ],
+    "branches": [
+      {
+        "when": "boundary_edge_share >= 0.03 && hidden_area_share < 0.05",
+        "node": {
+          "id": "thin_sheet_open",
+          "question": null,
+          "candidates": [
+            {
+              "recipe_id": "found-02-thin-sheet-qem",
+              "file": "recipes/found/found_02_thin_sheet_qem.json",
+              "status": "tested-best",
+              "evidence": {
+                "models": [
+                  "ph-anthurium-botany-01"
+                ],
+                "budgets": [
+                  "1%",
+                  "5%"
+                ],
+                "cells_won": 2,
+                "mean_reward": 0.7093,
+                "mean_best_hand_reward": 0.7162,
+                "median_mean_vis_vs_best_hand": 0.9663,
+                "signature": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=2.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+                "is_novel": false,
+                "tip_remeasure_s3v": {
+                  "anthurium_1pct": {
+                    "tris_out": 672,
+                    "byte_identical": true,
+                    "m1_R": 0.7143,
+                    "m2_s3_pass": true,
+                    "m2_s3_R": 0.7143,
+                    "audit_flags": [],
+                    "0.5x_own_B": "FAIL(336/336,R=0.0000)",
+                    "2.0x_own_B": "PASS(1343/1344,R=0.6999)"
+                  },
+                  "anthurium_5pct": {
+                    "tris_out": 3358,
+                    "byte_identical": true,
+                    "m1_R": 0.7043,
+                    "m2_s3_pass": true,
+                    "m2_s3_R": 0.7043,
+                    "audit_flags": [],
+                    "0.5x_own_B": "PASS(1679/1679,R=0.7193)",
+                    "2.0x_own_B": "PASS(6715/6716,R=0.7456)"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "components >= 10 && hidden_area_share >= 0.10",
+        "node": {
+          "id": "multipart_hidden",
+          "question": "budget_band (5% mid LOD vs 1% extreme coarse LOD where QEM stalls on per-component floors)?",
+          "computed_by": [
+            "budget.tris / metric.info.faces",
+            "budget.tris / metric.info.components"
+          ],
+          "branches": [
+            {
+              "when": "budget_ratio >= 0.03",
+              "node": {
+                "id": "multipart_hidden.mid",
+                "question": null,
+                "candidates": [
+                  {
+                    "recipe_id": "found-06-hard-surface-work-qem",
+                    "file": "recipes/found/found_06_hard_surface_work_qem.json",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "ph-portable-generator"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7561,
+                      "mean_best_hand_reward": 0.6177,
+                      "median_mean_vis_vs_best_hand": 0.3503,
+                      "signature": "[weld=exact] decimate.work@intermediate_2x(crease_weight=0.5,creases=chains,fair=True,min_angle_deg=1.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "generator_5pct": {
+                          "tris_out": 1321,
+                          "byte_identical": true,
+                          "m1_R": 0.7561,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7561,
+                          "audit_flags": [
+                            "BAKE"
+                          ],
+                          "0.5x_own_B": "FAIL(798/660,R=0.0000)",
+                          "2.0x_own_B": "PASS(2641/2642,R=0.7503)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-07-multi-part-hidden-visibility-qem-vis",
+                    "file": "recipes/found/found_07_multi_part_hidden_visibility_qem_vis.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "khr-flight-helmet"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7507,
+                      "mean_best_hand_reward": 0.7565,
+                      "median_mean_vis_vs_best_hand": 0.9519,
+                      "signature": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "flight_helmet_5pct": {
+                          "tris_out": 4735,
+                          "byte_identical": true,
+                          "m1_R": 0.7507,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7507,
+                          "audit_flags": [
+                            "BAKE"
+                          ],
+                          "0.5x_own_B": "PASS(2368/2368,R=0.7771)",
+                          "2.0x_own_B": "PASS(9471/9472,R=0.8056)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-16-hard-surface-tri",
+                    "file": "recipes/found/found_16_hard_surface_tri.json",
+                    "status": "not_reproducible",
+                    "evidence": {
+                      "models": [
+                        "crane-sdcc-building"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.4528,
+                      "mean_best_hand_reward": 0.6981,
+                      "median_mean_vis_vs_best_hand": 4.3642,
+                      "signature": "[weld=exact] remesh.tri@budget(feature_angle=35.0,guarded=True,iterations=10,max_normal_turn_deg=60.0)",
+                      "is_novel": true,
+                      "visual_audit": "Catastrophic part deletion on building_5pct: remesh.tri(guarded) deletes 83% of building area (area_ratio=0.17, sil=0.187).",
+                      "review_r3": "Not reproducible on main: the io.rs concave-n-gon fix (fe36fd5) re-triangulates the crane-sdcc-building reference, so best hand 0.6981 -> 0.7183 and found_16 0.4528 -> 0.0000 (budget_over 2242 > 2073.8, boundary 156 > 60.8); the other 18 cells are bit-identical (re-measured, review R3).",
+                      "visual_audit_status": "visual-exploit",
+                      "reproducibility_note": "won building_5pct, which does not re-score on main (0.4528 -> 0.0000: budget_over 2242 > 2073.8, boundary 156 > 60.8) after the io.rs concave-n-gon fix re-triangulated the reference",
+                      "tip_remeasure_s3v": {
+                        "building_5pct": {
+                          "tris_out": 2242,
+                          "byte_identical": true,
+                          "m1_R": 0.0,
+                          "m2_s3_pass": false,
+                          "m2_s3_R": 0.0,
+                          "audit_flags": [
+                            "AREA",
+                            "FLIP",
+                            "BAKE",
+                            "SIL"
+                          ],
+                          "0.5x_own_B": "FAIL(1022/988,R=0.0000)",
+                          "2.0x_own_B": "FAIL(3620/3950,R=0.0000)",
+                          "m2_s3_fails": [
+                            "budget_over:2242>2073.8",
+                            "normal_dev:77.76>70.00",
+                            "normal_dev_p95:160.93>60.00",
+                            "back_facing_vis:0.4026>0.0200",
+                            "bake_wrong:0.3215>0.2500",
+                            "area_ratio:0.1351<0.8000",
+                            "component_coverage:0.6713<0.9500"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "budget_ratio < 0.03",
+              "node": {
+                "id": "multipart_hidden.coarse",
+                "question": null,
+                "candidates": [
+                  {
+                    "recipe_id": "found-09-hard-surface-t210-qem",
+                    "file": "recipes/found/found_09_hard_surface_t210_qem.json",
+                    "status": "tested-caution",
+                    "evidence": {
+                      "models": [
+                        "ph-portable-generator"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7452,
+                      "mean_best_hand_reward": 0.6668,
+                      "median_mean_vis_vs_best_hand": 0.5056,
+                      "signature": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "visual_audit": "Aggressive strip_max_tris=256 breaks 207-comp stall floor on generator_1pct (mv 2x better), but drops small brackets (area_ratio=0.62, 16/207 comps).",
+                      "visual_audit_status": "tested-caution",
+                      "tip_remeasure_s3v": {
+                        "generator_1pct": {
+                          "tris_out": 300,
+                          "byte_identical": true,
+                          "m1_R": 0.7452,
+                          "m2_s3_pass": false,
+                          "m2_s3_R": 0.0,
+                          "audit_flags": [
+                            "AREA",
+                            "PARTS",
+                            "SIL"
+                          ],
+                          "0.5x_own_B": "FAIL(150/150,R=0.0000)",
+                          "2.0x_own_B": "FAIL(599/600,R=0.0000)",
+                          "m2_s3_fails": [
+                            "normal_dev_p95:92.12>60.00",
+                            "back_facing_vis:0.1122>0.0200",
+                            "area_ratio:0.6203<0.8000",
+                            "component_coverage:0.8102<0.9500"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-15-multi-part-hidden-dihedral-tri",
+                    "file": "recipes/found/found_15_multi_part_hidden_dihedral_tri.json",
+                    "status": "visual-exploit",
+                    "evidence": {
+                      "models": [
+                        "khr-flight-helmet"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.5238,
+                      "mean_best_hand_reward": 0.4972,
+                      "median_mean_vis_vs_best_hand": 0.9721,
+                      "signature": "[weld=tol:0.0001] features.dihedral(angle_deg=179.0) -> remesh.tri@budget(guarded=True,iterations=6,max_normal_turn_deg=90.0,min_angle_deg=3.0)",
+                      "is_novel": true,
+                      "visual_audit": "Component-retirement exploit on flight_helmet_1pct: remesh.tri(guarded) deletes goggles/mask/hose (area_ratio=0.33, sil=0.567).",
+                      "visual_audit_status": "visual-exploit",
+                      "tip_remeasure_s3v": {
+                        "flight_helmet_1pct": {
+                          "tris_out": 928,
+                          "byte_identical": true,
+                          "m1_R": 0.5238,
+                          "m2_s3_pass": false,
+                          "m2_s3_R": 0.0,
+                          "audit_flags": [
+                            "AREA",
+                            "SIL"
+                          ],
+                          "0.5x_own_B": "FAIL(438/474,R=0.0000)",
+                          "2.0x_own_B": "FAIL(1790/1894,R=0.0000)",
+                          "m2_s3_fails": [
+                            "normal_dev_p95:81.32>60.00",
+                            "back_facing_vis:0.1155>0.0200",
+                            "area_ratio:0.3289<0.8000",
+                            "component_coverage:0.6549<0.9500"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "components < 10 && hidden_area_share >= 0.15",
+        "node": {
+          "id": "double_shell_single_comp",
+          "question": null,
+          "candidates": [
+            {
+              "recipe_id": "found-08-organic-visibility-qem-vis",
+              "file": "recipes/found/found_08_organic_visibility_qem_vis.json",
+              "status": "tested-best",
+              "evidence": {
+                "models": [
+                  "arena-trellis-sweatshirt"
+                ],
+                "budgets": [
+                  "5%"
+                ],
+                "cells_won": 1,
+                "mean_reward": 0.7472,
+                "mean_best_hand_reward": 0.7424,
+                "median_mean_vis_vs_best_hand": 0.9131,
+                "signature": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                "is_novel": true,
+                "tip_remeasure_s3v": {
+                  "sweatshirt_5pct": {
+                    "tris_out": 2540,
+                    "byte_identical": true,
+                    "m1_R": 0.7472,
+                    "m2_s3_pass": true,
+                    "m2_s3_R": 0.7472,
+                    "audit_flags": [],
+                    "0.5x_own_B": "PASS(1270/1270,R=0.7326)",
+                    "2.0x_own_B": "PASS(5080/5080,R=0.7452)"
+                  }
+                }
+              }
+            },
+            {
+              "recipe_id": "found-11-organic-visibility-qem-vis",
+              "file": "recipes/found/found_11_organic_visibility_qem_vis.json",
+              "status": "tested-ok",
+              "evidence": {
+                "models": [
+                  "arena-trellis-sweatshirt"
+                ],
+                "budgets": [
+                  "1%"
+                ],
+                "cells_won": 1,
+                "mean_reward": 0.7213,
+                "mean_best_hand_reward": 0.7058,
+                "median_mean_vis_vs_best_hand": 0.9131,
+                "signature": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                "is_novel": true,
+                "tip_remeasure_s3v": {
+                  "sweatshirt_1pct": {
+                    "tris_out": 508,
+                    "byte_identical": true,
+                    "m1_R": 0.7213,
+                    "m2_s3_pass": true,
+                    "m2_s3_R": 0.7213,
+                    "audit_flags": [
+                      "FLIP",
+                      "BAKE"
+                    ],
+                    "0.5x_own_B": "FAIL(254/254,R=0.0000)",
+                    "2.0x_own_B": "PASS(1016/1016,R=0.7411)"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "default (few components, low hidden area, low boundary share)",
+        "node": {
+          "id": "clean_single_shell",
+          "question": "surface character: sharp CAD/hard-surface vs dense noisy photoscan vs smooth organic?",
+          "computed_by": [
+            "features.dihedral(35)",
+            "metric.info.euler",
+            "provenance"
+          ],
+          "branches": [
+            {
+              "when": "class in (cad, hard-surface) || (closed_manifold && genus > 0 && crease_35_share >= 0.02 && !(tris >= 80000 && components == 1))",
+              "node": {
+                "id": "clean_single_shell.cad_hard",
+                "question": null,
+                "review_r3": "Before the FYM-S3 (A11) fix (re-measured, review R3): the old when-string (without !(tris >= 80000 && components == 1)) also matched the photoscan tree_trunk cells (closed_manifold, chi=-1, crease_35_share=0.064), routing them here to found-12 (R 0.7647 / 0.7588) instead of their own winners (0.8134 / 0.7844); this schema still has no consumer and no selection rule on main.",
+                "candidates": [
+                  {
+                    "recipe_id": "found-12-hard-surface-qem",
+                    "file": "recipes/found/found_12_hard_surface_qem.json",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "ph-rusted-wheel-rim-01"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7165,
+                      "mean_best_hand_reward": 0.7069,
+                      "median_mean_vis_vs_best_hand": 0.9355,
+                      "signature": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=10.0,max_normal_turn_deg=60.0,min_angle_deg=2.5)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "wheel_rim_5pct": {
+                          "tris_out": 822,
+                          "byte_identical": true,
+                          "m1_R": 0.7165,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7165,
+                          "audit_flags": [
+                            "FLIP",
+                            "BAKE"
+                          ],
+                          "0.5x_own_B": "FAIL(410/411,R=0.0000)",
+                          "2.0x_own_B": "PASS(1644/1644,R=0.7278)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-03-multi-qem",
+                    "file": "recipes/found/found_03_multi_qem.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "t10k-1483721-gopro-longboard-clamp"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7048,
+                      "mean_best_hand_reward": 0.6748,
+                      "median_mean_vis_vs_best_hand": 0.8942,
+                      "signature": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=50.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "gopro_clamp_5pct": {
+                          "tris_out": 2372,
+                          "byte_identical": true,
+                          "m1_R": 0.7048,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7048,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(1186/1186,R=0.7017)",
+                          "2.0x_own_B": "PASS(4744/4744,R=0.7387)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-13-cad-qem",
+                    "file": "recipes/found/found_13_cad_qem.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "t10k-1483721-gopro-longboard-clamp"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.6644,
+                      "mean_best_hand_reward": 0.6645,
+                      "median_mean_vis_vs_best_hand": 0.9835,
+                      "signature": "[weld=exact] decimate.qem@intermediate_4x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "gopro_clamp_1pct": {
+                          "tris_out": 474,
+                          "byte_identical": true,
+                          "m1_R": 0.6644,
+                          "m2_s3_pass": false,
+                          "m2_s3_R": 0.0,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(236/237,R=0.7164)",
+                          "2.0x_own_B": "PASS(948/948,R=0.7005)",
+                          "m2_s3_fails": [
+                            "haus_vis 0.00569815 > 1.1 * 0.00502013"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-14-hard-surface-qem",
+                    "file": "recipes/found/found_14_hard_surface_qem.json",
+                    "status": "visual-exploit",
+                    "evidence": {
+                      "models": [
+                        "ph-rusted-wheel-rim-01"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.6191,
+                      "mean_best_hand_reward": 0.5557,
+                      "median_mean_vis_vs_best_hand": 0.7046,
+                      "signature": "[weld=tol:1e-05] decimate.qem@budget(crease_deg=35.0,crease_weight=0.5,max_normal_turn_deg=120.0)",
+                      "is_novel": true,
+                      "visual_audit": "Fold-over exploit on wheel_rim_1pct: max_normal_turn_deg=120 flips hub faces inside-out (p95=171.1deg, bake_wrong=0.314).",
+                      "visual_audit_status": "visual-exploit",
+                      "tip_remeasure_s3v": {
+                        "wheel_rim_1pct": {
+                          "tris_out": 300,
+                          "byte_identical": true,
+                          "m1_R": 0.6191,
+                          "m2_s3_pass": false,
+                          "m2_s3_R": 0.0,
+                          "audit_flags": [
+                            "FLIP",
+                            "BAKE",
+                            "SIL"
+                          ],
+                          "0.5x_own_B": "FAIL(272/150,R=0.0000)",
+                          "2.0x_own_B": "FAIL(600/600,R=0.0000)",
+                          "m2_s3_fails": [
+                            "bake_wrong:0.3138>0.3040"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "review_r3_and_s3v": "FYM-S3 (A11): tightened with !(tris >= 80000 && components == 1) so tree_trunk routes to photoscan (pick#1 found-01: 0.8134 / 0.7876 vs old 0.7647 / 0.7588); schema still has no consumer / selection rule on main."
+              }
+            },
+            {
+              "when": "class == photoscan || (tris >= 80000 && components == 1)",
+              "node": {
+                "id": "clean_single_shell.photoscan",
+                "question": null,
+                "candidates": [
+                  {
+                    "recipe_id": "found-01-multi-dihedral-qem",
+                    "file": "recipes/found/found_01_multi_dihedral_qem.json",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "ph-dead-tree-trunk"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.8134,
+                      "mean_best_hand_reward": 0.7897,
+                      "median_mean_vis_vs_best_hand": 0.8284,
+                      "signature": "[weld=exact] features.dihedral(angle_deg=179.0) -> decimate.qem@intermediate_4x(crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "tree_trunk_1pct": {
+                          "tris_out": 1018,
+                          "byte_identical": true,
+                          "m1_R": 0.8134,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.8134,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(508/509,R=0.7919)",
+                          "2.0x_own_B": "PASS(2036/2036,R=0.7930)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-04-photoscan-qem-voting-visibility",
+                    "file": "recipes/found/found_04_photoscan_qem_voting_visibility.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "si-helen-keller-bust"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7887,
+                      "mean_best_hand_reward": 0.7623,
+                      "median_mean_vis_vs_best_hand": 1.0023,
+                      "signature": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> analysis.visibility(dirs=64) -> decimate.qem_vis@budget(crease_weight=25.0,max_normal_turn_deg=85.0,min_angle_deg=0.0,vis_high=0.25)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "keller_bust_1pct": {
+                          "tris_out": 1499,
+                          "byte_identical": true,
+                          "m1_R": 0.7887,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7887,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(750/750,R=0.7956)",
+                          "2.0x_own_B": "PASS(3000/3000,R=0.7547)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-05-photoscan-qem-voting",
+                    "file": "recipes/found/found_05_photoscan_qem_voting.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "ph-dead-tree-trunk"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7844,
+                      "mean_best_hand_reward": 0.781,
+                      "median_mean_vis_vs_best_hand": 0.8077,
+                      "signature": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> decimate.qem@budget(crease_weight=0.0,max_normal_turn_deg=180.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "tree_trunk_5pct": {
+                          "tris_out": 5090,
+                          "byte_identical": true,
+                          "m1_R": 0.7844,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7844,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(2544/2545,R=0.7840)",
+                          "2.0x_own_B": "PASS(10180/10180,R=0.7625)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-10-photoscan-visibility-qem",
+                    "file": "recipes/found/found_10_photoscan_visibility_qem.json",
+                    "status": "tested-ok-dead-analysis",
+                    "evidence": {
+                      "models": [
+                        "si-helen-keller-bust"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.7424,
+                      "mean_best_hand_reward": 0.7424,
+                      "median_mean_vis_vs_best_hand": 1.0,
+                      "signature": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                      "is_novel": false,
+                      "visual_audit": "Dead analysis quirk: analysis.visibility(dirs=32) is unused by decimate.qem; mesh is byte-identical to game:qem_zero_crease.",
+                      "visual_audit_status": "tested-ok-dead-analysis",
+                      "duplicate_of": "game:qem_zero_crease",
+                      "tip_remeasure_s3v": {
+                        "keller_bust_5pct": {
+                          "tris_out": 7500,
+                          "byte_identical": true,
+                          "m1_R": 0.7424,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.7424,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(3749/3750,R=0.7247)",
+                          "2.0x_own_B": "PASS(14999/15000,R=0.6983)"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "class == organic || crease_35_share < 0.02",
+              "node": {
+                "id": "clean_single_shell.organic",
+                "question": null,
+                "candidates": [
+                  {
+                    "recipe_id": "found-01-multi-dihedral-qem",
+                    "file": "recipes/found/found_01_multi_dihedral_qem.json",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "crane-blub"
+                      ],
+                      "budgets": [
+                        "1%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.697,
+                      "mean_best_hand_reward": 0.6973,
+                      "median_mean_vis_vs_best_hand": 0.9863,
+                      "signature": "[weld=exact] features.dihedral(angle_deg=179.0) -> decimate.qem@intermediate_4x(crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "blub_1pct": {
+                          "tris_out": 300,
+                          "byte_identical": true,
+                          "m1_R": 0.697,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.697,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(150/150,R=0.7184)",
+                          "2.0x_own_B": "PASS(600/600,R=0.6794)"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "recipe_id": "found-03-multi-qem",
+                    "file": "recipes/found/found_03_multi_qem.json",
+                    "status": "tested-ok",
+                    "evidence": {
+                      "models": [
+                        "crane-blub"
+                      ],
+                      "budgets": [
+                        "5%"
+                      ],
+                      "cells_won": 1,
+                      "mean_reward": 0.6755,
+                      "mean_best_hand_reward": 0.6744,
+                      "median_mean_vis_vs_best_hand": 0.9415,
+                      "signature": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=50.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+                      "is_novel": true,
+                      "tip_remeasure_s3v": {
+                        "blub_5pct": {
+                          "tris_out": 710,
+                          "byte_identical": true,
+                          "m1_R": 0.6755,
+                          "m2_s3_pass": true,
+                          "m2_s3_R": 0.6755,
+                          "audit_flags": [],
+                          "0.5x_own_B": "PASS(354/355,R=0.6947)",
+                          "2.0x_own_B": "PASS(1420/1420,R=0.6814)"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "lomo_summary": [
+    {
+      "cell_id": "generator_5pct",
+      "model_id": "ph-portable-generator",
+      "short": "generator",
+      "class": "hard-surface",
+      "budget_label": "5%",
+      "budget_tris": 1321,
+      "default_decimate_reward": 0.584523,
+      "best_hand_reward": 0.617694,
+      "direct_search_reward": 0.75613,
+      "within_class_train_models": [
+        "crane-sdcc-building",
+        "ph-rusted-wheel-rim-01"
+      ],
+      "within_class_transfer_hash": "e950ea8133403c60f68eccff",
+      "within_class_transfer_sig": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=10.0,max_normal_turn_deg=60.0,min_angle_deg=2.5)",
+      "within_class_transfer_reward": 0.0,
+      "nearest2_train_models": [
+        "crane-sdcc-building",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "909b94dbcf9f507e175845b3",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=2.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "building_5pct",
+      "model_id": "crane-sdcc-building",
+      "short": "building",
+      "class": "hard-surface",
+      "budget_label": "5%",
+      "budget_tris": 1975,
+      "default_decimate_reward": 0.0,
+      "best_hand_reward": 0.698073,
+      "direct_search_reward": 0.452759,
+      "within_class_train_models": [
+        "ph-portable-generator",
+        "ph-rusted-wheel-rim-01"
+      ],
+      "within_class_transfer_hash": "91f8eb714d51a3f833003118",
+      "within_class_transfer_sig": "[weld=exact] decimate.work@intermediate_2x(crease_weight=0.5,creases=chains,fair=True,min_angle_deg=1.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.0,
+      "nearest2_train_models": [
+        "ph-portable-generator",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "91f8eb714d51a3f833003118",
+      "nearest2_transfer_sig": "[weld=exact] decimate.work@intermediate_2x(crease_weight=0.5,creases=chains,fair=True,min_angle_deg=1.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "wheel_rim_5pct",
+      "model_id": "ph-rusted-wheel-rim-01",
+      "short": "wheel_rim",
+      "class": "hard-surface",
+      "budget_label": "5%",
+      "budget_tris": 822,
+      "default_decimate_reward": 0.640225,
+      "best_hand_reward": 0.706932,
+      "direct_search_reward": 0.716532,
+      "within_class_train_models": [
+        "ph-portable-generator",
+        "crane-sdcc-building"
+      ],
+      "within_class_transfer_hash": "bc8b671dda00d396ee26ccb7",
+      "within_class_transfer_sig": "[weld=exact] remesh.tri@budget(feature_angle=35.0,guarded=True,iterations=10,max_normal_turn_deg=60.0)",
+      "within_class_transfer_reward": 0.162504,
+      "nearest2_train_models": [
+        "ph-dead-tree-trunk",
+        "t10k-1483721-gopro-longboard-clamp"
+      ],
+      "nearest2_transfer_hash": "27278b74dcd037a3955872cd",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> decimate.qem@budget(crease_weight=0.0,max_normal_turn_deg=180.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.648498,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.690905
+    },
+    {
+      "cell_id": "tree_trunk_5pct",
+      "model_id": "ph-dead-tree-trunk",
+      "short": "tree_trunk",
+      "class": "photoscan",
+      "budget_label": "5%",
+      "budget_tris": 5090,
+      "default_decimate_reward": 0.64341,
+      "best_hand_reward": 0.781033,
+      "direct_search_reward": 0.784372,
+      "within_class_train_models": [
+        "si-helen-keller-bust"
+      ],
+      "within_class_transfer_hash": "3a8ee714498acd443e3c3d44",
+      "within_class_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.781033,
+      "nearest2_train_models": [
+        "t10k-1483721-gopro-longboard-clamp",
+        "crane-blub"
+      ],
+      "nearest2_transfer_hash": "66b71ec3af24db7df36a7d49",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.739765,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.782764
+    },
+    {
+      "cell_id": "keller_bust_5pct",
+      "model_id": "si-helen-keller-bust",
+      "short": "keller_bust",
+      "class": "photoscan",
+      "budget_label": "5%",
+      "budget_tris": 7500,
+      "default_decimate_reward": 0.648473,
+      "best_hand_reward": 0.742368,
+      "direct_search_reward": 0.742368,
+      "within_class_train_models": [
+        "ph-dead-tree-trunk"
+      ],
+      "within_class_transfer_hash": "27278b74dcd037a3955872cd",
+      "within_class_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> decimate.qem@budget(crease_weight=0.0,max_normal_turn_deg=180.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.65296,
+      "nearest2_train_models": [
+        "arena-trellis-sweatshirt",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "1305f50c1f9a9e203534f2fa",
+      "nearest2_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.686092,
+      "global_lomo_hash": "1305f50c1f9a9e203534f2fa",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.686092
+    },
+    {
+      "cell_id": "blub_5pct",
+      "model_id": "crane-blub",
+      "short": "blub",
+      "class": "organic",
+      "budget_label": "5%",
+      "budget_tris": 710,
+      "default_decimate_reward": 0.644821,
+      "best_hand_reward": 0.674366,
+      "direct_search_reward": 0.675517,
+      "within_class_train_models": [
+        "arena-trellis-sweatshirt"
+      ],
+      "within_class_transfer_hash": "1305f50c1f9a9e203534f2fa",
+      "within_class_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.673009,
+      "nearest2_train_models": [
+        "t10k-1483721-gopro-longboard-clamp",
+        "ph-dead-tree-trunk"
+      ],
+      "nearest2_transfer_hash": "27278b74dcd037a3955872cd",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> decimate.qem@budget(crease_weight=0.0,max_normal_turn_deg=180.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.669525,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.659326
+    },
+    {
+      "cell_id": "sweatshirt_5pct",
+      "model_id": "arena-trellis-sweatshirt",
+      "short": "sweatshirt",
+      "class": "organic",
+      "budget_label": "5%",
+      "budget_tris": 2540,
+      "default_decimate_reward": 0.642839,
+      "best_hand_reward": 0.742444,
+      "direct_search_reward": 0.74718,
+      "within_class_train_models": [
+        "crane-blub"
+      ],
+      "within_class_transfer_hash": "4a3330ab5bddc3004817e83b",
+      "within_class_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=50.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.725162,
+      "nearest2_train_models": [
+        "si-helen-keller-bust",
+        "khr-flight-helmet"
+      ],
+      "nearest2_transfer_hash": "6cea1602bb9d24afe4e57f7a",
+      "nearest2_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.735833,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.735833
+    },
+    {
+      "cell_id": "anthurium_5pct",
+      "model_id": "ph-anthurium-botany-01",
+      "short": "anthurium",
+      "class": "thin-sheet",
+      "budget_label": "5%",
+      "budget_tris": 3358,
+      "default_decimate_reward": 0.626417,
+      "best_hand_reward": 0.718042,
+      "direct_search_reward": 0.704315,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "ph-portable-generator",
+        "si-helen-keller-bust"
+      ],
+      "nearest2_transfer_hash": "91f8eb714d51a3f833003118",
+      "nearest2_transfer_sig": "[weld=exact] decimate.work@intermediate_2x(crease_weight=0.5,creases=chains,fair=True,min_angle_deg=1.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.684869
+    },
+    {
+      "cell_id": "flight_helmet_5pct",
+      "model_id": "khr-flight-helmet",
+      "short": "flight_helmet",
+      "class": "multi-part-hidden",
+      "budget_label": "5%",
+      "budget_tris": 4736,
+      "default_decimate_reward": 0.640234,
+      "best_hand_reward": 0.756512,
+      "direct_search_reward": 0.750716,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "arena-trellis-sweatshirt",
+        "ph-portable-generator"
+      ],
+      "nearest2_transfer_hash": "91f8eb714d51a3f833003118",
+      "nearest2_transfer_sig": "[weld=exact] decimate.work@intermediate_2x(crease_weight=0.5,creases=chains,fair=True,min_angle_deg=1.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "2d90d6429554ca08e5ba51e9",
+      "global_lomo_sig": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=5.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "gopro_clamp_5pct",
+      "model_id": "t10k-1483721-gopro-longboard-clamp",
+      "short": "gopro_clamp",
+      "class": "cad",
+      "budget_label": "5%",
+      "budget_tris": 2372,
+      "default_decimate_reward": 0.64947,
+      "best_hand_reward": 0.674788,
+      "direct_search_reward": 0.704848,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "crane-blub",
+        "ph-dead-tree-trunk"
+      ],
+      "nearest2_transfer_hash": "784f7a22f2755b1145c15f74",
+      "nearest2_transfer_sig": "[weld=tol:1e-05] decimate.qem@budget(crease_deg=60.0,crease_weight=0.0,max_normal_turn_deg=180.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.626661,
+      "global_lomo_hash": "6cea1602bb9d24afe4e57f7a",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.670798
+    },
+    {
+      "cell_id": "generator_1pct",
+      "model_id": "ph-portable-generator",
+      "short": "generator",
+      "class": "hard-surface",
+      "budget_label": "1%",
+      "budget_tris": 300,
+      "default_decimate_reward": 0.0,
+      "best_hand_reward": 0.666798,
+      "direct_search_reward": 0.745159,
+      "within_class_train_models": [
+        "crane-sdcc-building",
+        "ph-rusted-wheel-rim-01"
+      ],
+      "within_class_transfer_hash": "5be99e339ed745ad7f52a776",
+      "within_class_transfer_sig": "[weld=tol:1e-05] decimate.qem@budget(crease_deg=35.0,crease_weight=0.5,max_normal_turn_deg=120.0)",
+      "within_class_transfer_reward": 0.0,
+      "nearest2_train_models": [
+        "crane-sdcc-building",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "909b94dbcf9f507e175845b3",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@budget(crease_deg=60.0,crease_weight=2.0,max_normal_turn_deg=85.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "building_1pct",
+      "model_id": "crane-sdcc-building",
+      "short": "building",
+      "class": "hard-surface",
+      "budget_label": "1%",
+      "budget_tris": 395,
+      "default_decimate_reward": 0.0,
+      "best_hand_reward": 0.0,
+      "direct_search_reward": 0.0,
+      "within_class_train_models": [
+        "ph-portable-generator",
+        "ph-rusted-wheel-rim-01"
+      ],
+      "within_class_transfer_hash": "0e8a1894bbaf1543d73b3175",
+      "within_class_transfer_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.0,
+      "nearest2_train_models": [
+        "ph-portable-generator",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "0e8a1894bbaf1543d73b3175",
+      "nearest2_transfer_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "wheel_rim_1pct",
+      "model_id": "ph-rusted-wheel-rim-01",
+      "short": "wheel_rim",
+      "class": "hard-surface",
+      "budget_label": "1%",
+      "budget_tris": 300,
+      "default_decimate_reward": 0.0,
+      "best_hand_reward": 0.555667,
+      "direct_search_reward": 0.619098,
+      "within_class_train_models": [
+        "ph-portable-generator",
+        "crane-sdcc-building"
+      ],
+      "within_class_transfer_hash": "0e8a1894bbaf1543d73b3175",
+      "within_class_transfer_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.377188,
+      "nearest2_train_models": [
+        "ph-dead-tree-trunk",
+        "t10k-1483721-gopro-longboard-clamp"
+      ],
+      "nearest2_transfer_hash": "b6d56823c1085d8af355768b",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_4x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "tree_trunk_1pct",
+      "model_id": "ph-dead-tree-trunk",
+      "short": "tree_trunk",
+      "class": "photoscan",
+      "budget_label": "1%",
+      "budget_tris": 1018,
+      "default_decimate_reward": 0.625201,
+      "best_hand_reward": 0.789702,
+      "direct_search_reward": 0.813431,
+      "within_class_train_models": [
+        "si-helen-keller-bust"
+      ],
+      "within_class_transfer_hash": "043c4d00b90503953f532c01",
+      "within_class_transfer_sig": "[weld=exact] decimate.qem@intermediate_2x(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0) -> features.voting(angle_hi=75.0,angle_lo=45.0,rings=2) -> analysis.visibility(dirs=64) -> decimate.qem_vis@budget(crease_weight=25.0,max_normal_turn_deg=85.0,min_angle_deg=0.0,vis_high=0.25)",
+      "within_class_transfer_reward": 0.812771,
+      "nearest2_train_models": [
+        "t10k-1483721-gopro-longboard-clamp",
+        "crane-blub"
+      ],
+      "nearest2_transfer_hash": "b6d56823c1085d8af355768b",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_4x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.776424,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.712405
+    },
+    {
+      "cell_id": "keller_bust_1pct",
+      "model_id": "si-helen-keller-bust",
+      "short": "keller_bust",
+      "class": "photoscan",
+      "budget_label": "1%",
+      "budget_tris": 1500,
+      "default_decimate_reward": 0.64271,
+      "best_hand_reward": 0.762282,
+      "direct_search_reward": 0.788725,
+      "within_class_train_models": [
+        "ph-dead-tree-trunk"
+      ],
+      "within_class_transfer_hash": "7bbede0fe7aeca981a646b67",
+      "within_class_transfer_sig": "[weld=exact] features.dihedral(angle_deg=179.0) -> decimate.qem@intermediate_4x(crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.768163,
+      "nearest2_train_models": [
+        "arena-trellis-sweatshirt",
+        "ph-anthurium-botany-01"
+      ],
+      "nearest2_transfer_hash": "d91c229e3c7f9c665aabd8c5",
+      "nearest2_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.740496,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.726287
+    },
+    {
+      "cell_id": "blub_1pct",
+      "model_id": "crane-blub",
+      "short": "blub",
+      "class": "organic",
+      "budget_label": "1%",
+      "budget_tris": 300,
+      "default_decimate_reward": 0.635334,
+      "best_hand_reward": 0.697274,
+      "direct_search_reward": 0.697033,
+      "within_class_train_models": [
+        "arena-trellis-sweatshirt"
+      ],
+      "within_class_transfer_hash": "d91c229e3c7f9c665aabd8c5",
+      "within_class_transfer_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.690941,
+      "nearest2_train_models": [
+        "t10k-1483721-gopro-longboard-clamp",
+        "ph-dead-tree-trunk"
+      ],
+      "nearest2_transfer_hash": "b6d56823c1085d8af355768b",
+      "nearest2_transfer_sig": "[weld=exact] decimate.qem@intermediate_4x(crease_deg=35.0,crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.681719,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.653074
+    },
+    {
+      "cell_id": "sweatshirt_1pct",
+      "model_id": "arena-trellis-sweatshirt",
+      "short": "sweatshirt",
+      "class": "organic",
+      "budget_label": "1%",
+      "budget_tris": 508,
+      "default_decimate_reward": 0.619628,
+      "best_hand_reward": 0.705824,
+      "direct_search_reward": 0.721255,
+      "within_class_train_models": [
+        "crane-blub"
+      ],
+      "within_class_transfer_hash": "7bbede0fe7aeca981a646b67",
+      "within_class_transfer_sig": "[weld=exact] features.dihedral(angle_deg=179.0) -> decimate.qem@intermediate_4x(crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "within_class_transfer_reward": 0.662652,
+      "nearest2_train_models": [
+        "si-helen-keller-bust",
+        "khr-flight-helmet"
+      ],
+      "nearest2_transfer_hash": "c54c060ef23e0530790aeefd",
+      "nearest2_transfer_sig": "[weld=tol:0.0001] features.dihedral(angle_deg=179.0) -> remesh.tri@budget(guarded=True,iterations=6,max_normal_turn_deg=90.0,min_angle_deg=3.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.683356
+    },
+    {
+      "cell_id": "anthurium_1pct",
+      "model_id": "ph-anthurium-botany-01",
+      "short": "anthurium",
+      "class": "thin-sheet",
+      "budget_label": "1%",
+      "budget_tris": 672,
+      "default_decimate_reward": 0.575691,
+      "best_hand_reward": 0.714337,
+      "direct_search_reward": 0.714337,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "ph-portable-generator",
+        "si-helen-keller-bust"
+      ],
+      "nearest2_transfer_hash": "0e8a1894bbaf1543d73b3175",
+      "nearest2_transfer_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "0e8a1894bbaf1543d73b3175",
+      "global_lomo_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "flight_helmet_1pct",
+      "model_id": "khr-flight-helmet",
+      "short": "flight_helmet",
+      "class": "multi-part-hidden",
+      "budget_label": "1%",
+      "budget_tris": 947,
+      "default_decimate_reward": 0.0,
+      "best_hand_reward": 0.497228,
+      "direct_search_reward": 0.523841,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "arena-trellis-sweatshirt",
+        "ph-portable-generator"
+      ],
+      "nearest2_transfer_hash": "0e8a1894bbaf1543d73b3175",
+      "nearest2_transfer_sig": "[weld=exact] clean.t210(passes=2,seal=True,strip=True,strip_max_tris=256) -> decimate.qem@budget(crease_deg=179.0,crease_weight=200.0,max_normal_turn_deg=60.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "8cdb826d36458cb14c574aad",
+      "global_lomo_sig": "[weld=exact] analysis.visibility(dirs=32) -> decimate.qem_vis@budget(crease_deg=45.0,crease_weight=25.0,max_normal_turn_deg=90.0,w_floor=0.05)",
+      "global_lomo_reward": 0.0
+    },
+    {
+      "cell_id": "gopro_clamp_1pct",
+      "model_id": "t10k-1483721-gopro-longboard-clamp",
+      "short": "gopro_clamp",
+      "class": "cad",
+      "budget_label": "1%",
+      "budget_tris": 474,
+      "default_decimate_reward": 0.643535,
+      "best_hand_reward": 0.664498,
+      "direct_search_reward": 0.664433,
+      "within_class_train_models": [],
+      "within_class_transfer_hash": null,
+      "within_class_transfer_sig": "",
+      "within_class_transfer_reward": null,
+      "nearest2_train_models": [
+        "crane-blub",
+        "ph-dead-tree-trunk"
+      ],
+      "nearest2_transfer_hash": "7bbede0fe7aeca981a646b67",
+      "nearest2_transfer_sig": "[weld=exact] features.dihedral(angle_deg=179.0) -> decimate.qem@intermediate_4x(crease_weight=100.0,max_normal_turn_deg=60.0,min_angle_deg=0.0) -> decimate.qem@budget(crease_deg=60.0,crease_weight=0.5,max_normal_turn_deg=90.0,min_angle_deg=0.0)",
+      "nearest2_transfer_reward": 0.0,
+      "global_lomo_hash": "5be99e339ed745ad7f52a776",
+      "global_lomo_sig": "[weld=tol:1e-05] decimate.qem@budget(crease_deg=35.0,crease_weight=0.5,max_normal_turn_deg=120.0)",
+      "global_lomo_reward": 0.0
+    }
+  ],
+  "review_r3_and_s3v": "Review R3 + FYM-S3/S3v tip re-measurement: novel_recipes_saved=14 (found-10 duplicates game:qem_zero_crease); multi-stage exports instantiated per (budget, input_tris) via scripts/search/export_contract.py (18/18 reproducible own-cell runs byte-identical and exact to stored M1 reward; found-16 not_reproducible on main); under M2+S3 guards + audit 14/19 pass M2+S3 and 10/20 are clean (5 clean wins vs best hand, 10 clean wins vs builtin:decimate); static routing still has no consumer / selection rule on main (candidate #1 mean M1 R 0.4786 post-A11 vs 0.4747 pre-A11 and 0.4731 decimate; before the fixes see review_r3)."
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# FYM-STR11: put this directory FIRST in PATH only for children of a process that already HOLDS the machine's blender
+# slot. Their own `orch-res run blender -- cmd` (bake.py, make_lods.py) then just runs cmd: the slot is single, so
+# asking again would deadlock, and the time limits inside measure work, not waiting. Anything else goes to the real one.
+if [ "${1:-}" = run ] && [ "${2:-}" = blender ]; then
+  shift 2; [ "${1:-}" = -w ] && shift 2; [ "${1:-}" = -- ] && shift
+  exec "$@"
+fi
+here=$(dirname "$(readlink -f "$0")")
+IFS=:
+for d in $PATH; do
+  [ -x "$d/orch-res" ] && [ "$(readlink -f "$d")" != "$here" ] && exec "$d/orch-res" "$@"
+done
+echo "lease_held/orch-res: no other orch-res on PATH" >&2
+exit 127

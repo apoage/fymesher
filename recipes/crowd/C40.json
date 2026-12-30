@@ -1,0 +1,54 @@
+{
+  "recipe": 1,
+  "id": "crowd-C40-camera-locked-visibility-weights",
+  "doc": "Crowd C40: top-down / isometric / fixed-camera assets: visibility-WEIGHTED QEM over a top hemisphere (cone z,90 deg; tilt <= 45 deg) instead of hard culling, so undersides that shadows/reflections see keep surface (w_floor keeps near-hidden faces ranked last)",
+  "budget": {
+    "tris": 400,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64,
+        "views": {
+          "kind": "cone",
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "half_angle_deg": 90.0
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "w_floor": 0.05,
+        "vis_low": 0.0,
+        "vis_high": 1.0,
+        "crease_deg": 35.0,
+        "crease_weight": 100.0
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

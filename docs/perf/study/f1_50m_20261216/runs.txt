@@ -1,0 +1,23 @@
+== gen50 01:34:06 load: 10.52 16.03 21.85
+gen50 rc=0
+== m50_voxel_on 01:34:32 load: 11.29 15.77 21.61
+m50_voxel_on rc=0
+== m50_decimate_on 01:42:41 load: 31.92 27.68 24.50
+m50_decimate_on rc=0
+== m50_vis_auto 01:48:46 load: 9.91 15.95 20.35
+m50_vis_auto rc=0
+== gen20 01:59:12 load: 28.00 27.23 23.08
+gen20 rc=0
+== m20_voxel_off 01:59:34 load: 24.77 26.52 22.95
+m20_voxel_off rc=0
+== m20_voxel_on 02:01:44 load: 20.33 24.61 22.73
+m20_voxel_on rc=0
+== m20_decimate_off 02:03:09 load: 14.34 21.49 21.78
+m20_decimate_off rc=0
+== m20_decimate_on 02:08:14 load: 8.91 14.40 18.69
+m20_decimate_on rc=0
+== m20_vis_off 02:09:31 load: 9.06 13.25 17.95
+m20_vis_off rc=0
+== m20_vis_auto 02:15:38 load: 15.52 15.79 17.64
+m20_vis_auto rc=0
+done 02:17:57

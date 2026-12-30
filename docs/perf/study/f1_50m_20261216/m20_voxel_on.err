@@ -1,0 +1,24 @@
+note: pre-pass reduced 19699584 -> 3788496 faces (--prepass on, error bound 0.008723849728943786; see prepass in the JSON)
+	Command being timed: "timeout -s KILL 1800 prlimit --as=18000000000 fymesher-main-81beeaf voxel organic_20m.glb -o out/v20b.glb --faces 100000 --prepass on"
+	User time (seconds): 146.66
+	System time (seconds): 11.39
+	Percent of CPU this job got: 185%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:25.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1779028
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 4599289
+	Voluntary context switches: 4048
+	Involuntary context switches: 38009
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 3544
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "id": "spec-r04-deviation-targeted-automation",
+  "doc": "[R04] Simplygon deviation-targeted automation (max_dev = diam/px, dedupe unchanged LODs): decimate.qem(min_angle=2) -> metric.quality. Missing: error-bounded stop, conditional LOD dedupe (lane L9), trivial-mesh skip.",
+  "budget": {
+    "tris": 5000,
+    "screen": {
+      "height_px": 1000,
+      "fov_deg": 60.0,
+      "distance": 2.0,
+      "max_error_px": 1.0
+    }
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0,
+        "max_normal_turn_deg": 45.0,
+        "min_angle_deg": 2.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

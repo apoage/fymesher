@@ -1,0 +1,67 @@
+{
+  "recipe": 1,
+  "id": "game-multipart-coverage",
+  "doc": "FYM-MP1v: coverage-preserving multi-part QEM for low budgets (e.g. 1% on >100-part props). Drops hidden parts, lowers the crumb/component triangle floor from 6 to 3 (min_diag_edges 0.5) so visible secondary parts survive without closed-box hidden-area bloat or open-quad normal flips, and bounds stall normal turn to 60 deg (pass-1 45 deg, crease_weight 10, w_floor 0.05). EVIDENCE: see scripts/router/README.md and review FYM-MP1v",
+  "budget": {
+    "tris": 50000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "cull_hidden",
+      "module": "cull.hidden_components",
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "cull_crumbs",
+      "module": "cull.crumbs",
+      "params": {
+        "target_faces": "$budget.tris",
+        "min_component_tris": 3,
+        "min_diag_edges": 0.5
+      },
+      "inputs": {
+        "vis": "cull_hidden"
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "min_component_tris": 3,
+        "crease_weight": 10.0,
+        "max_normal_turn_deg": 45.0,
+        "stall_max_normal_turn_deg": 60.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "cull_crumbs"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

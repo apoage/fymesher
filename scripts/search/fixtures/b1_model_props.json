@@ -1,0 +1,112 @@
+{
+ "arena-trellis-sweatshirt": {
+  "boundary_edge_share": 0.0,
+  "class": "organic",
+  "components": 1,
+  "crease_35_share": 0.04433,
+  "euler": -48,
+  "hidden_area_share": 0.24617459283973764,
+  "short": "sweatshirt",
+  "tris": 50802,
+  "watertight": false
+ },
+ "crane-blub": {
+  "boundary_edge_share": 0.0,
+  "class": "organic",
+  "components": 1,
+  "crease_35_share": 0.006241,
+  "euler": 2,
+  "hidden_area_share": 0.0,
+  "short": "blub",
+  "tris": 14208,
+  "watertight": true
+ },
+ "crane-sdcc-building": {
+  "boundary_edge_share": 0.142494,
+  "class": "hard-surface",
+  "components": 210,
+  "crease_35_share": 0.386161,
+  "euler": 8,
+  "hidden_area_share": 0.24872393315292757,
+  "short": "building",
+  "tris": 39498,
+  "watertight": false
+ },
+ "khr-flight-helmet": {
+  "boundary_edge_share": 0.002081,
+  "class": "multi-part-hidden",
+  "components": 85,
+  "crease_35_share": 0.185599,
+  "euler": 52,
+  "hidden_area_share": 0.30681708566428695,
+  "short": "flight_helmet",
+  "tris": 94722,
+  "watertight": false
+ },
+ "ph-anthurium-botany-01": {
+  "boundary_edge_share": 0.055444,
+  "class": "thin-sheet",
+  "components": 43,
+  "crease_35_share": 0.140396,
+  "euler": 43,
+  "hidden_area_share": 0.00010220133488644653,
+  "short": "anthurium",
+  "tris": 67152,
+  "watertight": false
+ },
+ "ph-dead-tree-trunk": {
+  "boundary_edge_share": 0.0,
+  "class": "photoscan",
+  "components": 1,
+  "crease_35_share": 0.064472,
+  "euler": -1,
+  "hidden_area_share": 4.846762532809682e-05,
+  "short": "tree_trunk",
+  "tris": 101802,
+  "watertight": true
+ },
+ "ph-portable-generator": {
+  "boundary_edge_share": 0.074878,
+  "class": "hard-surface",
+  "components": 207,
+  "crease_35_share": 0.297373,
+  "euler": 117,
+  "hidden_area_share": 0.1345307446543607,
+  "short": "generator",
+  "tris": 26419,
+  "watertight": false
+ },
+ "ph-rusted-wheel-rim-01": {
+  "boundary_edge_share": 0.0,
+  "class": "hard-surface",
+  "components": 3,
+  "crease_35_share": 0.066058,
+  "euler": -40,
+  "hidden_area_share": 0.08777841662317351,
+  "short": "wheel_rim",
+  "tris": 16440,
+  "watertight": true
+ },
+ "si-helen-keller-bust": {
+  "boundary_edge_share": 0.002348,
+  "class": "photoscan",
+  "components": 1,
+  "crease_35_share": 0.034657,
+  "euler": -27,
+  "hidden_area_share": 5.51900711908214e-05,
+  "short": "keller_bust",
+  "tris": 149999,
+  "watertight": false
+ },
+ "t10k-1483721-gopro-longboard-clamp": {
+  "boundary_edge_share": 0.0,
+  "class": "cad",
+  "components": 1,
+  "crease_35_share": 0.024259,
+  "euler": -8,
+  "hidden_area_share": 0.005364137775735211,
+  "short": "gopro_clamp",
+  "tris": 47432,
+  "watertight": true
+ }
+}

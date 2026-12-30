@@ -1,0 +1,73 @@
+Native high-to-low surface baker (MikkTSpace tangents, uniform or surveyed BVH cage, CPU + vendor-neutral WebGPU stage): writes PNG maps (8 / 16 bit), low_baked.glb and bake_report.json into --out
+
+Usage: fymesher bake [OPTIONS] --high <HIGH> --low <LOW>
+
+Options:
+      --high <HIGH>
+          High-poly source mesh (.obj, .glb, .gltf, .ply)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --low <LOW>
+          Low-poly target mesh carrying UVs (.obj, .glb, .gltf, .ply)
+  -o, --out <OUT>
+          Output directory for baked PNG maps, low_baked.glb, and bake_report.json (required unless --probe-only)
+      --maps <MAPS>
+          Comma-separated maps to bake: normal,height,color,basecolor,position,id,ao,bent_normal,thickness,curvature,metalrough,emission [default: normal,height,color]
+      --size <SIZE>
+          Map resolution in texels (16..=16384) [default: 1024]
+      --tile-size <TILE_SIZE>
+          Tile edge in texels for bounded-memory tiled baking (32..=4096) [default: 512]
+      --margin-px <MARGIN_PX>
+          8-neighbour gutter dilation width in texels (0..=256; default 16 at --size >= 1024 = mip-4 safe, else 8 = mip-3 safe)
+      --supersample <SUPERSAMPLE>
+          Supersampling grid edge per texel: 1 (1x1), 2 (2x2 RGSS), or 4 (4x4) [default: 2]
+      --rays <RAYS>
+          Hemisphere rays per subsample for ao, bent_normal, and thickness (1..=1024) [default: 64]
+      --seed <SEED>
+          Deterministic PRNG seed for stratified hemisphere rays [default: 42]
+      --normal-y <NORMAL_Y>
+          Tangent-space normal green-channel convention: opengl (+Y) or directx (-Y) [default: opengl] [possible values: opengl, directx]
+      --bit-depth <BIT_DEPTH>
+          Output PNG bit depth: auto (16-bit height/position, 8-bit others), 8, or 16 [default: auto] [possible values: auto, 8, 16]
+      --cage <CAGE>
+          Cage offset mode: auto (2% of high bbox diagonal, default), survey (per-vertex BVH signed-distance survey), or a distance >= 0 [default: auto]
+      --max-distance <MAX_DISTANCE>
+          Maximum cage / correspondence ray / closest-point fallback distance in mesh units (> 0)
+      --ao-distance <AO_DISTANCE>
+          Maximum occlusion ray distance for ao and bent_normal in mesh units (> 0; default 10% of high bbox diagonal)
+      --thickness-distance <THICKNESS_DISTANCE>
+          Maximum inward cone distance for thickness in mesh units (> 0; default 25% of high bbox diagonal)
+      --backface-cos <BACKFACE_COS>
+          Minimum dot(n_high, n_low) accepted for correspondence hits (-1..=1; rejects opposing thin inner walls) [default: -0.25]
+      --no-closest-fallback
+          Disable oriented closest-point fallback when cage rays miss
+      --auto-unwrap
+          Automatically UV-unwrap the low mesh (`fymesher uv`) only when it has no UV layer; to replace existing or tiled UVs outside [0, 1], run `fymesher uv` on the low mesh first
+      --orm
+          Pack R = AO, G = Roughness, B = Metallic into orm.png (requires ao and metalrough in --maps)
+      --force-textures
+          Write metallicRoughness.png and emission.png even when hit texels are constant (<= 1 8-bit step)
+      --double-sided <DOUBLE_SIDED>
+          doubleSided of the low_baked.glb material: auto (default: single-sided only when every high material is single-sided), on (always double-sided) or off (always single-sided) [possible values: auto, on, off]
+      --no-glb
+          Skip writing low_baked.glb alongside the baked PNG maps
+      --match-by-name
+          Match `_low` / `_high` (and `-low` / `-high`, `.001`) part names between --low and --high to prevent cross-part bleed
+      --udim
+          Bake occupied UDIM tiles (1001..1100) into `<map>.<UDIM>.png`
+      --height-range <HEIGHT_RANGE>
+          --udim height normalisation: global (one scale for every tile, default) or tile (each tile its own scale; read maps.height.tiles in bake_report.json) [possible values: global, tile]
+      --probe-only
+          Run fast in-process per-face residual probe only (no UVs required on --low, no PNG images written)
+      --backend <BACKEND>
+          Ray execution backend: auto, cpu (authoritative), or gpu (WebGPU compute with automatic 1-line CPU fallback) [default: auto] [possible values: auto, cpu, gpu]
+      --params <PARAMS>
+          Optional BakeParams JSON object. A flag overrides the matching JSON field only when it differs from its default (maps, size, tile-size, supersample, rays, seed, normal-y, bit-depth, cage, backface-cos, backend) or has no default (margin-px, max-distance, ao-distance, thickness-distance, height-range, double-sided); passing a default value keeps the JSON value. Switch flags (--no-closest-fallback, --auto-unwrap, --orm, --force-textures, --no-glb, ...) only apply when given
+      --allow-open
+          Accept a low_baked.glb that breaks the WATERTIGHT RULE (closed --low, open output): exit 0 instead of 3 (the `watertight_check` fields still say so). The baker never changes the mesh; this guards the GLB writer
+  -h, --help
+          Print help
+
+Example:
+  fymesher bake --high high.glb --low low.glb -o maps_out --maps normal,height,color --size 2048
+  fymesher bake --high high.glb --low low.glb -o maps_out --maps basecolor,normal,ao,metalrough,emission --orm

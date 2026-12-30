@@ -1,0 +1,13 @@
+# Python dev environment for fymesher (pins = the versions the tests were run with; CPU jaxlib only).
+# Recreate: uv venv --python 3.12 --python-preference only-managed .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt
+jax[cpu]==0.12.1
+jaxlib==0.12.1
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.2
+pytest==9.2.0
+pytest-xdist==3.9.0
+maturin==1.16.0
+mcp==2.3.0
+manifold3d==4.0.0  # exact boolean unions in scripts/structure (function-search lane); Apache-2.0; cp312 x86_64 wheel sha256 a254da59383757433c932aada68a3b016495678eeb86d428f287189fefbc6db4; owner decision 14, 2026-12-26
+-e python/jax_fields

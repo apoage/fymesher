@@ -1,0 +1,10 @@
+{
+  "recipe": 1,
+  "id": "clean",
+  "doc": "T210 double-shell and non-manifold clean (legacy `fymesher clean`)",
+  "load": { "weld": { "mode": "raw" } },
+  "steps": [
+    { "do": "run", "id": "clean", "module": "clean.t210" },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

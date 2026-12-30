@@ -1,0 +1,36 @@
+Read-only defect report: components (all, classified), non-manifold edges (faces per edge, clusters), boundary loops, duplicate / degenerate faces, T-junctions, orientation, double walls, self-intersections (opt-in), attributes and a verdict with the cleanup commands that address each finding
+
+Usage: fymesher diagnose [OPTIONS] <INPUT>
+
+Arguments:
+  <INPUT>  Input mesh (.obj, .glb, .gltf, .ply); only read, never written
+
+Options:
+      --json <JSON>
+          Also write the JSON report to this file (stdout always gets it)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --mark <MARK>
+          Write a .glb of only the defect neighbourhoods (the defect faces plus 2 vertex rings), one material and vertex colour per defect class
+      --mark-max-faces <MARK_MAX_FACES>
+          Face cap of the --mark file: half for the defect faces (shared between the classes, spread over their clusters), the rest for the rings; `mark.truncated` names shown / total per class [default: 300000]
+      --max-list <MAX_LIST>
+          Worst items listed per section (clusters, loops, T-junctions, zero-area faces); components are always listed in full [default: 20]
+      --weld <WELD>
+          Weld vertices closer than this (mesh units) before analysis, as `info --weld`. <=0: exact duplicates only [default: 0]
+      --debris-area <DEBRIS_AREA>
+          A closed component with less than this share of the total area is debris [default: 0.001]
+      --self-intersections
+          Count intersecting face pairs (BVH broad phase + Moller 1997 triangle test); off by default (slower)
+      --visibility
+          Run the visibility pass (64 view directions): fully hidden components and the non-manifold edges on hidden layers; off by default (slower)
+      --uv-overlaps
+          Check the input's first UV set for overlapping triangles; off by default (mirrored atlases overlap on purpose)
+  -h, --help
+          Print help
+
+Exit 0 with findings, 2 when the input cannot be read. The input is never written.
+
+Example:
+  fymesher diagnose scan.glb --json report.json --mark defects.glb
+  fymesher diagnose scan.glb --self-intersections --visibility

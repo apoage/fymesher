@@ -1,0 +1,42 @@
+fymesher-mikk — Third-Party Provenance & Licence Notices
+========================================================
+
+This crate vendors and adapts `mikktspace` v0.3.0 (`https://github.com/gltf-rs/mikktspace`,
+dual-licensed under `MIT OR Apache-2.0`; verbatim licence texts in `LICENSE-MIT` and
+`LICENSE-APACHE`), which is a Rust translation and adaptation of Morten S. Mikkelsen's
+2011 C reference implementation of MikkTSpace (`mikktspace.h` / `mikktspace.c`).
+
+Altered-source notice (clause 2 of Morten S. Mikkelsen's licence below):
+`src/lib.rs`, `src/vec.rs`, and `src/generated.rs` have been altered for `fymesher` to
+replace external `glam` / `nalgebra` feature-gated types with an internal minimal `Vec3`
+type (`src/vec.rs`, zero external crate dependencies), add `compute_tri_tangents`, and
+silence Clippy lints on transpiled C idioms while keeping the tangent-space algorithm
+and numeric operations unchanged.
+
+1. Morten S. Mikkelsen (original C algorithm, 2011, zlib-style permissive licence):
+-----------------------------------------------------------------------------------
+Copyright (C) 2011 by Morten S. Mikkelsen
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+claim that you wrote the original software. If you use this software
+in a product, an acknowledgment in the product documentation would be
+appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+2. The mikktspace Library Developers (`gltf-rs/mikktspace` v0.3.0, MIT OR Apache-2.0):
+--------------------------------------------------------------------------------------
+Copyright (c) 2017 The mikktspace Library Developers
+Licensed under either of Apache License, Version 2.0 (see `LICENSE-APACHE`) or
+MIT license (see `LICENSE-MIT`) at your option.

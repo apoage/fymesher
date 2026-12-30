@@ -1,0 +1,21 @@
+Project CLI releases and the Blender extension are distributed under the GNU
+General Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later; LICENSE-GPL), without warranty. The same applies to any
+wheel linking the GPL backend. The current core-only wheel does not link it.
+
+Unless otherwise noted, our source and the core-only wheel are available under either of
+
+  * Apache License, Version 2.0 (LICENSE-APACHE)
+  * MIT License (LICENSE-MIT)
+
+at your option. SPDX-License-Identifier: MIT OR Apache-2.0
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this work
+shall be dual licensed as above, without any additional terms or conditions.
+
+Distribution decision and source exceptions: docs/LICENSE_DECISION.md.
+Exception by crate: crates/fymesher-quadwild is GPL-3.0-or-later (its own LICENSE; upstream notices in its THIRD_PARTY.md
+and LICENSES/). Builds that link it (the default fymesher CLI) are distributed under GPL-3.0-or-later;
+`--no-default-features` omits it, allowing independent permissive builds.
+Third-party notices: THIRD_PARTY.md (root; methods shared with permissive upstreams) and
+crates/fymesher-quadwild/THIRD_PARTY.md (ported GPL / MIT code).

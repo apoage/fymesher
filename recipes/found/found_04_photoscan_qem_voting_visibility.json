@@ -1,0 +1,71 @@
+{
+  "recipe": 1,
+  "id": "found-04-photoscan-qem-voting-visibility",
+  "doc": "FYM-M1 search-found recipe (photoscan; won 1 cell(s): keller_bust_1pct) [intermediate targets are for budget 2000; instantiate per cell with scripts/search/export_contract.py (see recipes/found/export_contract.json)]",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "max_normal_turn_deg": 90.0,
+        "min_angle_deg": 0.0,
+        "target_faces": 4000
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "features.voting",
+      "params": {
+        "angle_hi": 75.0,
+        "angle_lo": 45.0,
+        "rings": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "s2",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "s3",
+      "module": "decimate.qem_vis",
+      "params": {
+        "crease_weight": 25.0,
+        "max_normal_turn_deg": 85.0,
+        "min_angle_deg": 0.0,
+        "vis_high": 0.25,
+        "vis_low": 0.02,
+        "w_floor": 0.05,
+        "target_faces": "$budget.tris"
+      },
+      "inputs": {
+        "vis": "s2",
+        "creases": "s1"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

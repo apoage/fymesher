@@ -1,0 +1,16 @@
+('M1 rest-edge (non-manifold) check off', 'KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 9.68s)')
+('M2 surface-deviation check off', 'KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 10.98s)')
+('M3 systematic-error line ignored', 'KILLED (rc 1: 2 failed, 8 passed, 3 deselected in 10.85s)')
+('M4 hole fill ignores the surface test', 'KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 12.50s)')
+('M5 strip triangle wound the wrong way', 'KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 14.49s)')
+('M6 boundary-identity check off', 'KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 13.08s)')
+('M7 run.py always partial (default not identical)', 'KILLED (rc 1: 1 failed, 12 deselected in 142.16s (0:02:22))')
+('M8 the cook ignores the redraw', 'KILLED (rc 1: 1 failed, 12 deselected in 68.44s (0:01:08))')
+| M1 rest-edge (non-manifold) check off | KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 9.68s) |
+| M2 surface-deviation check off | KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 10.98s) |
+| M3 systematic-error line ignored | KILLED (rc 1: 2 failed, 8 passed, 3 deselected in 10.85s) |
+| M4 hole fill ignores the surface test | KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 12.50s) |
+| M5 strip triangle wound the wrong way | KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 14.49s) |
+| M6 boundary-identity check off | KILLED (rc 1: 1 failed, 9 passed, 3 deselected in 13.08s) |
+| M7 run.py always partial (default not identical) | KILLED (rc 1: 1 failed, 12 deselected in 142.16s (0:02:22)) |
+| M8 the cook ignores the redraw | KILLED (rc 1: 1 failed, 12 deselected in 68.44s (0:01:08)) |

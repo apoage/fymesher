@@ -1,0 +1,10 @@
+{
+  "schema": "fymesher.degrader_models/1",
+  "models": [
+    {
+      "id": "example-generated-mesh",
+      "provenance": "generated",
+      "path": "raw/example-generated-mesh/mesh.glb"
+    }
+  ]
+}

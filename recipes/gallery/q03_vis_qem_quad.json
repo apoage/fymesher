@@ -1,0 +1,63 @@
+{
+  "recipe": 1,
+  "id": "q03-vis-qem-quad",
+  "doc": "Visibility-weighted QEM pre-reduction (48k, w_floor=0.05) straight into route A (as_is work copy, source refit)",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 48000,
+        "crease_deg": 35.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "work_mode": "as_is",
+        "high_ref": "source",
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.15,
+          "pair_fold_deg": 55.0
+        },
+        "relax_iters": 6
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

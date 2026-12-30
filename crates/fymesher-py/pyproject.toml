@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "fymesher"
+description = "fymesher Python bindings (core only, no GPL route-B backend)"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+dynamic = ["version"]
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+module-name = "fymesher"

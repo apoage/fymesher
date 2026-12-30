@@ -1,0 +1,4469 @@
+{
+ "propA": {
+  "input": "A.200k.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 80.25,
+  "peak_rss_mb": 686.9,
+  "status": "ok",
+  "why": "explained visible share 0.0463 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.046274,
+    "loss_h": 0.303513,
+    "bias_h": 0.207782
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.02496,
+    "loss_h": 0.52742,
+    "bias_h": 0.442075
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0463,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0076675089494374175,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.6431600734511801,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.009529414916437183,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.6536280069347115,
+     "tris": 1634
+    },
+    "plain_stalls_at": 1634,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.005700732022468226,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7588596916958807,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.005701265402788334,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7588596916958807,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9999064452744392,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 5,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.001234202205298046,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9386119660094375,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0012341837541419163,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9386119660094375,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 1.0000149500883218,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "propB": {
+  "input": "B.200k.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 90.99,
+  "peak_rss_mb": 576.4,
+  "status": "ok",
+  "why": "explained visible share 0.2267 >= 0.05 over 11 accepted region(s)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.002947,
+    "loss_h": 0.020509,
+    "bias_h": 0.021589
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.013172,
+    "loss_h": 0.190495,
+    "bias_h": 0.127873
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.003514,
+    "loss_h": 0.014223,
+    "bias_h": 0.005545
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.048073,
+    "loss_h": 0.08507,
+    "bias_h": 0.050562
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.016646,
+    "loss_h": 0.060247,
+    "bias_h": 0.046887
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.018801,
+    "loss_h": 0.035355,
+    "bias_h": 0.033257
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.046156,
+    "loss_h": 0.096897,
+    "bias_h": 0.10301
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.004655,
+    "loss_h": 0.017477,
+    "bias_h": 0.007665
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.018532,
+    "loss_h": 0.057556,
+    "bias_h": 0.037829
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.007033,
+    "loss_h": 0.405904,
+    "bias_h": 0.403407
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.016674,
+    "loss_h": 0.088893,
+    "bias_h": 0.075818
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.037496,
+    "loss_h": 0.085166,
+    "bias_h": 0.056938
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.2267,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 494,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 5,
+    "cooks": [
+     [
+      500,
+      500,
+      494
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.008197828856715127,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7247262817490993,
+     "tris": 494
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.011634311941790956,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7509143986705382,
+     "tris": 5518
+    },
+    "plain_stalls_at": 5518,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.008054904656093846,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7285839882996805,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.0177437482780325,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 27,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1998
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.003927323500496746,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8460320987732737,
+     "tris": 1998
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.011634311941790956,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7509143986705382,
+     "tris": 5518
+    },
+    "plain_stalls_at": 5518,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0039306976844358955,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8460320987732737,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 0.9991415814163197,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 14,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7998
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0031468067977536308,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9077096981792441,
+     "tris": 7998
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0031469851409379004,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9077954238036025,
+     "tris": 7998
+    },
+    "ratio_partial_over_plain": 0.9999433288762792,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      7998,
+      0.0031469851409379004
+     ],
+     [
+      4799,
+      0.011634311941790956
+     ],
+     [
+      6398,
+      0.005372699046054664
+     ],
+     [
+      9998,
+      0.001979457974369279
+     ],
+     [
+      12797,
+      0.001302177163836171
+     ]
+    ],
+    "plain_faces_for_same_error": 7998.218212303261,
+    "faces_saved": 0.21821230326077057,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0031459610009728274,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9077096981792441,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 1.0002688516420075,
+    "vs_whole": "tie"
+   }
+  ],
+  "done": true
+ },
+ "trellis_bowl": {
+  "input": "a_bowl.glb",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 85.48,
+  "peak_rss_mb": 648.7,
+  "status": "ok",
+  "why": "explained visible share 0.0000 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.547468,
+    "loss_h": 0.345007,
+    "bias_h": 0.148738
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.206898,
+    "loss_h": 0.400817,
+    "bias_h": 0.110701
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.092952,
+    "loss_h": 0.292608,
+    "bias_h": 0.308944
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.043412,
+    "loss_h": 0.166473,
+    "bias_h": 0.103486
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.048014,
+    "loss_h": 0.529353,
+    "bias_h": 0.523307
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.01155,
+    "loss_h": 0.103906,
+    "bias_h": 0.087655
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.024906,
+    "loss_h": 0.249527,
+    "bias_h": 0.136999
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0012755167327406934,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.993271526305657,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.001275517764017352,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.993271526305657,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.9999991914838916,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 500,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00023036595212661313,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9981245765984816,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.000230366129649867,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9981245765984816,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9999992293864808,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 2.8461260752428896e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9996394155541565,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 2.846118533613413e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9996394155541565,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 1.0000026497945844,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "trellis2_bowl": {
+  "input": "a_bowl.glb",
+  "prepared": true,
+  "rc": 0,
+  "seconds": 56.76,
+  "peak_rss_mb": 376.4,
+  "status": "ok",
+  "why": "explained visible share 0.0129 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.008743,
+    "loss_h": 0.653373,
+    "bias_h": 0.369405
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.007769,
+    "loss_h": 0.687006,
+    "bias_h": 0.465158
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.000684,
+    "loss_h": 0.546569,
+    "bias_h": 0.451369
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.000951,
+    "loss_h": 0.556349,
+    "bias_h": 0.402281
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.058323,
+    "loss_h": 0.680291,
+    "bias_h": 0.458809
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.161048,
+    "loss_h": 0.560855,
+    "bias_h": 0.413398
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.046587,
+    "loss_h": 0.622932,
+    "bias_h": 0.466064
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.081129,
+    "loss_h": 0.621045,
+    "bias_h": 0.476009
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.002693,
+    "loss_h": 0.671877,
+    "bias_h": 0.587358
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.012936,
+    "loss_h": 0.112551,
+    "bias_h": 0.08786
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.03885,
+    "loss_h": 0.475023,
+    "bias_h": 0.445131
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.032612,
+    "loss_h": 0.555942,
+    "bias_h": 0.550087
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0129,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0023891480205711826,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9800373145950099,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.002410297302041144,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9798003216573016,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.991225446980316,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 500,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 4,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00055507875830616,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9957672362101829,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.000558547276344174,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9957619123966912,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9937901084027906,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 6,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7998
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 9.015955914367319e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9990982066985831,
+     "tris": 7998
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 8.933644851254109e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9990987602269946,
+     "tris": 7998
+    },
+    "ratio_partial_over_plain": 1.0092136036840165,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      7998,
+      8.933644851254109e-05
+     ],
+     [
+      4799,
+      0.000176537018612928
+     ],
+     [
+      6398,
+      0.00012098595395970383
+     ],
+     [
+      9998,
+      6.71449640498048e-05
+     ],
+     [
+      12797,
+      5.083260744704959e-05
+     ]
+    ],
+    "plain_faces_for_same_error": 7944.193252257776,
+    "faces_saved": -53.806747742223706,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 8.927130508273468e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9990982066985831,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 1.0099500512523627,
+    "vs_whole": "tie"
+   }
+  ],
+  "done": true
+ },
+ "hi3dgen_bowl": {
+  "input": "a_bowl.glb",
+  "prepared": true,
+  "rc": 0,
+  "seconds": 69.46,
+  "peak_rss_mb": 381.1,
+  "status": "ok",
+  "why": "explained visible share 0.0247 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.624731,
+    "loss_h": 0.419706,
+    "bias_h": 0.248788
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.191592,
+    "loss_h": 0.437081,
+    "bias_h": 0.240368
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.013776,
+    "loss_h": 0.03329,
+    "bias_h": 0.017583
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.052515,
+    "loss_h": 0.48428,
+    "bias_h": 0.467671
+   },
+   {
+    "term": "cone",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.010953,
+    "loss_h": 0.333586,
+    "bias_h": 0.234882
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0247,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 498,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      500,
+      500,
+      498
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0017398370813375245,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9891523763980421,
+     "tris": 498
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0017437849924552794,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9891523763980421,
+     "tris": 498
+    },
+    "ratio_partial_over_plain": 0.9977360103826813,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      498,
+      0.0017437849924552794
+     ],
+     [
+      299,
+      0.002934884057636829
+     ],
+     [
+      398,
+      0.0021739313423262013
+     ],
+     [
+      622,
+      0.0014021702424059646
+     ],
+     [
+      797,
+      0.0010234778219114827
+     ]
+    ],
+    "plain_faces_for_same_error": 499.15235324212523,
+    "faces_saved": 1.1523532421252298,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.001739611308674685,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9891523763980421,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.0001297833957008,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 4,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00039526497829204046,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9970401252957553,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00039526506176402624,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9970401252957553,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9999997888202276,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 8.681719397387619e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9993034016030641,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 8.681720108796099e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9993034016030641,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9999999180567364,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "hi3dgen_harp": {
+  "input": "an_ornate_gold_harp.glb",
+  "prepared": true,
+  "rc": 10,
+  "seconds": 73.09,
+  "peak_rss_mb": 537.0,
+  "status": "declined",
+  "why": "level 500: the residual cannot be cooked to 500 triangles: decimate: 561 tris, 3 boundary edges (rejected); voxel: 604 tris, 0 boundary edges (rejected)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.088347,
+    "loss_h": 0.052161,
+    "bias_h": 0.038162
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.00022,
+    "loss_h": 0.069539,
+    "bias_h": 0.070003
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.071028,
+    "loss_h": 0.601544,
+    "bias_h": 0.499665
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.050836,
+    "loss_h": 0.516704,
+    "bias_h": 0.530257
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.064078,
+    "loss_h": 0.462719,
+    "bias_h": 0.466674
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.023192,
+    "loss_h": 0.201926,
+    "bias_h": 0.194161
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.050425,
+    "loss_h": 0.332738,
+    "bias_h": 0.332602
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.046921,
+    "loss_h": 0.694012,
+    "bias_h": 0.525833
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.035644,
+    "loss_h": 0.338499,
+    "bias_h": 0.364782
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.025865,
+    "loss_h": 0.283728,
+    "bias_h": 0.311348
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.001228,
+    "loss_h": 0.491334,
+    "bias_h": 0.409448
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.000183,
+    "loss_h": 0.40531,
+    "bias_h": 0.404173
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.1118,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "declined",
+    "tris": 0,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "result": "partial gave no mesh"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1999,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 3,
+    "cooks": [
+     [
+      2000,
+      1999,
+      1999
+     ]
+    ],
+    "result": "partial gave no mesh"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7999,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 14,
+    "cooks": [
+     [
+      8000,
+      7999,
+      7999
+     ]
+    ],
+    "result": "partial gave no mesh"
+   }
+  ],
+  "done": true
+ },
+ "triposg_fox": {
+  "input": "a_fox.glb",
+  "prepared": true,
+  "rc": 0,
+  "seconds": 93.1,
+  "peak_rss_mb": 529.2,
+  "status": "ok",
+  "why": "explained visible share 0.0000 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.069138,
+    "loss_h": 0.737603,
+    "bias_h": 0.416333
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.046714,
+    "loss_h": 0.590153,
+    "bias_h": 0.339744
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.040253,
+    "loss_h": 0.55731,
+    "bias_h": 0.401027
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.037699,
+    "loss_h": 0.586,
+    "bias_h": 0.351532
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.040793,
+    "loss_h": 0.589055,
+    "bias_h": 0.291403
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.031285,
+    "loss_h": 0.577768,
+    "bias_h": 0.443617
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.021661,
+    "loss_h": 0.578726,
+    "bias_h": 0.34568
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.023333,
+    "loss_h": 0.642921,
+    "bias_h": 0.485668
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.025583,
+    "loss_h": 0.681997,
+    "bias_h": 0.476657
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.021214,
+    "loss_h": 0.509365,
+    "bias_h": 0.374818
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.01705,
+    "loss_h": 0.632543,
+    "bias_h": 0.412033
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.013876,
+    "loss_h": 0.588684,
+    "bias_h": 0.483438
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0041901357341784995,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9361200027818087,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.004302065597741214,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9357027180026285,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.973982297336079,
+    "result": "win",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 500,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.001272211238681178,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9809109466253325,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0012815874522855114,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9808218674934228,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9926839065195181,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00039460370018963077,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.994129662030361,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00039759499706527624,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9941026846973249,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9924765228493195,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "step1x3d_000": {
+  "input": "000.glb",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 105.77,
+  "peak_rss_mb": 635.6,
+  "status": "ok",
+  "why": "explained visible share 0.0000 < 0.05 or no region accepted: the arm declines",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.03448,
+    "loss_h": 0.643263,
+    "bias_h": 0.526355
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.030704,
+    "loss_h": 0.701398,
+    "bias_h": 0.589714
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.052029,
+    "loss_h": 0.653437,
+    "bias_h": 0.474123
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.030177,
+    "loss_h": 0.716987,
+    "bias_h": 0.54059
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.025351,
+    "loss_h": 0.612516,
+    "bias_h": 0.591427
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.02431,
+    "loss_h": 0.675321,
+    "bias_h": 0.597834
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.024705,
+    "loss_h": 0.608191,
+    "bias_h": 0.44146
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.020954,
+    "loss_h": 0.616948,
+    "bias_h": 0.456858
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.012775,
+    "loss_h": 0.396261,
+    "bias_h": 0.312517
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.011661,
+    "loss_h": 0.541098,
+    "bias_h": 0.487886
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.031767,
+    "loss_h": 0.5312,
+    "bias_h": 0.290447
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.005937256102250674,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7791654439584289,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.005938840892839018,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7779855640552835,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.9997331481652835,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 500,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0016996876719888299,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9312470014223365,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0017122466701278362,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9306891406671901,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9926651934221202,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00048671032085938947,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9799993556865517,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0004953336918921241,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9795913540208918,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9825907844067818,
+    "result": "win",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "fandisk": {
+  "input": "fandisk.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 89.87,
+  "peak_rss_mb": 645.0,
+  "status": "ok",
+  "why": "explained visible share 0.4767 >= 0.05 over 6 accepted region(s)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.265842,
+    "loss_h": 0.006501,
+    "bias_h": 0.0
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.085263,
+    "loss_h": 0.479412,
+    "bias_h": 0.338127
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.073648,
+    "loss_h": 0.390902,
+    "bias_h": 0.345741
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.085619,
+    "loss_h": 0.013047,
+    "bias_h": 3.1e-05
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.060789,
+    "loss_h": 0.575845,
+    "bias_h": 0.285509
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.028475,
+    "loss_h": 0.308849,
+    "bias_h": 0.144562
+   },
+   {
+    "term": "cone",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.035242,
+    "loss_h": 0.226396,
+    "bias_h": 0.239895
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.038044,
+    "loss_h": 0.461586,
+    "bias_h": 0.446314
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.029425,
+    "loss_h": 0.02159,
+    "bias_h": 0.000391
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.031119,
+    "loss_h": 0.020659,
+    "bias_h": 1e-06
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.024676,
+    "loss_h": 0.442374,
+    "bias_h": 0.477214
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.02942,
+    "loss_h": 0.035892,
+    "bias_h": 0.0
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.4767,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 498,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 6,
+    "cooks": [
+     [
+      500,
+      500,
+      498
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00010792918756569152,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999189261835599,
+     "tris": 498
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00010778156299481326,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9991813173980478,
+     "tris": 498
+    },
+    "ratio_partial_over_plain": 1.0013696644099082,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      498,
+      0.00010778156299481326
+     ],
+     [
+      299,
+      0.0002063872535102421
+     ],
+     [
+      398,
+      0.00013452747275886762
+     ],
+     [
+      622,
+      8.133291771516468e-05
+     ],
+     [
+      797,
+      5.114417865102784e-05
+     ]
+    ],
+    "plain_faces_for_same_error": 497.31120520350794,
+    "faces_saved": -0.6887947964920613,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.00010753099756278029,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999189261835599,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.0037030252851393,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1998
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 9.080171869175773e-06,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999721746114183,
+     "tris": 1998
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 9.087281259121243e-06,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999721746114183,
+     "tris": 1998
+    },
+    "ratio_partial_over_plain": 0.9992176549021927,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      1998,
+      9.087281259121243e-06
+     ],
+     [
+      1199,
+      2.9653807701968773e-05
+     ],
+     [
+      1598,
+      1.3749213118155166e-05
+     ],
+     [
+      2498,
+      5.056286297258388e-06
+     ],
+     [
+      3197,
+      2.5278991273876415e-06
+     ]
+    ],
+    "plain_faces_for_same_error": 1998.5958326132913,
+    "faces_saved": 0.5958326132913498,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 9.081153071413682e-06,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999721746114183,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 0.9998919518005926,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7900,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7576
+     ],
+     [
+      8447,
+      8446,
+      7900
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 4.49151356683819e-08,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 1.0,
+     "tris": 7900
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 1.805759159923008e-08,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 1.0,
+     "tris": 7900
+    },
+    "ratio_partial_over_plain": 2.4873270292754293,
+    "result": "loss",
+    "worse_than_1dB": true,
+    "ladder": [
+     [
+      7900,
+      1.805759159923008e-08
+     ],
+     [
+      4740,
+      5.756612896904115e-07
+     ],
+     [
+      6320,
+      1.2475592702442442e-07
+     ],
+     [
+      9875,
+      4.3731302924348803e-10
+     ],
+     [
+      12640,
+      1.5954741625959005e-10
+     ]
+    ],
+    "plain_faces_for_same_error": 7111.139501815114,
+    "faces_saved": -788.8604981848857,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 1.4580264180004324e-08,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 1.0,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 3.080543336792172,
+    "vs_whole": "loss"
+   }
+  ],
+  "done": true
+ },
+ "rocker_arm": {
+  "input": "rocker-arm.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 180.02,
+  "peak_rss_mb": 664.2,
+  "status": "ok",
+  "why": "explained visible share 0.5335 >= 0.05 over 7 accepted region(s)",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.085688,
+    "loss_h": 0.09172,
+    "bias_h": 0.065489
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.150623,
+    "loss_h": 0.299081,
+    "bias_h": 0.225505
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.079549,
+    "loss_h": 0.121032,
+    "bias_h": 0.034305
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.077551,
+    "loss_h": 0.164949,
+    "bias_h": 0.081786
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.059821,
+    "loss_h": 0.195694,
+    "bias_h": 0.153973
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.033292,
+    "loss_h": 0.370498,
+    "bias_h": 0.307555
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.041186,
+    "loss_h": 0.115567,
+    "bias_h": 0.049071
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.039109,
+    "loss_h": 0.086583,
+    "bias_h": 0.026287
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.026931,
+    "loss_h": 0.291259,
+    "bias_h": 0.272935
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.031974,
+    "loss_h": 0.428615,
+    "bias_h": 0.389933
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.058358,
+    "loss_h": 0.457219,
+    "bias_h": 0.450573
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.027637,
+    "loss_h": 0.725979,
+    "bias_h": 0.511566
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.5335,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      500,
+      500,
+      488
+     ],
+     [
+      512,
+      512,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0016097688493659356,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9818242004470364,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.001637919487362035,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.981255018179615,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.9828131735330669,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      500,
+      0.001637919487362035
+     ],
+     [
+      300,
+      0.0027986134293975103
+     ],
+     [
+      400,
+      0.0021150555584253704
+     ],
+     [
+      625,
+      0.0013494273010537664
+     ],
+     [
+      800,
+      0.001036919992019579
+     ]
+    ],
+    "plain_faces_for_same_error": 510.0836567039978,
+    "faces_saved": 10.083656703997804,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0016379087348690382,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.981255018179615,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 0.9828196254748268,
+    "vs_whole": "win"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1846,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1846
+     ],
+     [
+      2166,
+      2166,
+      2162
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0004923724352648841,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9953066178304406,
+     "tris": 1846
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0004160310919125558,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9948357382671562,
+     "tris": 1846
+    },
+    "ratio_partial_over_plain": 1.1834991298399742,
+    "result": "loss",
+    "worse_than_1dB": true,
+    "ladder": [
+     [
+      1846,
+      0.0004160310919125558
+     ],
+     [
+      1108,
+      0.0007239296634259158
+     ],
+     [
+      1477,
+      0.0005214776649373872
+     ],
+     [
+      2308,
+      0.0003237633683356001
+     ],
+     [
+      2954,
+      0.0002500315732149828
+     ]
+    ],
+    "plain_faces_for_same_error": 1563.1565596476535,
+    "faces_saved": -282.84344035234653,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0003798545348655219,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9953150761216802,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 1.296213129163237,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 8.185897481971993e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9988698146038718,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 8.185899237638158e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9988698146038718,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9999997855255588,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "gearbox": {
+  "input": "gearbox.obj",
+  "prepared": false,
+  "rc": 10,
+  "seconds": 38.39,
+  "peak_rss_mb": 358.8,
+  "status": "declined",
+  "why": "level 500: the residual cannot be cooked to 500 triangles: decimate: 1008 tris, 0 boundary edges (rejected); voxel: 1786 tris, 0 boundary edges (rejected)",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.060242,
+    "loss_h": 0.727874,
+    "bias_h": 0.461059
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.014806,
+    "loss_h": 0.697723,
+    "bias_h": 0.672922
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.011228,
+    "loss_h": 0.109382,
+    "bias_h": 0.023586
+   },
+   {
+    "term": "plane",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.021747,
+    "loss_h": 0.792884,
+    "bias_h": 0.641384
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.013398,
+    "loss_h": 0.056651,
+    "bias_h": 0.016236
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0112,
+  "whole_rc": 10,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "declined",
+    "tris": 0,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "result": "partial gave no mesh"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 0,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1998
+     ]
+    ],
+    "result": "partial gave no mesh"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7994,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7994
+     ]
+    ],
+    "result": "partial gave no mesh"
+   }
+  ],
+  "done": true
+ },
+ "hub": {
+  "input": "Hub.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 94.39,
+  "peak_rss_mb": 645.3,
+  "status": "ok",
+  "why": "explained visible share 0.7916 >= 0.05 over 6 accepted region(s)",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.057172,
+    "loss_h": 0.076891,
+    "bias_h": 0.052837
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.238198,
+    "loss_h": 0.199875,
+    "bias_h": 0.19215
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.229561,
+    "loss_h": 0.023425,
+    "bias_h": 0.0
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.139264,
+    "loss_h": 0.063323,
+    "bias_h": 0.017555
+   },
+   {
+    "term": "cone",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.120579,
+    "loss_h": 0.40986,
+    "bias_h": 0.162795
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.006635,
+    "loss_h": 0.091062,
+    "bias_h": 0.035961
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.02691,
+    "loss_h": 0.226564,
+    "bias_h": 0.043537
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.00682,
+    "loss_h": 0.112091,
+    "bias_h": 0.02538
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.7916,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 498,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 13,
+    "cooks": [
+     [
+      500,
+      500,
+      498
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0028694816376595485,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9705431226198163,
+     "tris": 498
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0028915765291966083,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9697930141015765,
+     "tris": 498
+    },
+    "ratio_partial_over_plain": 0.992358877133645,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      498,
+      0.0028915765291966083
+     ],
+     [
+      299,
+      0.006788648107872531
+     ],
+     [
+      398,
+      0.004360475182777464
+     ],
+     [
+      622,
+      0.0014800042612638426
+     ],
+     [
+      797,
+      0.0009622783955855546
+     ]
+    ],
+    "plain_faces_for_same_error": 499.2697100983678,
+    "faces_saved": 1.2697100983677956,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0028832919342969155,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9705431226198163,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 0.9952102329725642,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 8,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0001577486180119913,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9984307692447302,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00015774946230486062,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9984307692447302,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 0.9999946478874985,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7994,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 7,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7994
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 1.36797016444816e-07,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999996528664896,
+     "tris": 7994
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 8.511391306165946e-08,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999996528664896,
+     "tris": 7994
+    },
+    "ratio_partial_over_plain": 1.607222738610496,
+    "result": "loss",
+    "worse_than_1dB": true,
+    "ladder": [
+     [
+      7994,
+      8.511391306165946e-08
+     ],
+     [
+      4796,
+      2.1473524508035277e-05
+     ],
+     [
+      6395,
+      4.4260083955123284e-06
+     ],
+     [
+      9992,
+      3.689556613683113e-11
+     ],
+     [
+      12790,
+      1.0356451615261733e-12
+     ]
+    ],
+    "plain_faces_for_same_error": 7782.597615026726,
+    "faces_saved": -211.4023849732739,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 8.047619494279414e-08,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999996528664896,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 1.6998444886970248,
+    "vs_whole": "loss"
+   }
+  ],
+  "done": true
+ },
+ "impeller": {
+  "input": "impeller.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 110.22,
+  "peak_rss_mb": 666.0,
+  "status": "ok",
+  "why": "explained visible share 0.2474 >= 0.05 over 4 accepted region(s)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.173518,
+    "loss_h": 0.011702,
+    "bias_h": 0.001716
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.009928,
+    "loss_h": 0.018578,
+    "bias_h": 0.004438
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.029085,
+    "loss_h": 0.514063,
+    "bias_h": 0.40595
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.030112,
+    "loss_h": 0.476426,
+    "bias_h": 0.418486
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.026477,
+    "loss_h": 0.384869,
+    "bias_h": 0.320046
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.01951,
+    "loss_h": 0.458691,
+    "bias_h": 0.446571
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.058895,
+    "loss_h": 0.05811,
+    "bias_h": 0.000565
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.029985,
+    "loss_h": 0.466718,
+    "bias_h": 0.406294
+   },
+   {
+    "term": "cone",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.031282,
+    "loss_h": 0.549806,
+    "bias_h": 0.502758
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.029155,
+    "loss_h": 0.445704,
+    "bias_h": 0.371293
+   },
+   {
+    "term": "cylinder",
+    "accepted": false,
+    "drawn": true,
+    "visible_share": 0.028976,
+    "loss_h": 0.445998,
+    "bias_h": 0.324581
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.005022,
+    "loss_h": 0.027619,
+    "bias_h": 0.00635
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.2474,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 500,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 5,
+    "cooks": [
+     [
+      500,
+      500,
+      500
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0014360943547624704,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9900439657687096,
+     "tris": 500
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0014361134521521162,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9900439657687096,
+     "tris": 500
+    },
+    "ratio_partial_over_plain": 0.9999867020327557,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 500,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1994,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1922
+     ],
+     [
+      2081,
+      2080,
+      1994
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0002171163079918289,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9994646937074962,
+     "tris": 1994
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00023361900951853558,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9994391482821247,
+     "tris": 1994
+    },
+    "ratio_partial_over_plain": 0.929360621977137,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      1994,
+      0.00023361900951853558
+     ],
+     [
+      1196,
+      0.00045555338962185256
+     ],
+     [
+      1595,
+      0.00031694428394253116
+     ],
+     [
+      2492,
+      0.0001792177405989255
+     ],
+     [
+      3190,
+      0.00012655266690679424
+     ]
+    ],
+    "plain_faces_for_same_error": 2120.7156491175765,
+    "faces_saved": 126.7156491175765,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0002311728837452798,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9994391482821247,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 0.939194530406346,
+    "vs_whole": "win"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7964,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 3,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7462
+     ],
+     [
+      8576,
+      8576,
+      7964
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 3.2851163754634684e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999863019845228,
+     "tris": 7964
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 3.576800912266982e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999722876893408,
+     "tris": 7964
+    },
+    "ratio_partial_over_plain": 0.9184510002211325,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      7964,
+      3.576800912266982e-05
+     ],
+     [
+      4778,
+      7.840771447078432e-05
+     ],
+     [
+      6371,
+      4.993860013191678e-05
+     ],
+     [
+      9955,
+      2.4513683542619595e-05
+     ],
+     [
+      12742,
+      1.35679523087892e-05
+     ]
+    ],
+    "plain_faces_for_same_error": 8374.339090025187,
+    "faces_saved": 410.33909002518703,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 3.546450739133075e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999727855306809,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 0.9263110126454231,
+    "vs_whole": "win"
+   }
+  ],
+  "done": true
+ },
+ "pinion": {
+  "input": "pinion.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 88.83,
+  "peak_rss_mb": 667.2,
+  "status": "ok",
+  "why": "explained visible share 0.6165 >= 0.05 over 12 accepted region(s)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.159483,
+    "loss_h": 0.015767,
+    "bias_h": 6e-06
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.160378,
+    "loss_h": 0.016908,
+    "bias_h": 6e-06
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.112528,
+    "loss_h": 0.037719,
+    "bias_h": 0.011733
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020659,
+    "loss_h": 0.075353,
+    "bias_h": 0.026476
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020271,
+    "loss_h": 0.086629,
+    "bias_h": 0.025205
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020655,
+    "loss_h": 0.083222,
+    "bias_h": 0.023952
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.02033,
+    "loss_h": 0.084457,
+    "bias_h": 0.028773
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020637,
+    "loss_h": 0.084187,
+    "bias_h": 0.024685
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020422,
+    "loss_h": 0.085144,
+    "bias_h": 0.016274
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020503,
+    "loss_h": 0.083373,
+    "bias_h": 0.030163
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020338,
+    "loss_h": 0.080967,
+    "bias_h": 0.018664
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.020312,
+    "loss_h": 0.083737,
+    "bias_h": 0.033209
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.6165,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 494,
+    "pieces_redrawn": 4,
+    "pieces_dropped": 9,
+    "cooks": [
+     [
+      500,
+      500,
+      474
+     ],
+     [
+      527,
+      526,
+      494
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0002698942385792148,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9987395300928207,
+     "tris": 494
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00022732397294390446,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.998634932669471,
+     "tris": 494
+    },
+    "ratio_partial_over_plain": 1.1872669436664085,
+    "result": "loss",
+    "worse_than_1dB": true,
+    "ladder": [
+     [
+      494,
+      0.00022732397294390446
+     ],
+     [
+      296,
+      0.0009171009024227468
+     ],
+     [
+      395,
+      0.00039299632092662794
+     ],
+     [
+      618,
+      0.00017147926871512756
+     ],
+     [
+      790,
+      0.00013707027543046797
+     ]
+    ],
+    "plain_faces_for_same_error": 460.543075622185,
+    "faces_saved": -33.45692437781503,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.00022610374982450523,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9986724074375023,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.1936743145069393,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1876,
+    "pieces_redrawn": 3,
+    "pieces_dropped": 10,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1360
+     ],
+     [
+      2941,
+      2940,
+      1876
+     ],
+     [
+      3135,
+      3134,
+      2914
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00020485339152720032,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9998697426229968,
+     "tris": 1876
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 6.493529171394297e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999912665072017,
+     "tris": 1876
+    },
+    "ratio_partial_over_plain": 3.1547312119522517,
+    "result": "loss",
+    "worse_than_1dB": true,
+    "ladder": [
+     [
+      1876,
+      6.493529171394297e-05
+     ],
+     [
+      1126,
+      0.0001037634107090815
+     ],
+     [
+      1501,
+      7.933718607170216e-05
+     ],
+     [
+      2345,
+      5.264493749703326e-05
+     ],
+     [
+      3002,
+      4.0736527064349804e-05
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 6.086098377266944e-05,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9999204313556987,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 3.365923105883032,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7998,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 11,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7998
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 1.392160479308374e-07,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999998263600778,
+     "tris": 7998
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 1.390826791987313e-07,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999998263600778,
+     "tris": 7998
+    },
+    "ratio_partial_over_plain": 1.0009589169037758,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      7998,
+      1.390826791987313e-07
+     ],
+     [
+      4799,
+      1.502924337256949e-05
+     ],
+     [
+      6398,
+      2.9097011579123973e-06
+     ],
+     [
+      9998,
+      9.152317023961068e-08
+     ],
+     [
+      12797,
+      7.235362195399602e-08
+     ]
+    ],
+    "plain_faces_for_same_error": 7997.437314037208,
+    "faces_saved": -0.5626859627918748,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 1.3939950413001905e-07,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.999998263600778,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 0.9986839537175789,
+    "vs_whole": "tie"
+   }
+  ],
+  "done": true
+ },
+ "syn_signpost": {
+  "input": "signpost.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 82.93,
+  "peak_rss_mb": 641.2,
+  "status": "ok",
+  "why": "explained visible share 0.9718 >= 0.05 over 1 accepted region(s)",
+  "regions": [],
+  "whole_accepted_regions": 1,
+  "explained_visible_share": 0.9718,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 36,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.003881303448813563,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8893030573201798,
+     "tris": 36
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.02381364976006251,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.36632624256406754,
+     "tris": 36
+    },
+    "ratio_partial_over_plain": 0.16298650093203415,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      36,
+      0.02381364976006251
+     ],
+     [
+      22,
+      0.025681070019775546
+     ],
+     [
+      29,
+      0.02455008566080567
+     ],
+     [
+      45,
+      0.02143970449938578
+     ],
+     [
+      58,
+      0.018385864931055845
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 36,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.003881303448813563,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8893030573201798,
+     "tris": 36
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.02381364976006251,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.36632624256406754,
+     "tris": 36
+    },
+    "ratio_partial_over_plain": 0.16298650093203415,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      36,
+      0.02381364976006251
+     ],
+     [
+      22,
+      0.025681070019775546
+     ],
+     [
+      29,
+      0.02455008566080567
+     ],
+     [
+      45,
+      0.02143970449938578
+     ],
+     [
+      58,
+      0.018385864931055845
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 36,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.003881303448813563,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8893030573201798,
+     "tris": 36
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.02381364976006251,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.36632624256406754,
+     "tris": 36
+    },
+    "ratio_partial_over_plain": 0.16298650093203415,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      36,
+      0.02381364976006251
+     ],
+     [
+      22,
+      0.025681070019775546
+     ],
+     [
+      29,
+      0.02455008566080567
+     ],
+     [
+      45,
+      0.02143970449938578
+     ],
+     [
+      58,
+      0.018385864931055845
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "syn_lamp_post": {
+  "input": "lamp_post.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 78.8,
+  "peak_rss_mb": 661.4,
+  "status": "ok",
+  "why": "explained visible share 0.5661 >= 0.05 over 2 accepted region(s)",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.428361,
+    "loss_h": 0.260523,
+    "bias_h": 0.040531
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.333464,
+    "loss_h": 0.234324,
+    "bias_h": 0.033564
+   },
+   {
+    "term": "cone",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.137744,
+    "loss_h": 0.231369,
+    "bias_h": 0.046824
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.062296,
+    "loss_h": 0.215231,
+    "bias_h": 0.114418
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.5661,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 496,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      500,
+      500,
+      450
+     ],
+     [
+      555,
+      554,
+      496
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.002377712910265989,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8696516948858459,
+     "tris": 496
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.002447258924121959,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8619794307741763,
+     "tris": 496
+    },
+    "ratio_partial_over_plain": 0.9715820777399261,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      496,
+      0.002447258924121959
+     ],
+     [
+      298,
+      0.004031846954517278
+     ],
+     [
+      397,
+      0.0030765101878765756
+     ],
+     [
+      620,
+      0.0019834289154801767
+     ],
+     [
+      794,
+      0.0016481697078348414
+     ]
+    ],
+    "plain_faces_for_same_error": 511.4190046210933,
+    "faces_saved": 15.41900462109328,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.002431967175721825,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8631324734970908,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 0.977691201592911,
+    "vs_whole": "win"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0010174946008116778,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9386800836485598,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0010174869226618282,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9386800836485598,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 1.0000075461902052,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 22,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00036767244881029366,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9901263793356864,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0003676769893211354,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9901263793356864,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9999876508158693,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "syn_table": {
+  "input": "table.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 62.84,
+  "peak_rss_mb": 661.0,
+  "status": "ok",
+  "why": "explained visible share 0.9543 >= 0.05 over 10 accepted region(s)",
+  "regions": [
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.298135,
+    "loss_h": 0.330787,
+    "bias_h": 0.030977
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.341828,
+    "loss_h": 0.323626,
+    "bias_h": 0.031642
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.059948,
+    "loss_h": 0.3353,
+    "bias_h": 0.075509
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.060732,
+    "loss_h": 0.318686,
+    "bias_h": 0.042033
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.06029,
+    "loss_h": 0.336619,
+    "bias_h": 0.056255
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.059883,
+    "loss_h": 0.330581,
+    "bias_h": 0.058404
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.022268,
+    "loss_h": 0.364454,
+    "bias_h": 0.126057
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.022561,
+    "loss_h": 0.322703,
+    "bias_h": 0.120024
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.014429,
+    "loss_h": 0.323221,
+    "bias_h": 0.134212
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.014253,
+    "loss_h": 0.34351,
+    "bias_h": 0.123448
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.9543,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 414,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 9,
+    "cooks": [
+     [
+      500,
+      500,
+      414
+     ],
+     [
+      603,
+      602,
+      602
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.005521193380840231,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.7719971429590895,
+     "tris": 414
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.006012048572191743,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.749118911208113,
+     "tris": 414
+    },
+    "ratio_partial_over_plain": 0.9183547528837468,
+    "result": "win",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 414,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 2000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 13,
+    "cooks": [
+     [
+      2000,
+      2000,
+      2000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0021313219458200983,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9145793785196802,
+     "tris": 2000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.002131302742220002,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9145793785196802,
+     "tris": 2000
+    },
+    "ratio_partial_over_plain": 1.000009010263871,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 2000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 7990,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 15,
+    "cooks": [
+     [
+      8000,
+      8000,
+      7990
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.001251556460515417,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9676680055978355,
+     "tris": 7990
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0012530838751446565,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9676150216456743,
+     "tris": 7990
+    },
+    "ratio_partial_over_plain": 0.9987810755053702,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      7990,
+      0.0012530838751446565
+     ],
+     [
+      4794,
+      0.0014744785577687363
+     ],
+     [
+      6392,
+      0.001346080728760853
+     ],
+     [
+      9988,
+      0.0011383423764086433
+     ],
+     [
+      12784,
+      0.0009758962076722826
+     ]
+    ],
+    "plain_faces_for_same_error": 8012.680818520993,
+    "faces_saved": 22.680818520992943,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0012514250462707188,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9676446365344774,
+     "tris": 8000
+    },
+    "ratio_partial_over_whole": 1.000105011678558,
+    "vs_whole": "tie"
+   }
+  ],
+  "done": true
+ },
+ "syn_mug": {
+  "input": "mug.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 25.64,
+  "peak_rss_mb": 204.4,
+  "status": "ok",
+  "why": "explained visible share 0.9247 >= 0.05 over 5 accepted region(s)",
+  "regions": [
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.635821,
+    "loss_h": 0.341314,
+    "bias_h": 0.085041
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.140952,
+    "loss_h": 0.32049,
+    "bias_h": 0.030857
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.106526,
+    "loss_h": 0.334039,
+    "bias_h": 0.065639
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.010532,
+    "loss_h": 0.310862,
+    "bias_h": 0.038243
+   },
+   {
+    "term": "plane",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.030862,
+    "loss_h": 0.356959,
+    "bias_h": 0.081273
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.9247,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 498,
+    "pieces_redrawn": 2,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      500,
+      500,
+      478
+     ],
+     [
+      523,
+      522,
+      498
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00576613572941733,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8945422358018527,
+     "tris": 498
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.00562807029097983,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8912668792960273,
+     "tris": 498
+    },
+    "ratio_partial_over_plain": 1.0245315767748635,
+    "result": "loss",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      498,
+      0.00562807029097983
+     ],
+     [
+      299,
+      0.008598700190370831
+     ],
+     [
+      398,
+      0.006723357133382001
+     ],
+     [
+      622,
+      0.0046987439940702775
+     ],
+     [
+      797,
+      0.004028424111454336
+     ]
+    ],
+    "plain_faces_for_same_error": 483.01638270509557,
+    "faces_saved": -14.983617294904434,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.005618447107794867,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8912668792960273,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.026286377497007,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1280,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 11,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1280
+     ],
+     [
+      3125,
+      3124,
+      2956
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0025152029772650183,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.946636055699746,
+     "tris": 1280
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.002964656348007836,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9330979455612923,
+     "tris": 1280
+    },
+    "ratio_partial_over_plain": 0.8483961316309604,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      1280,
+      0.002964656348007836
+     ],
+     [
+      768,
+      0.004130792837809588
+     ],
+     [
+      1024,
+      0.003338039827634036
+     ],
+     [
+      1600,
+      0.002617778504506472
+     ],
+     [
+      2048,
+      0.0023202926501433526
+     ]
+    ],
+    "plain_faces_for_same_error": 1736.3801029270942,
+    "faces_saved": 456.3801029270942,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0023391394857746137,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9467410358278002,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 1.0752684876473284,
+    "vs_whole": "loss"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 8,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0014519484376076,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.976714232564082,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.001451949012693412,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.976714232564082,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 0.9999996039214827,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "syn_bottle": {
+  "input": "bottle.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 51.94,
+  "peak_rss_mb": 665.9,
+  "status": "ok",
+  "why": "explained visible share 0.9918 >= 0.05 over 1 accepted region(s)",
+  "regions": [],
+  "whole_accepted_regions": 1,
+  "explained_visible_share": 0.9918,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 80,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.007882559821822972,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9225133437270139,
+     "tris": 80
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.01619676784672579,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8130732323294583,
+     "tris": 80
+    },
+    "ratio_partial_over_plain": 0.48667486602374477,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      80,
+      0.01619676784672579
+     ],
+     [
+      48,
+      0.026663032578592705
+     ],
+     [
+      64,
+      0.01905849858310779
+     ],
+     [
+      100,
+      0.013772505277177475
+     ],
+     [
+      128,
+      0.010675389550215183
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 80,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.007882559821822972,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9225133437270139,
+     "tris": 80
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.01619676784672579,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8130732323294583,
+     "tris": 80
+    },
+    "ratio_partial_over_plain": 0.48667486602374477,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      80,
+      0.01619676784672579
+     ],
+     [
+      48,
+      0.026663032578592705
+     ],
+     [
+      64,
+      0.01905849858310779
+     ],
+     [
+      100,
+      0.013772505277177475
+     ],
+     [
+      128,
+      0.010675389550215183
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 120,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 0,
+    "cooks": [],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.00478400267441329,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.941458484251612,
+     "tris": 120
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.011716587959147854,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.8567738252083389,
+     "tris": 120
+    },
+    "ratio_partial_over_plain": 0.4083102257324094,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      120,
+      0.011716587959147854
+     ],
+     [
+      72,
+      0.017082705976806684
+     ],
+     [
+      96,
+      0.013946912634745966
+     ],
+     [
+      150,
+      0.00886992763575361
+     ],
+     [
+      192,
+      0.006661117999307597
+     ]
+    ],
+    "plain_faces_for_same_error": null,
+    "faces_saved": null,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ },
+ "syn_blob_with_rod": {
+  "input": "blob_with_rod.obj",
+  "prepared": false,
+  "rc": 0,
+  "seconds": 52.15,
+  "peak_rss_mb": 659.0,
+  "status": "ok",
+  "why": "explained visible share 0.0546 >= 0.05 over 2 accepted region(s)",
+  "regions": [
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.387603,
+    "loss_h": 0.660345,
+    "bias_h": 0.375295
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.11087,
+    "loss_h": 0.558186,
+    "bias_h": 0.486419
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.14796,
+    "loss_h": 0.534459,
+    "bias_h": 0.47337
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.084985,
+    "loss_h": 0.653028,
+    "bias_h": 0.579548
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.082498,
+    "loss_h": 0.4756,
+    "bias_h": 0.407064
+   },
+   {
+    "term": "sphere",
+    "accepted": false,
+    "drawn": false,
+    "visible_share": 0.067034,
+    "loss_h": 0.524615,
+    "bias_h": 0.474903
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.027502,
+    "loss_h": 0.243701,
+    "bias_h": 0.039603
+   },
+   {
+    "term": "cylinder",
+    "accepted": true,
+    "drawn": true,
+    "visible_share": 0.027118,
+    "loss_h": 0.250336,
+    "bias_h": 0.058337
+   },
+   {
+    "term": "sphere",
+    "accepted": true,
+    "drawn": false,
+    "visible_share": 0.010542,
+    "loss_h": 0.206489,
+    "bias_h": 0.083852
+   }
+  ],
+  "whole_accepted_regions": 0,
+  "explained_visible_share": 0.0546,
+  "whole_rc": 0,
+  "cells": [
+   {
+    "budget": "500",
+    "status": "ok",
+    "tris": 496,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      500,
+      500,
+      496
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0043637921026407215,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9393483416669072,
+     "tris": 496
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.004409396305157419,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9390431096438162,
+     "tris": 496
+    },
+    "ratio_partial_over_plain": 0.9896574951851443,
+    "result": "win",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      496,
+      0.004409396305157419
+     ],
+     [
+      298,
+      0.007292408458055453
+     ],
+     [
+      397,
+      0.005474956212359632
+     ],
+     [
+      620,
+      0.0035045105975808006
+     ],
+     [
+      794,
+      0.002838211272009908
+     ]
+    ],
+    "plain_faces_for_same_error": 501.0350776011837,
+    "faces_saved": 5.035077601183673,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.004357398840686374,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9394866300174445,
+     "tris": 500
+    },
+    "ratio_partial_over_whole": 1.001467219822673,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "2000",
+    "status": "ok",
+    "tris": 1996,
+    "pieces_redrawn": 1,
+    "pieces_dropped": 1,
+    "cooks": [
+     [
+      2000,
+      2000,
+      1950
+     ],
+     [
+      2051,
+      2050,
+      1996
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0013276939110896157,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9740537776578266,
+     "tris": 1996
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0013372556010170092,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.973884452297457,
+     "tris": 1996
+    },
+    "ratio_partial_over_plain": 0.9928497664020837,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "ladder": [
+     [
+      1996,
+      0.0013372556010170092
+     ],
+     [
+      1198,
+      0.0019530995180031137
+     ],
+     [
+      1597,
+      0.0015536070627208682
+     ],
+     [
+      2495,
+      0.0012084209084374535
+     ],
+     [
+      3194,
+      0.00110544414725715
+     ]
+    ],
+    "plain_faces_for_same_error": 2027.8000956214855,
+    "faces_saved": 31.800095621485525,
+    "whole": {
+     "status": "ok",
+     "mean_vis": 0.0013370097711552305,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9738949713794044,
+     "tris": 2000
+    },
+    "ratio_partial_over_whole": 0.993032317140386,
+    "vs_whole": "tie"
+   },
+   {
+    "budget": "8000",
+    "status": "ok",
+    "tris": 8000,
+    "pieces_redrawn": 0,
+    "pieces_dropped": 2,
+    "cooks": [
+     [
+      8000,
+      8000,
+      8000
+     ]
+    ],
+    "partial": {
+     "status": "ok",
+     "mean_vis": 0.0009029693415363294,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9876645491788695,
+     "tris": 8000
+    },
+    "plain": {
+     "status": "ok",
+     "mean_vis": 0.0009029594729609555,
+     "watertight": true,
+     "boundary_edges": 0,
+     "sil_iou_mean": 0.9876645491788695,
+     "tris": 8000
+    },
+    "ratio_partial_over_plain": 1.000010929145404,
+    "result": "tie",
+    "worse_than_1dB": false,
+    "plain_faces_for_same_error": 8000,
+    "faces_saved": 0,
+    "vs_whole": "identical (nothing redrawn)"
+   }
+  ],
+  "done": true
+ }
+}

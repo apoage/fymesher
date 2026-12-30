@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "id": "spec-r42-cylinder-side-count-sizing",
+  "status": "blocked",
+  "card": "R42",
+  "title": "Cylinder side-count sizing (hard surface)",
+  "doc": "[R42] Blocked: requires cylinder/round primitive detection + diameter-driven parametric re-tessellation (lanes L6/L7 not built).",
+  "missing": [
+    "primitive_cylinder_fitting",
+    "per_part_segmentation"
+  ],
+  "source_url": "https://polycount.com/discussion/69183/of-sides-on-a-barrel",
+  "steps": []
+}

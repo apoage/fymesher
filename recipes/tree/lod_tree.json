@@ -1,0 +1,129 @@
+{
+ "schema": "fymesher.lod_tree/1",
+ "branch": "lod",
+ "date": "2026-12-13",
+ "lane": "FYM-LOD1 / FYM-LOD1v",
+ "used_by": "scripts/lod/make_lods.py --route auto (first matching branch wins; the branch id, its reason and every fact it read go into lods.json)",
+ "source_doc": "scripts/lod/README.md",
+ "evidence": "Re-fitted in FYM-LOD1v on current main (normal_fix=repair default, --tex 1024, lit 6-view PSNR, 0.2 dB band) on 5 study fit models x 50/25/10/4% (20 cells) + 3 pre-registered public 50% R5 fit models (obja-gas-stove-056ccf, obja-modular-pipes-f43677, arena-unilat3d-tshirt) + Step 3 texel-density diagnostic (si-lincoln-life-mask@25%, si-shuttle-discovery@50% at 1024/2048/4096 px); evaluated ONCE on 6 held-out models x 4 budgets = 24 cells (3 check: khr-lantern, khr-water-bottle, obja-diane; 3 fresh: khr-cesium-milk-truck, arena-trellis-bowl, si-lincoln-life-mask). Result (out/lod_v01/validate/summary_tables.md): fit 23 cells 21/23 budget-valid oracle (13W/0T/10L vs Blender); held-out 24 cells 17/20 budget-valid oracle (15/15 at 25/10/4%; 14/20 raw PSNR) and 20W/1T/3L vs Blender (mean 33.39 vs 29.42 dB).",
+ "candidates": {
+  "keep-uv": "fymesher run: clean.t210 weld 1e-7 (no repairs) + decimate.qem {attributes: {seam_mode: slide}} --attributes; then the input's materials (textures) are transplanted by name (scripts/lod/glb_tools.py)",
+  "bake": "scripts/router/route.py (arbiter, k = 3; exit 3 -> fymesher decimate --target-faces N) + scripts/bake/bake.py --unwrap smart --size <--tex> (5 PBR maps)"
+ },
+ "measurable_properties": [
+  "bake_possible (bool): the input has TEXCOORD_0 on every primitive and a base-colour texture (scripts/bake/model_probe.py); bake.py refuses otherwise",
+  "unbaked_features (bool): model_probe reports a material feature the bake cannot carry (sheen, specular, clearcoat, transmission, volume, iridescence, anisotropy, unlit, specular-glossiness, COLOR_0, ...)",
+  "keep_uv_ok (bool): the keep-UV run exited 0 and wrote a mesh",
+  "keep_uv_missed_pct (float): 100 * (keep-UV faces - target) / target (the keep-UV candidate's own report; it runs first, it takes seconds)",
+  "bake_texels_per_tri (float): (tex * tex) / target — gross atlas texels per target triangle at the requested --tex size",
+  "ratio (float): target faces / input faces",
+  "bake_missed_pct (float, only after the bake ran): 100 * (baked mesh faces - target) / target (route.py winner, or the fymesher decimate fallback)"
+ ],
+ "rules": [
+  {
+   "id": "R1_keep_uv_failed",
+   "all": [
+    {
+     "prop": "keep_uv_ok",
+     "op": "==",
+     "value": false
+    },
+    {
+     "prop": "bake_possible",
+     "op": "==",
+     "value": true
+    }
+   ],
+   "pick": "bake",
+   "why": "the keep-UV run failed; the bake path is the only candidate",
+   "evidence": "safety rule: no FYM-LOD1 cell hit it (keep-UV ran on all 32 cells); without it a failed keep-UV run would leave only the fallback"
+  },
+  {
+   "id": "R2_not_bakeable",
+   "all": [
+    {
+     "prop": "bake_possible",
+     "op": "==",
+     "value": false
+    }
+   ],
+   "pick": "keep-uv",
+   "why": "bake.py refuses this input (no UVs or no base-colour texture: flat / vertex-colour baking is not built)",
+   "evidence": "obja-diane (emissive texture, black base colour): bake refused in FYM-B3 / B4"
+  },
+  {
+   "id": "R3_keep_uv_missed_budget",
+   "all": [
+    {
+     "prop": "keep_uv_missed_pct",
+     "op": ">",
+     "value": 2.0
+    }
+   ],
+   "pick": "bake",
+   "why": "keep-UV stalled above the budget (dense seam junctions / locked creases); the bake path reaches it",
+   "evidence": "fit (normal_fix=repair, --tex 1024): 6 cells (fox 4, boombox 4, chair-damask 4, shuttle 25/10/4; chair-damask 10 now reaches 1,010 faces under A8 repair): on the 4 cells where bake reaches budget, bake wins 3/4 at 1024 px (+9.44 / +9.31 / +1.52; shuttle 25 -1.98 at 1024 px, +5.37 at 2048 px); shuttle 10/4 caught by R7. Held-out: lantern 10/4 (+13.40 / +6.67), milk-truck 25/10/4 (bake reaches budget, beats Blender +7.81/+6.08/+3.67 dB)"
+  },
+  {
+   "id": "R4_unbaked_material",
+   "all": [
+    {
+     "prop": "unbaked_features",
+     "op": "==",
+     "value": true
+    }
+   ],
+   "pick": "keep-uv",
+   "why": "the material uses features the bake cannot carry (sheen / specular / unlit ...); keeping the original material keeps them",
+   "evidence": "fit (normal_fix=repair, --tex 1024): traffic-cone 50/25/10/4 (+19.64/+10.08/+4.46/+2.95 dB), chair-damask 50/25/10 (+10.08/+8.35/-2.53 dB; chair@10% now reaches 1,010 faces under A8 repair); 6/7"
+  },
+  {
+   "id": "R4b_texel_starved",
+   "all": [
+    {
+     "prop": "bake_texels_per_tri",
+     "op": "<",
+     "value": 64.0
+    }
+   ],
+   "pick": "keep-uv",
+   "why": "at --tex, fewer than 64 gross atlas texels per target triangle (one 8x8 bake-gutter cell): Smart UV island margins starve the atlas; keep original UVs (or pass a larger --tex)",
+   "evidence": "FYM-LOD1v Step 3 + fit: below 64 texels/tri: si-shuttle-discovery 50% @1024 (14.0, keep-UV +17.09 dB), @2048 (55.9, +10.71 dB), si-lincoln-life-mask 25% @1024 (28.0, +6.56 dB) -> 3/3; above 64: arena-spar3d-fox 50% @1024 (86.1, bake +1.92 dB), si-lincoln-life-mask 25% @2048 (111.8, bake +1.87 dB) & @4096 (447.4, bake +3.50 dB)"
+  },
+  {
+   "id": "R5_mild_reduction",
+   "all": [
+    {
+     "prop": "ratio",
+     "op": ">=",
+     "value": 0.4
+    }
+   ],
+   "pick": "keep-uv",
+   "why": "mild reduction: the original UVs and textures are kept at full resolution; no new atlas",
+   "evidence": "FYM-LOD1v enlarged 50% fit set (3 original + 3 pre-registered public models, normal_fix=repair, --tex 1024; after R4b takes shuttle@50%): khr-boombox +4.29, obja-gas-stove-056ccf +25.66 (mixed OPAQUE+BLEND alpha), arena-unilat3d-tshirt +3.64 (3 W), obja-modular-pipes-f43677 -0.19 (1 T), arena-spar3d-fox -1.92 (1 L) -> 3W/1T/1L (pre-committed majority rule keeps R5)"
+  }
+ ],
+ "default": {
+  "id": "R6_default_bake",
+  "pick": "bake",
+  "why": "standard PBR asset reduced below 40 % with >= 64 texels/tri whose keep-UV run reached the budget: the 5-map PBR bake beats keeping UVs",
+  "evidence": "fit (normal_fix=repair, --tex 1024): fox 25/10 (+2.48/+6.97), boombox 25/10 (+2.27/+5.30): 4/4. Held-out: lantern 25 (+8.89), water-bottle 25/10/4 (+10.03/+8.84/+7.90; bottle 4 now reaches 180 faces under A8 repair), trellis-bowl 25/10/4 (+0.88/+1.31/+1.74), lincoln 10/4 (+1.83/+6.66): 9/9"
+ },
+ "fallback": "evaluated only by --route auto after a rule picked bake and the bake ran: 'after_bake' rules (first match wins) can turn the pick back to keep-uv. If the picked candidate fails (bake.py exit 1 / 2, Blender missing; keep-UV error) the other one is used, with reason FALLBACK in lods.json",
+ "after_bake": [
+  {
+   "id": "R7_both_missed",
+   "all": [
+    {
+     "prop": "bake_missed_pct",
+     "op": ">",
+     "value": 2.0
+    }
+   ],
+   "pick": "keep-uv",
+   "why": "the bake geometry ALSO missed the budget (router + plain decimate stalled: thin multi-part assembly); a bake on that collapsed mesh loses more than the unreduced keep-UV mesh",
+   "evidence": "fit (normal_fix=repair, --tex 1024): si-shuttle-discovery 10/4%: router + decimate stall at 17,492 faces (target 15,000 / 6,000); bake 10.91 dB vs keep-UV 22.49 dB (45,744 faces); 2/2"
+  }
+ ]
+}

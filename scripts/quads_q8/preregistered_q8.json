@@ -1,0 +1,49 @@
+{
+  "registered_at_local": "2026-12-18T17:05:00+01:00",
+  "task": "FYM-Q8-quad-thin-shells-and-scans",
+  "note": "Written and committed BEFORE the first measurement run of either arm. Paths are relative to the bench cache (~/.cache/fymesher-bench); public models only.",
+  "arms": {"main": "release CLI of main 96c3b3ec (git archive, built in a cargo lease)", "branch": "release CLI of this branch's tip"},
+  "protocol": {
+    "command": "fymesher quad <input> --out <dir> --budgets <B>  (defaults; no --allow-open, as PG9)",
+    "budgets": "round(pct / 100 x input triangles) for pct in [5, 1] (as PG9)",
+    "inputs_per_cell": ["raw file as is (seed 0, the PG9 setting)", "exact float64 ASCII PLY, vertex table permuted with random.Random(17)", "same with random.Random(42)"],
+    "score": "fymesher bench-score <raw input> <lod0_quads_v01.obj> --samples 200000 --seed 1 --json -> metrics.mean_vis (PG9's score); same main CLI scores both arms",
+    "also_recorded": ["exit code", "signed volume of lod0_v01.glb and of the input (closed inputs: sign must match)", "quad_report close.triggered / close.skin_area_ratio / oriented_auto", "seconds"],
+    "limits": "timeout -s KILL 900 prlimit --as=12000000000 per run, one at a time"
+  },
+  "default_rule": {
+    "per_cell_db": "20 log10(median branch mean_vis / median main mean_vis) over the 3 inputs",
+    "run_to_run_swing": "per cell, the larger of 0.2 dB and the main arm's own spread over its 3 inputs (20 log10(max / min))",
+    "class_verdict": "a class (cad, scan, generated, gameprop, thin_shell) is WORSE when the median of its cells' dB is above +0.2 dB or any of its cells is worse by more than that cell's swing; PASS = no class worse",
+    "scan_only_rule": "if the change wins only on the scan class, it goes behind a key (default off) and the hand-back says so"
+  },
+  "pg9_cells": {
+    "models": [
+      ["abc-00000050", "cad", "raw/abc-00000050/00000050_80d90bfdd2e74e709956122a_trimesh_000.obj"],
+      ["t10k-1483721-gopro-longboard-clamp", "cad", "converted/t10k-1483721-gopro-longboard-clamp.obj"],
+      ["gso-squirrel", "scan", "raw/gso-squirrel/model.obj"],
+      ["si-helen-keller-bust", "scan", "raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb"],
+      ["arena-trellis-sweatshirt", "generated", "raw/arena-trellis-sweatshirt/a_sweatshirt.glb"],
+      ["arena-spar3d-fox", "generated", "raw/arena-spar3d-fox/a_fox.glb"],
+      ["khr-flight-helmet", "gameprop", "raw/khr-flight-helmet/FlightHelmet.gltf"],
+      ["khr-boombox", "gameprop", "raw/khr-boombox/BoomBox.glb"]
+    ],
+    "blender_reference": "PG9 rows_quad.jsonl (Blender QuadriFlow, same budgets), not re-run"
+  },
+  "held_out": {
+    "models": [
+      ["si-lincoln-life-mask", "scan", "raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb", "CC0 (Smithsonian)"],
+      ["gso-threshold-porcelain-teapot-white", "scan", "raw/gso-threshold-porcelain-teapot-white/model.obj", "CC-BY-4.0 (GSO)"],
+      ["gso-schleich-lion-action-figure", "scan", "raw/gso-schleich-lion-action-figure/model.obj", "CC-BY-4.0 (GSO)"],
+      ["arena-trellis2-bowl", "thin_shell", "raw/arena-trellis2-bowl/a_bowl.glb", "MIT (3d-arena)"],
+      ["arena-hi3dgen-bowl", "thin_shell", "raw/arena-hi3dgen-bowl/a_bowl.glb", "MIT (3d-arena)"],
+      ["quadwild300-impeller", "cad", "raw/quadwild300-impeller/impeller.obj", "QuadWild dataset (research)"],
+      ["khr-water-bottle", "gameprop", "raw/khr-water-bottle/WaterBottle.glb", "CC0 (Khronos)"],
+      ["crane-spot", "gameprop", "raw/crane-spot/spot_triangulated.obj", "CC0 (Keenan Crane)"]
+    ]
+  },
+  "defect_cells": {
+    "A": ["t10k-53858-vase", "converted/t10k-53858-vase.obj", "budgets 400, 150, 60 (F3v); pass = signed volume > 0 and exit 0 at each"],
+    "B": ["si-helen-keller-bust @ 5 % / 1 %", "ratio to Blender mean_vis (PG9: 6.33x / 4.73x)"]
+  }
+}

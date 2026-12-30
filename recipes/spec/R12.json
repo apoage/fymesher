@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "spec-r12-nanite-static-fallback",
+  "doc": "[R12] Nanite static asset (clean + fallback QEM): clean.t210(passes=2, seal=true) -> decimate.qem(crease_deg=35, crease_weight=100). Missing: Nanite cluster DAG export, fallback relative-error target.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

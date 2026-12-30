@@ -1,0 +1,22 @@
+{
+  "recipe": 1,
+  "id": "l24-clean-drop-hidden-qem",
+  "doc": "L24: clean.t210 (visibility hidden-face drop + strip + seal) -> QEM decimation",
+  "budget": { "tris": 5000, "tolerance": 1.02 },
+  "load": { "weld": { "mode": "raw" }, "provenance": "unknown" },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": { "inner_parts": "drop", "passes": 2 }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": { "target_faces": "$budget.tris" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb", "what": "surface" }
+  ]
+}

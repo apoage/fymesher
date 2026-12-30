@@ -1,0 +1,10 @@
+{
+  "recipe": 1,
+  "id": "remesh",
+  "doc": "Feature-preserving isotropic triangle remeshing with pre-decimation and budget loop (legacy `fymesher remesh`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "remesh", "module": "remesh.tri" },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

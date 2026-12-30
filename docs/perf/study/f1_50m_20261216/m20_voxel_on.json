@@ -1,0 +1,151 @@
+{
+  "faces_in": 3788496,
+  "input": "organic_20m.glb",
+  "lods": [
+    {
+      "lod": {
+        "boundary_edges": 0,
+        "budget": 100000,
+        "closed_manifold": true,
+        "components": 1,
+        "decimate": {
+          "boundary_edges": 0,
+          "collapses": 291904,
+          "crease_edges": 777,
+          "faces_in": 683808,
+          "faces_out": 100000,
+          "max_error": 5.654609588490319e-11,
+          "refused": 1795,
+          "seconds": 5.367843639,
+          "short_collapses": 0
+        },
+        "faces": 100000,
+        "nonmanifold_edges": 0,
+        "vertices": 50002
+      },
+      "output": "out/v20b.glb"
+    }
+  ],
+  "output": "out/v20b.glb",
+  "peak_rss_mb": 1737.33203125,
+  "prepass": {
+    "attributes": "positions only (the pre-pass carries no UVs, normals or materials)",
+    "clamp_cells": 1.5,
+    "crease_deg": 30.0,
+    "error_bound": 0.008723849728943786,
+    "faces_in": 19699584,
+    "faces_out": 3788496,
+    "meaning": "the voxel remesh (and the projection onto the visible input) used the pre-pass result; faces_in is its face count; watertight_check compares the output with the ORIGINAL input",
+    "mode": "on",
+    "ran": true,
+    "report": {
+      "bad_edges_first": 197644,
+      "bad_edges_last": 0,
+      "cell_size": 0.0033578113262503592,
+      "collapsed_faces": 15329434,
+      "crease_deg": 30.0,
+      "duplicate_faces": 581654,
+      "error_bound": 0.008723849728943786,
+      "faces_in": 19699584,
+      "faces_out": 3788496,
+      "input_boundary_edges": 0,
+      "input_nonmanifold_edges": 0,
+      "max_vertex_shift": 0.005267020813776438,
+      "method": "grid_cluster_qem (Lindstrom 2000)",
+      "passes": 1,
+      "refined_vertices": 2559808,
+      "repair_rounds": 16,
+      "seconds": 42.414334042,
+      "split_cells": 86173,
+      "target_faces": 1500000,
+      "unclustered_vertices": 71149,
+      "vertices_in": 9849794,
+      "vertices_out": 1894232,
+      "weld_bad_first": 0,
+      "weld_check": true,
+      "weld_rounds": 0
+    },
+    "target_faces": 1500000,
+    "threshold": 4000000
+  },
+  "seconds": 85.272446428,
+  "voxel": {
+    "active_bricks": 4805,
+    "active_nodes": 2460160,
+    "band_nodes": 681500,
+    "bricks": 49500,
+    "bytes_per_active_node": 14.13635373309053,
+    "cavity_nodes_filled": 44,
+    "cell": 0.004895696581555945,
+    "cell_clamped": false,
+    "cell_rel": 0.002841270242765126,
+    "closed_manifold": true,
+    "components": 1,
+    "conflict_fills": 0,
+    "crossings": [
+      147510,
+      119646,
+      123424
+    ],
+    "dims": [
+      200,
+      352,
+      360
+    ],
+    "estimated_crossings": 390274.52398144087,
+    "estimated_faces": 800000.0,
+    "faces_in": 3788496,
+    "faces_out": 683808,
+    "grid_origin": [
+      -0.4836109831616555,
+      -0.7480284582309376,
+      -0.6831211172985097
+    ],
+    "guard": {
+      "fold": 0,
+      "intersection": 0,
+      "inverted": 5,
+      "near_vertex": 0
+    },
+    "hidden_area_share_in": 0.013170772597034364,
+    "leaky_lines": [
+      0,
+      0,
+      0
+    ],
+    "nodes": 25344000,
+    "not_projected": 5482,
+    "pinch_split": 0,
+    "projected": 336423,
+    "projection_backed_off": 2,
+    "projection_rejected": 1,
+    "resolution_rule": "faces 800000: cell = sqrt(3 x visible area / 800000) clamped to [0.0025, 0.02] x longest side",
+    "sdf_bytes": 34777692,
+    "seconds": 28.937753166,
+    "seconds_extract": 3.724841929,
+    "seconds_project": 2.386039984,
+    "seconds_sign": 0.839677926,
+    "seconds_visibility": 21.764854644,
+    "sharp_backed_off": 0,
+    "sharp_moved": 0,
+    "sharp_rejected": 0,
+    "split_cells": 93,
+    "surface_cells": 341813,
+    "vertices": 341906,
+    "visible_area_in": 6.39142533830895,
+    "visible_faces_in": 3374929
+  },
+  "watertight_check": {
+    "allow_open": false,
+    "boundary_edges": 0,
+    "inconsistent_edges": 0,
+    "input_watertight": true,
+    "meshes_checked": 1,
+    "nonmanifold_edges": 0,
+    "nonpositive_volume_components": 0,
+    "open_by_design": false,
+    "opened": false,
+    "volume": 0.7186863971531575,
+    "watertight": true
+  }
+}

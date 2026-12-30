@@ -1,0 +1,102 @@
+{
+  "recipe": 1,
+  "id": "q06-hardsurface-sharp",
+  "doc": "Hard-surface / CAD quad pipeline: clean -> qem_vis -> sharp isotropic remesh (30 deg, 8 iters) -> dihedral cross-field (w_curv=0.05) -> route A",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 60000,
+        "crease_deg": 30.0,
+        "crease_weight": 150.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 48000,
+        "iterations": 8,
+        "features": "dihedral",
+        "feature_angle": 30.0,
+        "predecimate": 0,
+        "budget_iterations": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": {
+        "features": "dihedral",
+        "feature_angle": 30.0,
+        "thin_bands": 8,
+        "parallel_nms": 0.75,
+        "params": {
+          "w_curv": 0.05,
+          "curv_smooth": 6,
+          "proxy_smooth": 0
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "work_mode": "as_is",
+        "high_ref": "high",
+        "use_field_slot": true,
+        "feature_angle": 30.0,
+        "ridge_angle": 0.0,
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.15,
+          "pair_fold_deg": 55.0
+        },
+        "relax_iters": 6
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

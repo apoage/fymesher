@@ -1,0 +1,35 @@
+{
+  "recipe": 1,
+  "id": "found-02-thin-sheet-qem",
+  "doc": "FYM-M1 search-found recipe (thin-sheet; won 2 cell(s): anthurium_5pct, anthurium_1pct)",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 60.0,
+        "crease_weight": 2.0,
+        "max_normal_turn_deg": 85.0,
+        "min_angle_deg": 0.0,
+        "target_faces": "$budget.tris"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

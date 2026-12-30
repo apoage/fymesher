@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/fymesher-mikk", "crates/fymesher-core", "crates/fymesher-quadwild", "crates/fymesher-quadriflow", "crates/fymesher-cli", "crates/fymesher-py"]
+# fymesher-py is a Python extension module: build it with maturin (see docs/STATUS.md), not `cargo test`.
+default-members = ["crates/fymesher-mikk", "crates/fymesher-core", "crates/fymesher-quadwild", "crates/fymesher-quadriflow", "crates/fymesher-cli"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[profile.release]
+debug = 0
+lto = "thin"
+strip = "symbols"
+# Cargo's `trim-paths = "object"` stabilizes in Rust 1.101 (toolchain is pinned to 1.100.1), and static
+# `.cargo/config.toml` cannot expand `$HOME` / `$CARGO_HOME`. Remap build paths via `scripts/release/build_release.sh`
+# (which sets `CARGO_ENCODED_RUSTFLAGS` with `--remap-path-prefix`; `.github/workflows/ci.yml` uses the same script).
+
+[profile.test]
+opt-level = 2
+
+# FYM-STR4: the CLI binary that every integration test spawns (CARGO_BIN_EXE_fymesher) is a dev-profile build. At opt-level 0 the
+# algorithm crates ran 20-50x slower than release: legacy_golden's 195 CLI calls cost 62 s on a quiet box, 845 s under load
+# (CPU in clean / visibility / quad / remesh on 8-30k-triangle fixtures, not process spawn: 112 of the 205 calls cost < 0.1 s each).
+# opt-level 2 for the workspace algorithm crates only (debug assertions and overflow checks stay on; dependencies stay at 0:
+# `"*"` was measured too and gained nothing for a 2x longer build). Output bytes are unchanged: legacy_golden compares them.
+[profile.dev.package.fymesher-core]
+opt-level = 2
+[profile.dev.package.fymesher-quadwild]
+opt-level = 2
+[profile.dev.package.fymesher-mikk]
+opt-level = 2

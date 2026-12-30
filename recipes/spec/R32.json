@@ -1,0 +1,44 @@
+{
+  "recipe": 1,
+  "id": "spec-r32-simplygon-remesh-proxy",
+  "doc": "[R32] Simplygon remeshing proxy (VIS interior removal -> VOX px->size -> QEM); closest router chain: analysis.visibility -> decimate.qem_vis(w_floor=0.001, vis_low=0.01). Missing: voxel.remesh module, hard hidden-face drop module, material cast/bake.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0,
+        "w_floor": 0.001,
+        "vis_low": 0.01,
+        "vis_high": 0.25
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

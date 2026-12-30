@@ -1,0 +1,393 @@
+{
+ "attributes": {
+  "colors": false,
+  "materials": [],
+  "normals": false,
+  "normals_opposed_corners": null,
+  "notes": [],
+  "textures": [],
+  "uv0": null,
+  "uv_sets": 0
+ },
+ "boundary": {
+  "edges": 223,
+  "items": [
+   {
+    "bbox": [
+     [
+      -0.0348346,
+      0.0343441,
+      0.0323901
+     ],
+     [
+      0.00898082,
+      0.0395577,
+      0.0451006
+     ]
+    ],
+    "closed": true,
+    "edges": 80,
+    "length": 0.113748,
+    "pierced": false,
+    "planar": false,
+    "planarity": 0.0927704
+   },
+   {
+    "bbox": [
+     [
+      -0.0418663,
+      0.0336259,
+      -0.00733977
+     ],
+     [
+      -0.0265805,
+      0.0385186,
+      0.01735
+     ]
+    ],
+    "closed": true,
+    "edges": 42,
+    "length": 0.0721665,
+    "pierced": false,
+    "planar": false,
+    "planarity": 0.0353534
+   },
+   {
+    "bbox": [
+     [
+      -0.054019,
+      0.0329874,
+      0.00808039
+     ],
+     [
+      -0.0357116,
+      0.0363262,
+      0.027816
+     ]
+    ],
+    "closed": true,
+    "edges": 40,
+    "length": 0.063618,
+    "pierced": false,
+    "planar": false,
+    "planarity": 0.0341188
+   },
+   {
+    "bbox": [
+     [
+      0.0049172,
+      0.0336773,
+      0.00366285
+     ],
+     [
+      0.0226207,
+      0.0365833,
+      0.0220409
+     ]
+    ],
+    "closed": true,
+    "edges": 39,
+    "length": 0.0598269,
+    "pierced": false,
+    "planar": false,
+    "planarity": 0.0522848
+   },
+   {
+    "bbox": [
+     [
+      -0.0579501,
+      0.0558131,
+      0.011057
+     ],
+     [
+      -0.0511894,
+      0.0592474,
+      0.0216745
+     ]
+    ],
+    "closed": true,
+    "edges": 22,
+    "length": 0.0301881,
+    "pierced": false,
+    "planar": false,
+    "planarity": 0.0315965
+   }
+  ],
+  "length_total": 0.339548,
+  "loops": 5,
+  "open_chains": 0,
+  "pierced_loops": 0,
+  "planar_loops": 0,
+  "planar_rel_tol": 0.01
+ },
+ "components": {
+  "by_class": {
+   "body": 0,
+   "debris": 0,
+   "flat_shell": 0,
+   "inner_hidden": 0,
+   "inverted": 0,
+   "open_sheet": 1
+  },
+  "closed": 0,
+  "count": 1,
+  "debris_area_share": 0.001,
+  "items": [
+   {
+    "area": 0.0571288,
+    "bbox": [
+     [
+      -0.0946899,
+      0.0329874,
+      -0.0618736
+     ],
+     [
+      0.0610091,
+      0.187321,
+      0.0587997
+     ]
+    ],
+    "boundary_edges": 223,
+    "class": "open_sheet",
+    "closed": false,
+    "debris_size": false,
+    "faces": 69451,
+    "fully_hidden": null,
+    "id": 0,
+    "nonmanifold_edges": 0,
+    "volume": 0.00073626,
+    "volume_sign": "+"
+   }
+  ],
+  "items_listed": 1,
+  "nonpositive_volume": 0
+ },
+ "degenerate": {
+  "items": [],
+  "zero_area_faces": 0
+ },
+ "double_walls": {
+  "area": -0.0,
+  "area_share": -0.0,
+  "faces": 0,
+  "gap": 0.00100098,
+  "min_cos": 0.9,
+  "rel_gap": 0.004
+ },
+ "duplicates": {
+  "opposite_winding_pairs": 0,
+  "same_winding_faces": 0
+ },
+ "format": "fymesher-diagnose/1",
+ "input": "bun_zipper.ply",
+ "isolated_vertices": 1113,
+ "loaded": {
+  "faces": 69451,
+  "seconds": 0.024,
+  "vertices": 35947
+ },
+ "mark": {
+  "faces": 1534,
+  "faces_per_class": {
+   "boundary": 221
+  },
+  "max_faces": 2000000,
+  "path": "bm.glb",
+  "ring_faces": 1313,
+  "rings": 2,
+  "seed_faces": 221,
+  "truncated_classes": [],
+  "vertices": 1032,
+  "written": true
+ },
+ "mesh": {
+  "area": 0.0571288,
+  "bbox": [
+   [
+    -0.0946899,
+    0.0329874,
+    -0.0618736
+   ],
+   [
+    0.0610091,
+    0.187321,
+    0.0587997
+   ]
+  ],
+  "bbox_diag": 0.250246,
+  "edges": 104288,
+  "faces": 69451,
+  "vertices": 35947
+ },
+ "methods": [
+  {
+   "basis": "Attene, Campen, Kobbelt 2013, Polygon mesh repairing: an application perspective, ACM Comput. Surv. 45(2)",
+   "check": "taxonomy"
+  },
+  {
+   "basis": "CSR edge table (crate::edges): faces per undirected edge; 1 = boundary, >2 = non-manifold",
+   "check": "edges"
+  },
+  {
+   "basis": "edge-connected faces (union-find); signed volume by the divergence theorem about the bbox centre",
+   "check": "components"
+  },
+  {
+   "basis": "union-find with parity over two-face edges: faces to flip = the smaller side of each patch",
+   "check": "orientation"
+  },
+  {
+   "basis": "boundary-edge walk; planarity against the Newell normal; pierced = a mesh face (sharing no loop vertex) meets the loop's centroid fan (Moller 1997)",
+   "check": "boundary_loops"
+  },
+  {
+   "basis": "rotation-normalised vertex triples (crate::clean, FYM-A11)",
+   "check": "duplicates"
+  },
+  {
+   "basis": "repeated vertex index (file), collapsed by the weld, zero area (|cross| < 1e-14, crate::clean::face_nc)",
+   "check": "degenerate"
+  },
+  {
+   "basis": "port of scripts/structure/owner_scene/scene_score.py t_junctions: a vertex inside a boundary edge it does not belong to",
+   "check": "t_junctions"
+  },
+  {
+   "basis": "port of scene_score.py double_walls (opposite normals dot < -0.9 within 0.004 x diag, no shared vertex); candidates by BVH rays along +-normal",
+   "check": "double_walls"
+  },
+  {
+   "basis": "BVH box broad phase + Moller 1997 triangle-triangle test; pairs sharing a vertex are skipped",
+   "check": "self_intersections"
+  },
+  {
+   "basis": "union-find over the vertices of non-manifold edges",
+   "check": "nonmanifold_clusters"
+  },
+  {
+   "basis": "faces joined across two-face edges whose corner UVs match bit-for-bit at both ends",
+   "check": "uv_charts"
+  },
+  {
+   "basis": "crate::uv stage-4 check: exact separating-axis test on a uniform grid (as scripts/uv/uv_metrics.py)",
+   "check": "uv_overlaps"
+  },
+  {
+   "basis": "crate::watertight::topo_summary (the WATERTIGHT RULE definition, FYM-WT1)",
+   "check": "watertight"
+  },
+  {
+   "basis": "crate::visibility ray-escape score; hidden = score 0",
+   "check": "visibility"
+  }
+ ],
+ "nonmanifold": {
+  "clusters": {
+   "count": 0,
+   "items": [],
+   "largest_edges": 0
+  },
+  "edges": 0,
+  "faces_per_edge": {},
+  "faces_touching": 0,
+  "max_faces_per_edge": 0,
+  "on_hidden_layers": null
+ },
+ "options": {
+  "debris_area": 0.001,
+  "max_list": 20,
+  "self_intersections": false,
+  "uv_overlaps": false,
+  "visibility": false
+ },
+ "orientation": {
+  "faces_to_flip": 0,
+  "inconsistent_edges": 0,
+  "inside_out_components": 0,
+  "non_orientable_edges": 0,
+  "patches": 1
+ },
+ "peak_rss_mb": 20.0,
+ "seconds": {
+  "boundary_loops": 0.0,
+  "boundary_walk": 0.0,
+  "bvh_build": 0.025,
+  "components": 0.005,
+  "double_walls": 0.022,
+  "duplicates_degenerate": 0.003,
+  "edges": 0.005,
+  "nonmanifold_clusters": 0.0,
+  "orientation": 0.005,
+  "t_junctions": 0.0,
+  "total": 0.08,
+  "uv_charts": 0.0,
+  "verdict": 0.0,
+  "watertight": 0.014
+ },
+ "seconds_total": 0.108,
+ "self_intersections": {
+  "clusters": null,
+  "computed": false,
+  "faces": null,
+  "pairs": null
+ },
+ "t_junctions": {
+  "count": 0,
+  "items": [],
+  "rel_tolerance": 1e-05,
+  "tolerance": 2.50246e-06
+ },
+ "verdict": {
+  "clean": false,
+  "findings": [
+   {
+    "commands": [
+     {
+      "command": "fymesher clean <in> -o clean.glb",
+      "does": "seal (default on): fill open loops (Liepa 2003), big loops refused when pierced"
+     },
+     {
+      "command": "fymesher clean <in> -o clean.glb --params '{\"fill\": \"fair\"}'",
+      "does": "seal with refined and faired fill patches"
+     },
+     {
+      "command": "fymesher voxel <in> -o voxel.glb --faces <N>",
+      "does": "voxel remesh of the outer visible shell (closed, manifold)"
+     }
+    ],
+    "count": 5,
+    "finding": "boundary_loops"
+   },
+   {
+    "commands": [
+     {
+      "command": "fymesher clean <in> -o clean.glb",
+      "does": "seal (default on): fill open loops (Liepa 2003)"
+     }
+    ],
+    "count": 1,
+    "finding": "open_sheet_components"
+   }
+  ],
+  "watertight": false,
+  "watertight_summary": {
+   "boundary_edges": 223,
+   "components": 1,
+   "faces": 69451,
+   "inconsistent_edges": 0,
+   "nonmanifold_edges": 0,
+   "nonpositive_volume_components": 0,
+   "volume": 0.0007362595520104919,
+   "watertight": false
+  }
+ },
+ "visibility": {
+  "computed": false,
+  "hidden_faces": null
+ },
+ "weld": 0.0,
+ "weld_result": {
+  "faces_collapsed_by_weld": 0,
+  "index_degenerate_faces_in_file": 0
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "recipe": 1,
+  "id": "spec-r41-ue5-hair-card-generator",
+  "status": "blocked",
+  "card": "R41",
+  "title": "Hair card generation budgets",
+  "doc": "[R41] Blocked: procedural layered hair-card generation from hair clumps (Coverage/Mid/Short layers); not a mesh reduction module.",
+  "missing": [
+    "hair_card_reduction"
+  ],
+  "source_url": "https://dev.epicgames.com/documentation/unreal-engine/creating-hair-cards-and-lods-using-hair-card-generator?lang=en-US",
+  "steps": []
+}

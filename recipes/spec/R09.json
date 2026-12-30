@@ -1,0 +1,40 @@
+{
+  "recipe": 1,
+  "id": "spec-r09-faceted-weld-permissive",
+  "doc": "[R09] Faceted/hard-surface mesh that stalls: weld tol 1e-5 (position shadow weld) -> decimate.qem(crease_weight=0, max_normal_turn=120) -> features.dihedral(35). Missing: split-normal export on glb.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 1e-05
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 0.0,
+        "max_normal_turn_deg": 120.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "hard_edges",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 35.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "visibility",
+  "doc": "Per-face ray-escape visibility and hidden-area shares (legacy `fymesher visibility`)",
+  "load": { "weld": { "mode": "keep_faces", "tol": 0.0 } },
+  "steps": [
+    { "do": "run", "id": "vis", "module": "analysis.visibility" }
+  ]
+}

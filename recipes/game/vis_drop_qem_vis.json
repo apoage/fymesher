@@ -1,0 +1,67 @@
+{
+  "recipe": 1,
+  "id": "game-vis-drop-qem-vis",
+  "doc": "Visibility -> drop hidden + tiny fragments -> re-score visibility -> visibility-weighted QEM",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis1",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "drop",
+      "module": "topo.drop_hidden",
+      "params": {
+        "threshold": 0.0,
+        "drop_inner_only": false,
+        "min_component_faces": 8
+      },
+      "inputs": {
+        "vis": "vis1"
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis2",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "w_floor": 0.05,
+        "vis_low": 0.02,
+        "vis_high": 0.25,
+        "crease_deg": 35.0,
+        "crease_weight": 20.0,
+        "min_angle_deg": 2.5,
+        "max_normal_turn_deg": 55.0
+      },
+      "inputs": {
+        "vis": "vis2"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

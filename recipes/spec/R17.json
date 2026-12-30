@@ -1,0 +1,40 @@
+{
+  "recipe": 1,
+  "id": "spec-r17-blender-collapse-organic",
+  "doc": "[R17] Blender Decimate Collapse for organics (soft creases, symmetry check): decimate.qem(crease_deg=60, crease_weight=10) -> metric.mirror_asym. Missing: vertex-group density map, symmetric collapse.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 10.0,
+        "max_normal_turn_deg": 60.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "sym",
+      "module": "metric.mirror_asym",
+      "params": {
+        "axis": "x",
+        "samples": 20000
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

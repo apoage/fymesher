@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "id": "game-qem-zero-crease",
+  "doc": "Pure QEM with minimal crease/boundary weight (0.5) and 90 deg turn guard for aggressive organic/scan reduction",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "min_angle_deg": 0.0,
+        "max_normal_turn_deg": 90.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "fymesher.template_library/1",
+  "count": 9,
+  "external_cache_default": "~/.cache/fymesher-bench-templates",
+  "fetch_script": "scripts/spikes/template/fetch_templates.py",
+  "build_script": "scripts/spikes/template/build_library.py",
+  "templates": [
+    {
+      "id": "human_head",
+      "class": "human_head",
+      "licence": "MIT",
+      "storage": "committed",
+      "committed_bytes": 908347,
+      "lods": [
+        [
+          "LOD0",
+          1184
+        ],
+        [
+          "LOD1",
+          2998
+        ],
+        [
+          "LOD2",
+          11144
+        ]
+      ]
+    },
+    {
+      "id": "human_body",
+      "class": "human_body",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 1448805,
+      "lods": [
+        [
+          "LOD0",
+          1448
+        ],
+        [
+          "LOD1",
+          3688
+        ],
+        [
+          "LOD2",
+          13378
+        ]
+      ]
+    },
+    {
+      "id": "hand",
+      "class": "hand",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 355671,
+      "lods": [
+        [
+          "LOD0",
+          682
+        ],
+        [
+          "LOD1",
+          1290
+        ],
+        [
+          "LOD2",
+          3298
+        ]
+      ]
+    },
+    {
+      "id": "stylized_head",
+      "class": "stylized_head",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 433957,
+      "lods": [
+        [
+          "LOD0",
+          658
+        ],
+        [
+          "LOD1",
+          1602
+        ],
+        [
+          "LOD2",
+          4062
+        ]
+      ]
+    },
+    {
+      "id": "quadruped_body",
+      "class": "quadruped_body",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 1064520,
+      "lods": [
+        [
+          "LOD0",
+          2344
+        ],
+        [
+          "LOD1",
+          4194
+        ],
+        [
+          "LOD2",
+          7400
+        ]
+      ]
+    },
+    {
+      "id": "animal_head",
+      "class": "animal_head",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 534890,
+      "lods": [
+        [
+          "LOD0",
+          1266
+        ],
+        [
+          "LOD1",
+          2382
+        ],
+        [
+          "LOD2",
+          4262
+        ]
+      ]
+    },
+    {
+      "id": "foot",
+      "class": "foot",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 595437,
+      "lods": [
+        [
+          "LOD0",
+          1224
+        ],
+        [
+          "LOD1",
+          2788
+        ],
+        [
+          "LOD2",
+          5952
+        ]
+      ]
+    },
+    {
+      "id": "primitive_capsule",
+      "class": "primitive_capsule",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 198889,
+      "lods": [
+        [
+          "LOD0",
+          160
+        ],
+        [
+          "LOD1",
+          640
+        ],
+        [
+          "LOD2",
+          2560
+        ]
+      ]
+    },
+    {
+      "id": "primitive_rounded_box",
+      "class": "primitive_rounded_box",
+      "licence": "CC0-1.0",
+      "storage": "committed",
+      "committed_bytes": 266321,
+      "lods": [
+        [
+          "LOD0",
+          216
+        ],
+        [
+          "LOD1",
+          864
+        ],
+        [
+          "LOD2",
+          3456
+        ]
+      ]
+    }
+  ]
+}

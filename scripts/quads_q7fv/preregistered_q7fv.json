@@ -1,0 +1,101 @@
+{
+  "lane": "FYM-Q7fv",
+  "date": "2026-12-18",
+  "held_out_sampling": {
+    "rng": "numpy.random.default_rng(20261218)",
+    "seed": 20261218,
+    "num_cells": 8,
+    "renumberings_per_cell": 2,
+    "candidate_renumberings": [17, 42, 7]
+  },
+  "new_public_inputs_6": [
+    {
+      "id": "quadwild300-impeller",
+      "class": "closed_cad",
+      "path": "~/.cache/fymesher-bench/raw/quadwild300-impeller/impeller.obj",
+      "budget": 2500,
+      "allow_open": false,
+      "renumbering_seeds": [0, 2026]
+    },
+    {
+      "id": "t10k-1483721-gopro-longboard-clamp",
+      "class": "closed_cad",
+      "path": "~/.cache/fymesher-bench/converted/t10k-1483721-gopro-longboard-clamp.obj",
+      "budget": 2500,
+      "allow_open": false,
+      "renumbering_seeds": [0, 2026]
+    },
+    {
+      "id": "si-lincoln-life-mask",
+      "class": "scan",
+      "path": "~/.cache/fymesher-bench/raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb",
+      "budget": 2500,
+      "allow_open": false,
+      "renumbering_seeds": [0, 2026]
+    },
+    {
+      "id": "gso-razer-blackwidow-ultimate-2014-mechanica",
+      "class": "scan",
+      "path": "~/.cache/fymesher-bench/raw/gso-razer-blackwidow-ultimate-2014-mechanica/model.obj",
+      "budget": 2500,
+      "allow_open": false,
+      "renumbering_seeds": [0, 2026]
+    },
+    {
+      "id": "obja-curtain-024b7a",
+      "class": "open_sheet",
+      "path": "~/.cache/fymesher-bench/raw/obja-curtain-024b7a/024b7af4893a438abeafa86bf13d09ab.glb",
+      "budget": 2500,
+      "allow_open": true,
+      "renumbering_seeds": [0, 2026]
+    },
+    {
+      "id": "arena-hi3dgen-bowl",
+      "class": "thin_double_walled",
+      "path": "~/.cache/fymesher-bench/raw/arena-hi3dgen-bowl/a_bowl.glb",
+      "budget": 2500,
+      "allow_open": false,
+      "renumbering_seeds": [0, 2026],
+      "notes": "diagnose layers: offset_shell, double_shell_area_share=0.9485, gap_rel=0.0111"
+    }
+  ],
+  "exit3_targets": {
+    "squirrel_20000": {
+      "path": "~/.cache/fymesher-bench/raw/gso-squirrel/model.obj",
+      "budget": 20000,
+      "renumbering_seeds": [17, 42, 7],
+      "timeout_s": 900
+    },
+    "cleaned_buddha_10000": {
+      "raw_path": "~/.cache/fymesher-bench/raw/stanford-happy-buddha/happy_vrip.ply",
+      "fallback_path": "~/.cache/fymesher-bench/converted/stanford-happy-buddha.obj",
+      "clean_params": "{\"close\":\"outer\"}",
+      "budget": 10000,
+      "renumbering_seeds": [42],
+      "timeout_s": 1500
+    }
+  },
+  "switch_targets_3": [
+    {
+      "id": "si-helen-keller-bust",
+      "path": "~/.cache/fymesher-bench/raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+      "budget": 2500,
+      "seed": 17,
+      "allow_open": true
+    },
+    {
+      "id": "arena-trellis-sweatshirt",
+      "path": "~/.cache/fymesher-bench/raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+      "budget": 2500,
+      "seed": 17,
+      "allow_open": true
+    },
+    {
+      "id": "arena-trellis-bowl",
+      "path": "~/.cache/fymesher-bench/raw/arena-trellis-bowl/a_bowl.glb",
+      "budget": 1500,
+      "seed": 17,
+      "allow_open": false
+    }
+  ]
+}

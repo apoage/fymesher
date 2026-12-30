@@ -1,0 +1,605 @@
+{
+  "schema": "fymesher.spec_budgets/1",
+  "source_doc": "urn:fymesher:design:router_spec_2026#2-budget-table",
+  "description": "Practitioner-sourced triangle, vertex, ratio, and screen-space LOD budgets indexed by asset class x platform x LOD so targets can be named instead of raw numbers.",
+  "units_default": "triangles",
+  "entries": [
+    {
+      "id": "hero_character.ps3_2009_uncharted2",
+      "asset_class": "hero_character",
+      "platform": "ps3",
+      "era": "2009",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 45000, "variant_tris": { "chloe": 45000, "drake": 37000 } },
+        "LOD1": { "tris": 22500, "ratio": 0.5 },
+        "LOD2": { "tris": 11250, "ratio": 0.25 },
+        "LOD3": { "tris": 5625, "ratio": 0.125 }
+      },
+      "ladder_rule": "3 LODs, each 0.5x previous count (R45)",
+      "source": "Polycount counts thread (Uncharted 2 Chloe/Drake)",
+      "source_ref": 73,
+      "url": "https://polycount.com/discussion/126662/triangle-counts-for-assets-from-various-videogames",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "main_character.ps3_2011_killzone3",
+      "asset_class": "main_character",
+      "platform": "ps3",
+      "era": "2011",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 12500, "tris_min": 10000, "tris_max": 15000 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount counts thread (Killzone 3)",
+      "source_ref": 73,
+      "url": "https://polycount.com/discussion/126662/triangle-counts-for-assets-from-various-videogames",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "character_head.pc_2007_crysis",
+      "asset_class": "character_head",
+      "platform": "pc",
+      "era": "2007",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 2750, "tris_min": 2500, "tris_max": 3000 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount counts thread (Crysis)",
+      "source_ref": 73,
+      "url": "https://polycount.com/discussion/126662/triangle-counts-for-assets-from-various-videogames",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "character_body.pc_2007_crysis",
+      "asset_class": "character_body",
+      "platform": "pc",
+      "era": "2007",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 5000 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount counts thread (Crysis)",
+      "source_ref": 73,
+      "url": "https://polycount.com/discussion/126662/triangle-counts-for-assets-from-various-videogames",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "hero_character.ps3_360_2012_farcry3",
+      "asset_class": "hero_character",
+      "platform": "ps3_xbox360",
+      "era": "2012",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 29932, "head_tris": 17179 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount 'Polygon Count Question' (Far Cry 3)",
+      "source_ref": 76,
+      "url": "https://polycount.com/discussion/133576/polygon-count-question",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "hero_character.ps4_2014_infamous",
+      "asset_class": "hero_character",
+      "platform": "ps4",
+      "era": "2014",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 120000 }
+      },
+      "ladder_rule": null,
+      "source": "Sucker Punch fact sheet via DualShockers; Polycount next-gen thread (Infamous Second Son)",
+      "source_ref": 78,
+      "url": "https://polycount.com/discussion/141061/polycounts-in-next-gen-games-thread",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "character_head.modern_quad_zremesher",
+      "asset_class": "character_head",
+      "platform": "pc_console",
+      "era": "2024",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 10000, "tris_min": 5000, "tris_max": 15000 }
+      },
+      "ladder_rule": "Half iteratively per LOD (R25)",
+      "source": "Novedge ZBrush tips (2024, R25)",
+      "source_ref": 40,
+      "url": "https://novedge.com/blogs/design-news/zbrush-tip-curve-guided-zremesher-workflow-for-animation-ready-topology",
+      "confidence": "low",
+      "historical": false
+    },
+    {
+      "id": "character_body.modern_quad_zremesher",
+      "asset_class": "character_body",
+      "platform": "pc_console",
+      "era": "2024",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 20000, "tris_min": 10000, "tris_max": 30000 }
+      },
+      "ladder_rule": "Half iteratively per LOD (R25)",
+      "source": "Novedge ZBrush tips (2024, R25)",
+      "source_ref": 40,
+      "url": "https://novedge.com/blogs/design-news/zbrush-tip-curve-guided-zremesher-workflow-for-animation-ready-topology",
+      "confidence": "low",
+      "historical": false
+    },
+    {
+      "id": "fps_weapon.pc_2007_ut3",
+      "asset_class": "first_person_weapon",
+      "platform": "pc",
+      "era": "2007",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 8000, "tris_min": 4500, "tris_max": 12000 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount counts thread / Daz3D (UT3)",
+      "source_ref": 77,
+      "url": "https://www.daz3d.com/forums/discussion/14825/game-art-polygon-counts",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "sports_car.ps4_2016_mafia3",
+      "asset_class": "vehicle_sports_car",
+      "platform": "ps4",
+      "era": "2016",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 26006 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount next-gen thread (Mafia III)",
+      "source_ref": 78,
+      "url": "https://polycount.com/discussion/141061/polycounts-in-next-gen-games-thread",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "env_prop.ps4_2016_mafia3",
+      "asset_class": "environment_prop",
+      "platform": "ps4",
+      "era": "2016",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 10000, "tris_min": 1404, "tris_max": 41766 }
+      },
+      "ladder_rule": null,
+      "source": "Polycount next-gen thread (Mafia III)",
+      "source_ref": 78,
+      "url": "https://polycount.com/discussion/141061/polycounts-in-next-gen-games-thread",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "tree.ps4_2017_hzd",
+      "asset_class": "foliage_tree",
+      "platform": "ps4",
+      "era": "2017",
+      "unit": "triangles",
+      "lods": {
+        "LOD1": { "tris": 10000 },
+        "LOD2": { "tris": 2600 },
+        "LOD3": { "tris": 1200, "note": "low shader; also S1 shadow caster" },
+        "LOD4": { "tris": 212, "mesh_tris": 200, "billboard_tris": 12, "note": "fading in billboard" },
+        "LOD5": { "tris": 12, "note": "billboard impostor" }
+      },
+      "ladder_rule": "10k -> 2.6k -> 1.2k -> 200+12 -> 12 billboard (R35)",
+      "source": "Guerrilla GDC 2018 (Horizon Zero Dawn)",
+      "source_ref": 58,
+      "url": "https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "plant.ps4_2017_hzd",
+      "asset_class": "foliage_plant",
+      "platform": "ps4",
+      "era": "2017",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 2000 },
+        "LOD1": { "tris": 800 },
+        "LOD2": { "tris": 140 },
+        "LOD3": { "tris": 8, "note": "billboard" }
+      },
+      "ladder_rule": "2000 -> 800 -> 140 -> 8 billboard; author cheapest LOD first (R36)",
+      "source": "Guerrilla GDC 2018 (Horizon Zero Dawn)",
+      "source_ref": 58,
+      "url": "https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "grass.ps4_2017_hzd",
+      "asset_class": "foliage_grass",
+      "platform": "ps4",
+      "era": "2017",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 28, "tris_min": 20, "tris_max": 36 },
+        "LOD1": { "tris": 14, "tris_min": 10, "tris_max": 18 },
+        "LOD2": { "tris": 14, "tris_min": 10, "tris_max": 18, "note": "shader swap only" }
+      },
+      "ladder_rule": "20-36 -> 10-18 -> 10-18 shader swap (R36)",
+      "source": "Guerrilla GDC 2018 (Horizon Zero Dawn)",
+      "source_ref": 58,
+      "url": "https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "hair_cards_scalp.ue5_pc_console_metahuman",
+      "asset_class": "hair_cards_scalp",
+      "platform": "ue5_pc_console",
+      "era": "2024",
+      "unit": "vertices",
+      "lods": {
+        "LOD0": { "vertices": 30000 },
+        "LOD1": { "vertices": 15000 },
+        "LOD2": { "vertices": 10000 },
+        "LOD3": { "vertices": 3000 },
+        "LOD4": { "vertices": 1500 },
+        "LOD5": { "vertices": 500, "note": "hair helmet mesh" },
+        "LOD6": { "vertices": 250, "note": "hair helmet mesh" },
+        "LOD7": { "vertices": 100, "note": "hair helmet mesh" }
+      },
+      "ladder_rule": "cards LOD0-4 (vertices), helmet mesh LOD5-7 (R40)",
+      "source": "Epic MetaHuman Platform Support and LOD Specifications",
+      "source_ref": 66,
+      "url": "https://dev.epicgames.com/documentation/metahuman/platform-support-and-lod-specifications-for-metahumans?lang=en-US",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "hair_cards_facial.ue5_pc_console_metahuman",
+      "asset_class": "hair_cards_facial",
+      "platform": "ue5_pc_console",
+      "era": "2024",
+      "unit": "vertices",
+      "lods": {
+        "LOD0": { "vertices": 15000 },
+        "LOD1": { "vertices": 7000 },
+        "LOD2": { "vertices": 3000 },
+        "LOD3": { "vertices": 1000 },
+        "LOD4": { "vertices": 500 }
+      },
+      "ladder_rule": "facial hair cards LOD0-4 in vertices (R40)",
+      "source": "Epic MetaHuman Platform Support and LOD Specifications",
+      "source_ref": 66,
+      "url": "https://dev.epicgames.com/documentation/metahuman/platform-support-and-lod-specifications-for-metahumans?lang=en-US",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "hair_cards_scalp.mobile_metahuman",
+      "asset_class": "hair_cards_scalp",
+      "platform": "mobile",
+      "era": "2024",
+      "unit": "vertices",
+      "lods": {
+        "LOD0_mobile": { "vertices": 3000, "note": "starts from desktop LOD3, cards only" },
+        "LOD1_mobile": { "vertices": 1500 }
+      },
+      "ladder_rule": "cards only starting from LOD3 (3,000 vertices) (R40)",
+      "source": "Epic MetaHuman Platform Support and LOD Specifications",
+      "source_ref": 66,
+      "url": "https://dev.epicgames.com/documentation/metahuman/platform-support-and-lod-specifications-for-metahumans?lang=en-US",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "hair_card_layers.ue5_generator",
+      "asset_class": "hair_card_layers",
+      "platform": "ue5_pc_console",
+      "era": "2024",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 29500, "layers": { "coverage": 2000, "mid": 7500, "extra": 10000, "short_hairs": 10000 } },
+        "LOD1": { "ratio": 0.5, "coverage_example_tris": 1000 }
+      },
+      "ladder_rule": "LOD1 at 50% of LOD0 triangles (R41)",
+      "source": "Epic Hair Card Generator docs",
+      "source_ref": 67,
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/creating-hair-cards-and-lods-using-hair-card-generator?lang=en-US",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "whole_frame.quest1",
+      "asset_class": "whole_frame",
+      "platform": "meta_quest_1",
+      "era": "2020",
+      "unit": "triangles_per_frame",
+      "lods": {
+        "frame": { "tris": 425000, "tris_min": 350000, "tris_max": 500000 }
+      },
+      "ladder_rule": null,
+      "source": "Meta Unity perf docs (via VR modeling guides)",
+      "source_ref": 79,
+      "url": "https://geturna.com/en/guides/vr-modeling",
+      "confidence": "medium",
+      "historical": true
+    },
+    {
+      "id": "whole_frame.quest2",
+      "asset_class": "whole_frame",
+      "platform": "meta_quest_2",
+      "era": "2024",
+      "unit": "triangles_per_frame",
+      "lods": {
+        "frame": { "tris_max": 750000, "alt_range": [750000, 1000000] }
+      },
+      "ladder_rule": null,
+      "source": "Meta device-comparison page (<750k); Unity perf docs (750k-1M)",
+      "source_ref": 81,
+      "url": "https://developers.meta.com/vr/resources/device-optimization-comparison/",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "whole_frame.quest3",
+      "asset_class": "whole_frame",
+      "platform": "meta_quest_3",
+      "era": "2024",
+      "unit": "triangles_per_frame",
+      "lods": {
+        "frame": { "tris_max": 1500000, "alt_range": [1300000, 1800000] }
+      },
+      "ladder_rule": null,
+      "source": "Meta device-comparison page (<1.5M); third-party citations of Meta guidance (1.3-1.8M)",
+      "source_ref": 81,
+      "url": "https://developers.meta.com/vr/resources/device-optimization-comparison/",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "whole_frame.link_pc_vr",
+      "asset_class": "whole_frame",
+      "platform": "meta_link_pc_vr",
+      "era": "2024",
+      "unit": "triangles_per_frame",
+      "lods": {
+        "frame": { "tris": 1500000, "tris_min": 1000000, "tris_max": 2000000, "draw_calls": [500, 1000] }
+      },
+      "ladder_rule": null,
+      "source": "Meta 'Testing and performance analysis'",
+      "source_ref": 81,
+      "url": "https://developers.meta.com/vr/resources/device-optimization-comparison/",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "static_prop.ue_manual",
+      "asset_class": "static_prop",
+      "platform": "ue_pc_console",
+      "era": "2024",
+      "unit": "ratio",
+      "lods": {
+        "LOD0": { "ratio": 1.0 },
+        "LOD1": { "ratio": 0.75 },
+        "LOD2": { "ratio": 0.25 },
+        "LOD3": { "ratio": 0.12 }
+      },
+      "ladder_rule": "100% -> 75% -> 25% -> 12% from LOD0 (R01)",
+      "source": "Epic Static Mesh Automatic LOD Generation docs",
+      "source_ref": 1,
+      "url": "https://docs.unrealengine.com/4.27/en-US/WorkingWithContent/Types/StaticMeshes/HowTo/AutomaticLODGeneration",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "static_prop.ue_lodgroup_smallprop",
+      "asset_class": "static_prop_small",
+      "platform": "ue_pc_console",
+      "era": "2024",
+      "unit": "ratio",
+      "lods": {
+        "LOD0": { "ratio": 1.0 },
+        "LOD1": { "ratio": 0.5, "pixel_error": 10 },
+        "LOD2": { "ratio": 0.25, "pixel_error": 10 },
+        "LOD3": { "ratio": 0.125, "pixel_error": 10 }
+      },
+      "ladder_rule": "4 LODs, 50% per level, PixelError=10 (R02)",
+      "source": "Epic Static Mesh Automatic LOD Generation (SmallProp ini)",
+      "source_ref": 2,
+      "url": "https://dq8iqaixvew1d.cloudfront.net/en-US/Engine/Content/Types/StaticMeshes/HowTo/AutomaticLODGeneration/index.html",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "static_prop.industry_art_guide",
+      "asset_class": "static_prop",
+      "platform": "generic",
+      "era": "2026",
+      "unit": "ratio",
+      "lods": {
+        "LOD0": { "ratio": 1.0 },
+        "LOD1": { "ratio": 0.5 },
+        "LOD2": { "ratio": 0.25 }
+      },
+      "ladder_rule": "50% -> 25% common art-guide ratio ladder (R04 cites as baseline to replace with deviation)",
+      "source": "Simplygon blog (Jesper Tingvall, Feb 2026)",
+      "source_ref": 5,
+      "url": "https://www.simplygon.com/blog/b83478b7-a2a1-46a9-a0e1-cba3da7da307",
+      "confidence": "high",
+      "historical": false
+    },
+    {
+      "id": "static_prop.simplygon_screen_ladder",
+      "asset_class": "static_prop",
+      "platform": "generic",
+      "era": "2025",
+      "unit": "screen_px",
+      "lods": {
+        "LOD1": { "screen_px": 600, "max_dev_rel_diam": 0.001667 },
+        "LOD2": { "screen_px": 300, "max_dev_rel_diam": 0.003333 },
+        "LOD3": { "screen_px": 100, "max_dev_rel_diam": 0.01 }
+      },
+      "ladder_rule": "max_dev = bounding_sphere_diam / screen_px, each LOD from original (R03/R04)",
+      "source": "The Technical Artist Simplygon Standalone Usage / Simplygon blog",
+      "source_ref": 4,
+      "url": "https://thetechnicalartist.com/simplygon/standalone-usage.html",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "small_prop.simplygon_unity_2step",
+      "asset_class": "static_prop_small",
+      "platform": "unity_1080p",
+      "era": "2024",
+      "unit": "screen_px",
+      "lods": {
+        "LOD0": { "note": "LOD0 optimized by max deviation in source units" },
+        "LOD1": { "screen_height_frac": 0.5, "screen_px_1080p": 540, "max_dev_rel_diam": 0.001852 },
+        "LOD2": { "screen_height_frac": 0.1, "screen_px_1080p": 108, "max_dev_rel_diam": 0.009259 },
+        "cull": { "screen_px_1080p": 20 }
+      },
+      "ladder_rule": "LOD0 max-dev + 2-step screen height 50% and 10% of 1080p, min 20 px (R05)",
+      "source": "Simplygon blog 'LOD0 optimization in Unity'",
+      "source_ref": 6,
+      "url": "https://www.simplygon.com/blog/6e848b24-fec4-4e4e-b584-adac96abfdb1",
+      "confidence": "medium",
+      "historical": false
+    },
+    {
+      "id": "last_lod.ue4_practice",
+      "asset_class": "last_lod",
+      "platform": "ue_pc_console",
+      "era": "2024",
+      "unit": "triangles",
+      "lods": {
+        "LOD_last": { "tris": 100 }
+      },
+      "ladder_rule": "Final LOD around 100 tris; disable shadow/collision/translucency (R44)",
+      "source": "Daan Meysman ArtStation blog",
+      "source_ref": 72,
+      "url": "https://daanmeysman.artstation.com/blog/7goy/keeping-your-games-optimized-part-1-triangles",
+      "confidence": "low-medium",
+      "historical": false
+    },
+    {
+      "id": "nanite_hero_prop.ue5",
+      "asset_class": "nanite_hero_prop",
+      "platform": "ue5_pc_console",
+      "era": "2026",
+      "unit": "triangles",
+      "lods": {
+        "LOD0": { "tris": 150000, "tris_min": 100000, "tris_max": 200000, "note": "pre-bake before Nanite; fallback auto" }
+      },
+      "ladder_rule": "clean -> decimate 100k-200k -> bake -> Nanite (R14)",
+      "source": "StraySpark blog (2026)",
+      "source_ref": 16,
+      "url": "https://www.strayspark.studio/blog/nanite-ai-generated-meshes-do-you-still-need-retopology",
+      "confidence": "low",
+      "historical": false
+    },
+    {
+      "id": "megascans_source.ue5",
+      "asset_class": "megascans_source",
+      "platform": "ue5_pc_console",
+      "era": "2025",
+      "unit": "triangles",
+      "lods": {
+        "source": { "tris": 1000000, "tris_min": 500000, "tris_max": 2000000 }
+      },
+      "ladder_rule": "Raw Nanite/Megascans source range (secondary claim)",
+      "source": "Althera Games blog",
+      "source_ref": 82,
+      "url": "https://altheragames.com/en/blog/ue5-nanite-guide",
+      "confidence": "low",
+      "historical": false
+    },
+    {
+      "id": "bench_eval_ladder.r4a",
+      "asset_class": "generic_benchmark",
+      "platform": "fymesher_eval",
+      "era": "2026",
+      "unit": "ratio",
+      "lods": {
+        "LOD1_25pct": { "ratio": 0.25, "min_tris": 300 },
+        "LOD2_5pct": { "ratio": 0.05, "min_tris": 300 },
+        "LOD3_1pct": { "ratio": 0.01, "min_tris": 300 }
+      },
+      "ladder_rule": "FYM-B1/FYM-R4a 3-budget evaluation sweep (25%, 5%, 1% of input tris, min 300)",
+      "source": "FYM-R4a task brief / FYM-B1 manifest",
+      "source_ref": null,
+      "url": null,
+      "confidence": "high",
+      "historical": false
+    }
+  ],
+  "named_targets": {
+    "hero_character.ps3.lod0": { "entry": "hero_character.ps3_2009_uncharted2", "lod": "LOD0", "tris": 45000 },
+    "hero_character.ps3.lod1": { "entry": "hero_character.ps3_2009_uncharted2", "lod": "LOD1", "tris": 22500, "ratio": 0.5 },
+    "hero_character.ps3.lod2": { "entry": "hero_character.ps3_2009_uncharted2", "lod": "LOD2", "tris": 11250, "ratio": 0.25 },
+    "hero_character.ps3.lod3": { "entry": "hero_character.ps3_2009_uncharted2", "lod": "LOD3", "tris": 5625, "ratio": 0.125 },
+    "hero_character.ps4.lod0": { "entry": "hero_character.ps4_2014_infamous", "lod": "LOD0", "tris": 120000 },
+    "character_head.quad.lod0": { "entry": "character_head.modern_quad_zremesher", "lod": "LOD0", "tris": 10000, "tris_range": [5000, 15000] },
+    "character_body.quad.lod0": { "entry": "character_body.modern_quad_zremesher", "lod": "LOD0", "tris": 20000, "tris_range": [10000, 30000] },
+    "fps_weapon.pc.lod0": { "entry": "fps_weapon.pc_2007_ut3", "lod": "LOD0", "tris": 8000, "tris_range": [4500, 12000] },
+    "vehicle.ps4.lod0": { "entry": "sports_car.ps4_2016_mafia3", "lod": "LOD0", "tris": 26006 },
+    "env_prop.ps4.lod0": { "entry": "env_prop.ps4_2016_mafia3", "lod": "LOD0", "tris": 10000, "tris_range": [1404, 41766] },
+    "tree.ps4.lod1": { "entry": "tree.ps4_2017_hzd", "lod": "LOD1", "tris": 10000 },
+    "tree.ps4.lod2": { "entry": "tree.ps4_2017_hzd", "lod": "LOD2", "tris": 2600 },
+    "tree.ps4.lod3": { "entry": "tree.ps4_2017_hzd", "lod": "LOD3", "tris": 1200 },
+    "tree.ps4.lod4": { "entry": "tree.ps4_2017_hzd", "lod": "LOD4", "tris": 212 },
+    "tree.ps4.lod5_billboard": { "entry": "tree.ps4_2017_hzd", "lod": "LOD5", "tris": 12 },
+    "plant.ps4.lod0": { "entry": "plant.ps4_2017_hzd", "lod": "LOD0", "tris": 2000 },
+    "plant.ps4.lod1": { "entry": "plant.ps4_2017_hzd", "lod": "LOD1", "tris": 800 },
+    "plant.ps4.lod2": { "entry": "plant.ps4_2017_hzd", "lod": "LOD2", "tris": 140 },
+    "plant.ps4.lod3_billboard": { "entry": "plant.ps4_2017_hzd", "lod": "LOD3", "tris": 8 },
+    "grass.ps4.lod0": { "entry": "grass.ps4_2017_hzd", "lod": "LOD0", "tris": 28, "tris_range": [20, 36] },
+    "grass.ps4.lod1": { "entry": "grass.ps4_2017_hzd", "lod": "LOD1", "tris": 14, "tris_range": [10, 18] },
+    "hair_scalp.ue5.lod0": { "entry": "hair_cards_scalp.ue5_pc_console_metahuman", "lod": "LOD0", "vertices": 30000 },
+    "hair_scalp.mobile.lod0": { "entry": "hair_cards_scalp.mobile_metahuman", "lod": "LOD0_mobile", "vertices": 3000 },
+    "static_prop.ue_manual.lod1": { "entry": "static_prop.ue_manual", "lod": "LOD1", "ratio": 0.75 },
+    "static_prop.ue_manual.lod2": { "entry": "static_prop.ue_manual", "lod": "LOD2", "ratio": 0.25 },
+    "static_prop.ue_manual.lod3": { "entry": "static_prop.ue_manual", "lod": "LOD3", "ratio": 0.12 },
+    "static_prop.smallprop.lod1": { "entry": "static_prop.ue_lodgroup_smallprop", "lod": "LOD1", "ratio": 0.5 },
+    "static_prop.smallprop.lod2": { "entry": "static_prop.ue_lodgroup_smallprop", "lod": "LOD2", "ratio": 0.25 },
+    "static_prop.smallprop.lod3": { "entry": "static_prop.ue_lodgroup_smallprop", "lod": "LOD3", "ratio": 0.125 },
+    "static_prop.screen.lod1": { "entry": "static_prop.simplygon_screen_ladder", "lod": "LOD1", "screen_px": 600, "max_dev_rel_diam": 0.001667 },
+    "static_prop.screen.lod2": { "entry": "static_prop.simplygon_screen_ladder", "lod": "LOD2", "screen_px": 300, "max_dev_rel_diam": 0.003333 },
+    "static_prop.screen.lod3": { "entry": "static_prop.simplygon_screen_ladder", "lod": "LOD3", "screen_px": 100, "max_dev_rel_diam": 0.01 },
+    "small_prop.unity.lod1": { "entry": "small_prop.simplygon_unity_2step", "lod": "LOD1", "screen_px": 540, "max_dev_rel_diam": 0.001852 },
+    "small_prop.unity.lod2": { "entry": "small_prop.simplygon_unity_2step", "lod": "LOD2", "screen_px": 108, "max_dev_rel_diam": 0.009259 },
+    "last_lod.ue": { "entry": "last_lod.ue4_practice", "lod": "LOD_last", "tris": 100 },
+    "nanite_hero.ue5.lod0": { "entry": "nanite_hero_prop.ue5", "lod": "LOD0", "tris": 150000, "tris_range": [100000, 200000] },
+    "frame.quest2": { "entry": "whole_frame.quest2", "lod": "frame", "tris_max": 750000 },
+    "frame.quest3": { "entry": "whole_frame.quest3", "lod": "frame", "tris_max": 1500000 },
+    "frame.pc_vr": { "entry": "whole_frame.link_pc_vr", "lod": "frame", "tris_range": [1000000, 2000000] }
+  },
+  "disagreements": [
+    {
+      "topic": "Meta Quest per-frame budgets",
+      "detail": "Meta device-comparison page lists <750k (Quest 2) and <1.5M (Quest 3), whereas Meta Unity perf docs / third-party citations list 750k-1M (Quest 2) and 1.3-1.8M (Quest 3)."
+    },
+    {
+      "topic": "Hair card units",
+      "detail": "MetaHuman LOD specs count VERTICES (30k -> 15k -> ...), while UE5 Hair Card Generator counts TRIANGLES (2k + 7.5k + 10k + 10k)."
+    },
+    {
+      "topic": "Ratio vs deviation targets",
+      "detail": "Art guidelines and Epic docs use ratio ladders (75/25/12%, 50/25%), while Simplygon 2026 strongly recommends screen-space error / max deviation with ratio only as a cap."
+    }
+  ],
+  "missing_primary_sources": [
+    "modular_building_kits",
+    "terrain_chunks",
+    "photoscanned_debris",
+    "mobile_vehicle_lod_ladders"
+  ]
+}

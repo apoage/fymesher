@@ -1,0 +1,137 @@
+[
+ {
+  "model": "khr-traffic-cone",
+  "case": "A_default_1024",
+  "files": 4,
+  "identical_files": 0,
+  "differing": [
+   "color.png",
+   "height.png",
+   "low_baked.glb",
+   "normal.png"
+  ],
+  "differing_texels": 120833,
+  "differing_texels_in_uv_interior": 0,
+  "uv_interior_texels": 809130,
+  "margin_old_new": [
+   8,
+   16
+  ],
+  "hit_texels_equal": true
+ },
+ {
+  "model": "khr-traffic-cone",
+  "case": "B_margin8_1024",
+  "files": 4,
+  "identical_files": 4,
+  "differing": []
+ },
+ {
+  "model": "khr-traffic-cone",
+  "case": "C_allmaps_512",
+  "files": 11,
+  "identical_files": 11,
+  "differing": []
+ },
+ {
+  "model": "khr-toy-car",
+  "case": "A_default_1024",
+  "files": 4,
+  "identical_files": 0,
+  "differing": [
+   "color.png",
+   "height.png",
+   "low_baked.glb",
+   "normal.png"
+  ],
+  "differing_texels": 38464,
+  "differing_texels_in_uv_interior": 0,
+  "uv_interior_texels": 655239,
+  "margin_old_new": [
+   8,
+   16
+  ],
+  "hit_texels_equal": true
+ },
+ {
+  "model": "khr-toy-car",
+  "case": "B_margin8_1024",
+  "files": 4,
+  "identical_files": 4,
+  "differing": []
+ },
+ {
+  "model": "khr-toy-car",
+  "case": "C_allmaps_512",
+  "files": 12,
+  "identical_files": 12,
+  "differing": []
+ },
+ {
+  "model": "si-shuttle-discovery",
+  "case": "A_default_1024",
+  "files": 4,
+  "identical_files": 0,
+  "differing": [
+   "color.png",
+   "height.png",
+   "low_baked.glb",
+   "normal.png"
+  ],
+  "differing_texels": 7680,
+  "differing_texels_in_uv_interior": 6923,
+  "uv_interior_texels": 552842,
+  "margin_old_new": [
+   8,
+   16
+  ],
+  "hit_texels_equal": true
+ },
+ {
+  "model": "si-shuttle-discovery",
+  "case": "B_margin8_1024",
+  "files": 4,
+  "identical_files": 4,
+  "differing": []
+ },
+ {
+  "model": "si-shuttle-discovery",
+  "case": "C_allmaps_512",
+  "files": 10,
+  "identical_files": 10,
+  "differing": []
+ },
+ {
+  "model": "rocker-arm",
+  "case": "A_default_1024",
+  "files": 4,
+  "identical_files": 1,
+  "differing": [
+   "height.png",
+   "low_baked.glb",
+   "normal.png"
+  ],
+  "differing_texels": 161839,
+  "differing_texels_in_uv_interior": 0,
+  "uv_interior_texels": 674096,
+  "margin_old_new": [
+   8,
+   16
+  ],
+  "hit_texels_equal": true
+ },
+ {
+  "model": "rocker-arm",
+  "case": "B_margin8_1024",
+  "files": 4,
+  "identical_files": 4,
+  "differing": []
+ },
+ {
+  "model": "rocker-arm",
+  "case": "C_allmaps_512",
+  "files": 10,
+  "identical_files": 10,
+  "differing": []
+ }
+]

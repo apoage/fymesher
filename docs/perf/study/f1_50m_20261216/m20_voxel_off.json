@@ -1,0 +1,125 @@
+{
+  "faces_in": 19699584,
+  "input": "organic_20m.glb",
+  "lods": [
+    {
+      "lod": {
+        "boundary_edges": 0,
+        "budget": 100000,
+        "closed_manifold": true,
+        "components": 1,
+        "decimate": {
+          "boundary_edges": 0,
+          "collapses": 213380,
+          "crease_edges": 1234,
+          "faces_in": 526760,
+          "faces_out": 100000,
+          "max_error": 4.0049146155440515e-11,
+          "refused": 1466,
+          "seconds": 2.651629285,
+          "short_collapses": 0
+        },
+        "faces": 100000,
+        "nonmanifold_edges": 0,
+        "vertices": 50002
+      },
+      "output": "out/v20a.glb"
+    }
+  ],
+  "output": "out/v20a.glb",
+  "peak_rss_mb": 3082.63671875,
+  "prepass": {
+    "attributes": "positions only (the pre-pass carries no UVs, normals or materials)",
+    "clamp_cells": 1.5,
+    "crease_deg": 30.0,
+    "error_bound": null,
+    "faces_in": null,
+    "faces_out": null,
+    "meaning": "the voxel remesh (and the projection onto the visible input) used the pre-pass result; faces_in is its face count; watertight_check compares the output with the ORIGINAL input",
+    "mode": "off",
+    "ran": false,
+    "report": null,
+    "target_faces": 1500000,
+    "threshold": 4000000
+  },
+  "seconds": 130.124409255,
+  "voxel": {
+    "active_bricks": 3612,
+    "active_nodes": 1849344,
+    "band_nodes": 524117,
+    "bricks": 34320,
+    "bytes_per_active_node": 14.941367317275747,
+    "cavity_nodes_filled": 76,
+    "cell": 0.005589222168792491,
+    "cell_clamped": false,
+    "cell_rel": 0.003242919564431093,
+    "closed_manifold": true,
+    "components": 1,
+    "conflict_fills": 0,
+    "crossings": [
+      147534,
+      129954,
+      129926
+    ],
+    "dims": [
+      176,
+      312,
+      320
+    ],
+    "estimated_crossings": 407446.9451326191,
+    "estimated_faces": 800000.0,
+    "faces_in": 19699584,
+    "faces_out": 526760,
+    "grid_origin": [
+      -0.48593000975125844,
+      -0.7509420951890331,
+      -0.685215755371986
+    ],
+    "guard": {
+      "fold": 0,
+      "intersection": 0,
+      "inverted": 23,
+      "near_vertex": 0
+    },
+    "hidden_area_share_in": 0.014860721028536528,
+    "leaky_lines": [
+      0,
+      0,
+      0
+    ],
+    "nodes": 17571840,
+    "not_projected": 5686,
+    "pinch_split": 0,
+    "projected": 257688,
+    "projection_backed_off": 20,
+    "projection_rejected": 8,
+    "resolution_rule": "faces 800000: cell = sqrt(3 x visible area / 800000) clamped to [0.0025, 0.02] x longest side",
+    "sdf_bytes": 27631728,
+    "seconds": 117.123096894,
+    "seconds_extract": 12.47980384,
+    "seconds_project": 1.935490205,
+    "seconds_sign": 1.879965736,
+    "seconds_visibility": 100.532089266,
+    "sharp_backed_off": 0,
+    "sharp_moved": 0,
+    "sharp_rejected": 0,
+    "split_cells": 92,
+    "surface_cells": 263290,
+    "vertices": 263382,
+    "visible_area_in": 8.33050785389905,
+    "visible_faces_in": 18902524
+  },
+  "watertight_check": {
+    "allow_open": false,
+    "boundary_edges": 0,
+    "inconsistent_edges": 0,
+    "input_watertight": true,
+    "meshes_checked": 1,
+    "nonmanifold_edges": 0,
+    "nonpositive_volume_components": 0,
+    "open_by_design": false,
+    "opened": false,
+    "volume": 0.7186552342780997,
+    "watertight": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "id": "spec-r36-hzd-plants-mesh-lods",
+  "doc": "[R36] HZD Plants mesh LODs (border-locked open-sheet QEM): features.dihedral(180 -> boundaries) -> decimate.qem(crease_weight=400, max_normal_turn=35). Missing: 8-tri billboard, alpha-overdraw-aware cutout, LOD-up authoring.",
+  "budget": {
+    "tris": 800
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "border",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 180.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 180.0,
+        "crease_weight": 400.0,
+        "max_normal_turn_deg": 35.0
+      },
+      "inputs": {
+        "creases": "border"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# FYM-Q4 model sets, fixed before the first measurement run (2026-12-14). Paths relative to ~/.cache/fymesher-bench/raw
+# except set real (synthetic: scripts/quads_q4/make_real_handles.py output dir, prefix SYN/).
+# DEV = the 6 models of lane GM2 (seen while the cause was found) + the first 2 others alphabetically; HELD-OUT = the
+# other 9 generated models of raw/ (never run before the k was fixed). Generated sets run raw and consolidated
+# (recipes/gallery/generated_consolidate.json).
+dev arena-hi3dgen-ornate-harp/an_ornate_gold_harp.glb
+dev arena-triposg-monarch-butterfly/a_monarch_butterfly.glb
+dev arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb
+dev arena-trellis2-bowl/a_bowl.glb
+dev arena-trellis2-baseball-hat/a_black_baseball_hat.glb
+dev arena-triposg-fox/a_fox.glb
+dev arena-3dtopia-xl-sweatshirt/a_sweatshirt.glb
+dev arena-hi3dgen-bowl/a_bowl.glb
+held arena-sf3d-tshirt/a_black_t-shirt_with_the_peace_sign_on_it.glb
+held arena-spar3d-fox/a_fox.glb
+held arena-trellis-bowl/a_bowl.glb
+held arena-trellis-sweatshirt/a_sweatshirt.glb
+held arena-triposr-baby-penguin/a_baby_penguin.glb
+held arena-unilat3d-tshirt/a_blue_t-shirt_with_a_dinosaur_on_it.glb
+held arena-unique3d-cat/a_cat.glb
+held step1x3d-texture-example-000/000.glb
+held unirig-tripo-carrot/tripo_carrot.glb
+real SYN/torus.obj
+real SYN/cup.obj
+real SYN/chain_link.obj
+real SYN/cad3.obj
+real rocker-arm/rocker-arm.obj
+real quadwild300-impeller/impeller.obj
+quad10 fandisk/fandisk.obj
+quad10 stanford-bunny/bun_zipper.ply
+quad10 si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb
+quad10 gso-squirrel/model.obj
+quad10 quadwild300-gearbox/gearbox.obj
+quad10 t10k-1483721-gopro-longboard-clamp/1483721.stl
+quad10 stanford-armadillo/Armadillo.ply
+quad10 crane-spot/spot_triangulated.obj
+quad10 quadwild300-pinion/pinion.obj
+quad10 crane-blub/blub_triangulated.obj

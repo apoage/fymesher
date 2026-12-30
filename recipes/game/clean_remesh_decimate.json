@@ -1,0 +1,52 @@
+{
+  "recipe": 1,
+  "id": "game-clean-remesh-decimate",
+  "doc": "T210 clean -> isotropic triangle remesh -> QEM budget clamp",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 1,
+        "seal": true,
+        "strip": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "remesh",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": "$budget.tris",
+        "iterations": 6,
+        "budget_iterations": 2,
+        "feature_angle": 35.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 20.0,
+        "min_angle_deg": 3.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "recipe": 1,
+  "id": "q14-clean-vis-s1b-field",
+  "doc": "S1b crevice-faired hybrid: clean -> qem_vis (60k) -> decimate.work S1b (40k) -> voting field (w_curv=0) -> route A (as_is, clean-high refit)",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "predec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": 60000,
+        "crease_deg": 35.0,
+        "w_floor": 0.05
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "work",
+      "module": "decimate.work",
+      "params": {
+        "target_faces": 40000
+      }
+    },
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": {
+        "features": "voting",
+        "feature_angle": 35.0,
+        "thin_bands": 8,
+        "parallel_nms": 1.0,
+        "params": {
+          "w_curv": 0.0,
+          "proxy_smooth": 2
+        }
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "work_mode": "as_is",
+        "high_ref": "high",
+        "use_field_slot": true,
+        "ridge_angle": 0.0,
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.15,
+          "pair_fold_deg": 55.0
+        },
+        "relax_iters": 6
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

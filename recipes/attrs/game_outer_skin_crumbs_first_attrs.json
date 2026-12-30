@@ -1,0 +1,99 @@
+{
+  "recipe": 1,
+  "id": "game-outer-skin-crumbs-first-attrs",
+  "doc": "FYM-A14 variant (opt-in, run with --attributes): game_outer_skin_attrs.json with the crumb cull BEFORE the outer skin: clean.t210 weld + A11 cut + A13 cut_sheets; hidden cull; cull.crumbs drops parts whose visible-area budget share is below min_component_tris (small studs and fins go before they can be merged); skin.outer (keep_vertex_ids) takes one outer skin of the remaining closed interpenetrating parts with every wedge table carried (barycentric mix of the source triangle; no re-bake); decimate.qem_multipart (keep-UV QEM, free seams) per remaining part. Measured against game_outer_skin_attrs.json in the FYM-A14 hand-back: merging small parts first keeps them (fidelity), dropping them first reaches more budgets.",
+  "budget": {
+    "tris": 50000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "inner_parts": "drop",
+        "weld": 1e-07,
+        "min_escapes": 0,
+        "strip": false,
+        "strip_after_seal": false,
+        "repair_k3": false,
+        "repair_partner": false,
+        "repair_patches": false,
+        "fix_nonmanifold": false,
+        "fix_orientation": false,
+        "seal": false,
+        "passes": 1,
+        "cut_sheets": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "cull_hidden",
+      "module": "cull.hidden_components",
+      "params": {
+        "face_vis_threshold": 0.0,
+        "min_vis_area_share": 1e-09
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "cull_crumbs",
+      "module": "cull.crumbs",
+      "params": {
+        "target_faces": "$budget.tris",
+        "min_component_tris": 6
+      },
+      "inputs": {
+        "vis": "cull_hidden"
+      }
+    },
+    {
+      "do": "run",
+      "id": "skin",
+      "module": "skin.outer",
+      "params": {
+        "keep_vertex_ids": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis2",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "part_fallback": "none",
+        "small_part_tris": 24,
+        "proxy_budget_share": 0.25,
+        "attributes": {
+          "seam_mode": "free"
+        }
+      },
+      "inputs": {
+        "vis": "vis2"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

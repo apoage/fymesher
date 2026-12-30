@@ -1,0 +1,47 @@
+# title: FYM-Q6 fymesher quad at budgets 1,000 to 32,000 triangles, before (main 770254b quad code = d6d669c) vs after (FYM-Q6 tip, release)
+# measured 2026-12-16 on the dev box (shared, load 18-24; 4 rayon threads): `fymesher quad <in> --out <d> --budgets <B> --params '{"timing":true}'` under timeout -s KILL 1800 (900 for the closed / held-out sets), prlimit --as=12000000000, one run at a time; wall_s measured by the runner, peak_rss_mb by /usr/bin/time -v, stage seconds from report.timing (ladder = sum over the parallel rungs; lod0_* = first LOD of the chain)
+# inputs (public): abc-00000050 (44k faces, CAD), si-lincoln-life-mask (150k, scan), stanford-armadillo (346k, scan); mesh_identical = every lod*/work mesh file cmp-identical before vs after (reports differ only in timing and the FYM-Q5 budget_miss fields)
+# paired check at equal load (14:57, load 11.5, armadillo 4000, two rounds main / q6 alternating): wall 13.8 / 9.6 and 13.5 / 8.7 s; ladder 12.7 / 12.4 and 11.8 / 12.1 s (unchanged code) -> the higher small-budget walls of the q6 rows below are box load (the after matrix ran at load ~20)
+input,budgets,arm,exit,wall_s,peak_rss_mb,ladder_rung_sum_s,lod0_reduce_s,lod0_walk_s,lod0_refit_s,tris,rings_taken_refused,mesh_identical
+abc-00000050,1000,main,0,3.6,85,4.88,0.0,0.17,0.84,734,0/0,yes
+abc-00000050,1000,q6,0,6.6,87,8.95,0.0,0.12,1.95,734,0/0,yes
+abc-00000050,2000,main,0,4.1,87,5.54,0.0,0.28,0.98,1196,0/0,yes
+abc-00000050,2000,q6,0,6.2,87,9.81,0.0,0.19,1.57,1196,0/0,yes
+abc-00000050,4000,main,0,8.7,112,10.72,1.75,1.55,1.13,3956,30/278,yes
+abc-00000050,4000,q6,0,10.2,111,17.19,0.33,1.13,1.87,3956,30/278,yes
+abc-00000050,8000,main,0,33.8,146,14.68,25.03,2.39,1.1,7948,107/2832,yes
+abc-00000050,8000,q6,0,15.3,150,22.86,3.75,1.65,1.24,7948,107/2832,yes
+abc-00000050,16000,main,0,106.5,166,16.0,92.57,6.7,1.44,15864,184/4454,yes
+abc-00000050,16000,q6,0,23.5,168,23.01,9.42,3.89,1.88,15864,184/4454,yes
+abc-00000050,32000,main,0,94.9,184,18.36,33.81,52.98,1.3,31982,117/549,yes
+abc-00000050,32000,q6,0,64.8,190,27.28,11.36,40.3,2.85,31982,117/549,yes
+si-lincoln-life-mask,1000,main,0,4.1,106,4.92,0.18,0.06,0.78,990,17/109,yes
+si-lincoln-life-mask,1000,q6,0,5.0,99,5.95,0.05,0.02,0.9,990,17/109,yes
+si-lincoln-life-mask,2000,main,0,5.7,98,5.59,1.26,0.17,0.73,1972,53/344,yes
+si-lincoln-life-mask,2000,q6,0,5.3,99,6.11,0.27,0.12,0.88,1972,53/344,yes
+si-lincoln-life-mask,4000,main,0,10.6,129,12.4,2.92,0.68,0.88,3964,78/240,yes
+si-lincoln-life-mask,4000,q6,0,9.4,132,14.73,0.73,0.48,1.16,3964,78/240,yes
+si-lincoln-life-mask,8000,main,0,21.6,191,27.71,5.8,3.04,0.88,7942,74/351,yes
+si-lincoln-life-mask,8000,q6,0,22.2,192,38.87,1.9,2.62,1.41,7942,74/351,yes
+si-lincoln-life-mask,16000,main,0,35.5,320,53.08,0.39,13.09,0.94,15966,6/0,yes
+si-lincoln-life-mask,16000,q6,0,46.2,321,89.38,0.33,10.26,1.8,15966,6/0,yes
+si-lincoln-life-mask,32000,main,0,115.9,353,86.95,22.2,57.57,1.21,31946,99/138,yes
+si-lincoln-life-mask,32000,q6,0,103.8,356,110.78,9.82,47.57,2.08,31946,99/138,yes
+stanford-armadillo,1000,main,0,5.8,127,4.98,0.36,0.07,0.67,992,30/139,yes
+stanford-armadillo,1000,q6,0,7.6,127,6.73,0.09,0.04,0.73,992,30/139,yes
+stanford-armadillo,2000,main,0,5.7,130,4.96,0.67,0.22,0.59,1978,39/291,yes
+stanford-armadillo,2000,q6,0,7.8,128,6.82,0.18,0.19,1.41,1978,39/291,yes
+stanford-armadillo,4000,main,0,10.6,162,9.9,3.52,0.66,0.71,3946,74/591,yes
+stanford-armadillo,4000,q6,0,11.0,161,14.74,0.81,0.54,1.11,3946,74/591,yes
+stanford-armadillo,8000,main,0,32.6,219,19.97,19.86,2.7,0.81,7968,133/1956,yes
+stanford-armadillo,8000,q6,0,22.5,217,33.77,2.95,2.34,1.52,7968,133/1956,yes
+stanford-armadillo,16000,main,0,166.7,343,46.2,136.31,11.08,0.97,15894,246/7057,yes
+stanford-armadillo,16000,q6,0,55.5,346,72.4,15.66,9.52,1.6,15894,246/7057,yes
+stanford-armadillo,32000,main,0,948.3,443,75.37,880.78,38.67,1.28,31840,550/17532,yes
+stanford-armadillo,32000,q6,0,129.7,436,137.41,52.76,24.41,1.67,31840,550/17532,yes
+abc-00000050,16000 4000 1000,main,0,377.1,166,17.75,107.13,5.94,1.41,15864 3782 974,184/4454 313/26313 32/2124,yes
+abc-00000050,16000 4000 1000,q6,0,46.5,170,18.42,7.54,2.97,1.43,15864 3782 974,184/4454 313/26313 32/2124,yes
+si-lincoln-life-mask,16000 4000 1000,main,0,428.2,315,57.26,0.54,13.18,1.08,15966 3852 964,6/0 560/42226 27/2235,yes
+si-lincoln-life-mask,16000 4000 1000,q6,0,74.9,315,70.16,0.18,8.24,1.19,15966 3852 964,6/0 560/42226 27/2235,yes
+stanford-armadillo,16000 4000 1000,main,0,543.9,335,59.5,170.06,11.53,1.46,15894 3804 974,246/7057 398/33644 26/2048,yes
+stanford-armadillo,16000 4000 1000,q6,0,84.8,342,70.48,13.41,8.01,1.44,15894 3804 974,246/7057 398/33644 26/2048,yes

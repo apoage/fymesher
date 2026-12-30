@@ -1,0 +1,13 @@
+{
+  "recipe": 1,
+  "id": "spec-r18-blender-unsubdivide",
+  "status": "blocked",
+  "card": "R18",
+  "title": "Un-Subdivide for grid / subdivided meshes",
+  "doc": "[R18] Blocked: requires even-iteration edge-loop / quad-grid parity un-subdivision; no edge-loop-aware reduction module exists.",
+  "missing": [
+    "edge_loop_unsubdivide"
+  ],
+  "source_url": "http://builder.openhmd.net/blender-hmd-viewport-temp/modeling/modifiers/generate/decimate.html",
+  "steps": []
+}

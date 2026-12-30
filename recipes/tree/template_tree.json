@@ -1,0 +1,258 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-T2",
+  "supersedes": "FYM-T1",
+  "source_doc": "docs/research/TEMPLATE_LIBRARY_v0.md",
+  "results_csv": "out/template_v02/benchmark.csv",
+  "results_json": "out/template_v02/benchmark.json",
+  "confusion_json": "out/template_v02/confusion_matrix.json",
+  "sheets_dir": "out/template_v02",
+  "library_index": "templates/index.json",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "components",
+        "module": "metric.info",
+        "field": "topology.components",
+        "purpose": "Reject multi-part assemblies (flight_helmet=82, nerdy_bear=19) in <1s before template fitting"
+      },
+      {
+        "property": "boundary_edge_share",
+        "module": "metric.info",
+        "field": "topology.boundary_edges / edges",
+        "purpose": "Separate closed shells from open scans; disable closed Euler genus on open scans"
+      },
+      {
+        "property": "crease_share_35deg_smoothed",
+        "module": "features.dihedral (2-pass smoothed)",
+        "field": "feature_edges / edges",
+        "purpose": "Separate organic/smooth scans from hard-surface assemblies without triggering on voxel/scan micro-noise"
+      },
+      {
+        "property": "mirror_asym",
+        "module": "metric.mirror_asym",
+        "field": "hausdorff_rel",
+        "purpose": "Cheap global + end-cap bilateral-symmetry pre-filter for heads, bodies, primitives"
+      }
+    ],
+    "missing_in_rust_today": [
+      {
+        "property": "pca_extent_ratios (sigma2/sigma1, sigma3/sigma1, +/-u1 end-caps)",
+        "note": "Computed in Python library.py; rejects flat terrain slabs (coast_rocks r3=0.03) and thin bars (gopro_clamp 0.14,0.13) in O(N)"
+      },
+      {
+        "property": "target_topology (static_tri | riggable_quad)",
+        "note": "Static props belong on builtin:decimate or builtin:remesh-budget (2-10x lower mean_vis, 5-15x faster)"
+      },
+      {
+        "property": "library_manifest_prefilter + template_gate_metrics + stitch_weld_quality",
+        "note": "Implemented in scripts/spikes/template/{library,template_match,stitch,template_arm}.py"
+      }
+    ]
+  },
+  "root": {
+    "id": "template_lib.root",
+    "question": "Does the target request riggable/animation-ready quad topology and pass any manifest pre-filter (`expects`: components, PCA ratios, genus, smoothed creases, symmetry)?",
+    "computed_by": "target_spec + scripts/spikes/template/library.py::compute_mesh_descriptor",
+    "branches": [
+      {
+        "when": "target_topology == 'static_tri' OR prefilter_survivors == 0",
+        "node": {
+          "id": "template_lib.skip_to_ordinary",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "fymesher:decimate",
+              "recipe_id": "builtin:decimate",
+              "status": "tested-best-static",
+              "evidence": {
+                "models": [
+                  "ph-coast-rocks-01",
+                  "khr-flight-helmet",
+                  "t10k-1483721-gopro-longboard-clamp",
+                  "arena-instantmesh-nerdy-bear"
+                ],
+                "summary": "All 4 T1 negatives rejected in 0.5-10.7s (3/4 at pre-filter, 1/4 at gate; 0/9 FP across all OOD/negatives); QEM wins static mean_vis by 2-10x. Re-run with 6 added negatives: 0 false accepts, but some margins <= 2% (t-shirt -> human_head fails 2/13 gates, one by 1.9%; armadillo -> quadruped_body explained share 0.4448 vs 0.45); re-measured, review R4",
+                "sheets": [
+                  "out/template_v02/declined_t1_negatives_sheet.jpg"
+                ]
+              }
+            },
+            {
+              "arm_id": "fymesher:remesh-budget",
+              "recipe_id": "builtin:remesh-budget",
+              "status": "tested-best-isotropic",
+              "evidence": {
+                "summary": "39/39 budget-compliant runs across all 13 accepted models (0 stalls, 0 crashes), and powers the remainder side of partial-fit stitching"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "target_topology == 'riggable_quad' AND prefilter_survivors >= 1",
+        "node": {
+          "id": "template_lib.match_and_gate",
+          "question": "Does one of the 9 library templates (`human_head`, `human_body`, `hand`, `stylized_head`, `quadruped_body`, `animal_head`, `foot`, `primitive_capsule`, `primitive_rounded_box`) pass all explicit fidelity, stretch, anatomy, and start-margin gates?",
+          "computed_by": "scripts/spikes/template/template_match.py",
+          "branches": [
+            {
+              "when": "accepted == true AND unexplained_input_share <= 0.15 (complete asset fit)",
+              "node": {
+                "id": "template_lib.emit_full_quad",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "template_library:full_quad",
+                    "recipe_id": "spike:template_arm_v02",
+                    "status": "spike-validated-v02",
+                    "evidence": {
+                      "models": [
+                        "t10k-444166-poseable-hand",
+                        "synth_human_head (SYN)",
+                        "synth_body_02_contrapposto (SYN)",
+                        "synth_body_03_stride (SYN)",
+                        "synth_hand (SYN)",
+                        "synth_stylized_head (SYN)",
+                        "synth_quadruped_body (SYN)",
+                        "synth_foot (SYN)",
+                        "synth_capsule (SYN)",
+                        "synth_rounded_box (SYN)"
+                      ],
+                      "metrics": {
+                        "confusion_off_diagonal": "0 / 27",
+                        "poseable_hand_real": {
+                          "chosen": "hand",
+                          "fCov": 0.91,
+                          "fMed": 0.0047,
+                          "str95": 1.09,
+                          "mgn": 2.93,
+                          "quad_share": 1.0,
+                          "quadriflow_status": "CANCELLED (3/3)"
+                        },
+                        "synth_rounded_box_1728": {
+                          "template_mvis": 0.00077,
+                          "decimate_mvis": 0.00176,
+                          "remesh_budget_mvis": 0.00079,
+                          "quadriflow_mvis": 0.00097
+                        },
+                        "synth_capsule_5120": {
+                          "template_mvis": 0.00037,
+                          "decimate_mvis": 0.00056,
+                          "remesh_budget_mvis": 0.00038,
+                          "quadriflow_mvis": 0.00045
+                        }
+                      },
+                      "note": "Best deployed for fixed-topology animation classes (human_head, human_body, hand, foot, studio stylized_head). Chiral mirror search handles left/right limbs with 1 template.",
+                      "sheets": [
+                        "out/template_v02/library_overview_sheet.jpg",
+                        "out/template_v02/poseable_hand_sheet.jpg",
+                        "out/template_v02/synth_stylized_head_sheet.jpg",
+                        "out/template_v02/synth_quadruped_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "accepted == true AND unexplained_input_share > 0.15 (partial fit: bust on plinth, life-mask with back, hair/clothing)",
+              "node": {
+                "id": "template_lib.emit_partial_stitched",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "template_library:partial_stitched",
+                    "recipe_id": "spike:template_arm_v02_stitch",
+                    "status": "spike-validated-v02",
+                    "evidence": {
+                      "models": [
+                        "si-lincoln-life-mask",
+                        "si-helen-keller-bust",
+                        "synth_animal_head (SYN)"
+                      ],
+                      "metrics": {
+                        "helen_keller_6k_stitched_vs_t1": {
+                          "t1_mvis": 0.0948,
+                          "t2_stitched_mvis": 0.00159,
+                          "mvis_gain_x": 59.5,
+                          "t1_haus": 0.448,
+                          "t2_stitched_haus": 0.0443,
+                          "t1_iou": 0.279,
+                          "t2_stitched_iou": 0.95,
+                          "t_junctions": 0,
+                          "seam_nm_edges": 0,
+                          "post_weld_gap": 0.0,
+                          "flipped_seam_faces": 33,
+                          "remainder_tool": "builtin:remesh-budget"
+                        },
+                        "lincoln_mask_6k_stitched_vs_t1": {
+                          "t1_mvis": 0.0261,
+                          "t2_stitched_mvis": 0.00354,
+                          "mvis_gain_x": 7.4,
+                          "t1_haus": 0.219,
+                          "t2_stitched_haus": 0.045,
+                          "quadriflow_haus": 0.0455,
+                          "t2_stitched_iou": 0.955,
+                          "t_junctions": 0,
+                          "seam_nm_edges": 0,
+                          "post_weld_gap": 0.0,
+                          "flipped_seam_faces": 43,
+                          "remainder_tool": "builtin:remesh-budget"
+                        }
+                      },
+                      "note": "Cuts input along explained boundary binormal, remeshes remainder with builtin:remesh-budget, and conformally DP-welds the cut loop (0 gap, 0 T-junctions, 0 nm edges, 1 manifold component; not watertight: 65 open edges on the helen_keller 6k stitch, 20 of 139 seam faces reversed by the spike's own rule; re-measured, review R4).",
+                      "sheets": [
+                        "out/template_v02/helen_keller_bust_sheet.jpg",
+                        "out/template_v02/lincoln_mask_sheet.jpg",
+                        "out/template_v02/synth_animal_head_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "accepted == false AND organic/creature/animal shape (cross-species quadruped, stylized bear, armadillo, bunny)",
+              "node": {
+                "id": "template_lib.route_to_ring_landmarks",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "rings:landmark_solver",
+                    "recipe_id": "lane:FYM-K1",
+                    "status": "recommended-next-arm",
+                    "evidence": {
+                      "models": [
+                        "gso-schleich-lion-action-figure",
+                        "crane-spot",
+                        "arena-spar3d-fox",
+                        "arena-unique3d-cat",
+                        "stanford-armadillo",
+                        "stanford-bunny",
+                        "arena-instantmesh-nerdy-bear"
+                      ],
+                      "summary": "Horse quadruped template ranked #1 on lion (fCov=0.59) and animal_head #1 on fox/cat (fCov=0.68-0.69) but honestly declined: variable-species fauna and stylized creatures belong to species-free landmark-ring topology (FYM-K1), not 20+ species templates.",
+                      "sheets": [
+                        "out/template_v02/declined_ood_quadrupeds_sheet.jpg",
+                        "out/template_v02/declined_ood_characters_sheet.jpg"
+                      ]
+                    }
+                  },
+                  {
+                    "arm_id": "fymesher:remesh-budget",
+                    "recipe_id": "builtin:remesh-budget",
+                    "status": "tested-fallback",
+                    "evidence": {
+                      "summary": "Reliable isotropic fallback when no template or ring solver applies (clothed statues, genus-1 flipflops, fused fingers)"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

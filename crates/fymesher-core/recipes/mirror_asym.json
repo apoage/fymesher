@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "mirror-asym",
+  "doc": "Dense two-way mirror asymmetry across a coordinate plane (legacy `fymesher mirror-asym`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "mirror", "module": "metric.mirror_asym" }
+  ]
+}

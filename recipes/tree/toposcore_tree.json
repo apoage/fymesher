@@ -1,0 +1,197 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-TQ2",
+  "source_doc": "docs/research/TOPOLOGY_SCORE_v11.md",
+  "v10_definition_commit": "f099e9e833da60bec72b85eb4a67002c9ad58430",
+  "definition_commit": "153d32e0623f8f67582edd5490696c104603f526",
+  "prior_label_commit": "8a95e6e69f428d97684d69d8ccce8c2a2a173efc",
+  "v12_lane": "FYM-TQ3v",
+  "v12_source_doc": "docs/research/TOPOLOGY_SCORE_v12.md",
+  "v12_definition_commit": "fbd44792bebfbb4f5a27ff6fe1bbe860a1222a60",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "bench_score.{mean_vis,haus_vis,sil_iou_min,manifold,hidden_area_share}",
+        "module": "fymesher bench-score",
+        "purpose": "Geometric/visual surface error gate and sole arbiter for static props"
+      },
+      {
+        "property": "quad_share, euler, boundary_edges, nonmanifold_edges",
+        "module": "metric.info / PolyMesh::check",
+        "purpose": "Basic connectivity health and Gauss-Bonnet pole budget baseline"
+      }
+    ],
+    "python_prototype_v11": [
+      {
+        "property": "metric.topology_v11.{follows,usable,topo_score,whole,region,components[C1..C10]}",
+        "module": "scripts/spikes/toposcore/toposcore_v11.py (SCORE_VERSION_V11=1.1.0)",
+        "purpose": "Non-self-referential topology quality score: external guides or 2-field consensus C3 (else n/a), optional deforming-region mask, 2-pass smoothed 35-deg polygon C2, interior-vertex-normalized star density C6, thin-PCA + normal-extent-guarded symmetry C5"
+      }
+    ],
+    "python_prototype_v12": [
+      {
+        "property": "metric.topology_v12.{follows,usable,topo_score,whole,region,components[C1..C10]}",
+        "module": "scripts/spikes/toposcore/toposcore_v12.py (SCORE_VERSION_V12=1.2.0, frozen fbd4479)",
+        "purpose": "Offline diagnostic topology score fixing GLM-R3 part B (B1 first-use id map, B2 full SO(3) pose invariance incl. landmarks/tubes/octahedral sym, B3 scaled quadric curvature, B5 pre-weld raw validation, B6 rim poles + exact s_orient + quad planarity + double-shell penalty). NOT usable for automated selection."
+      }
+    ],
+    "proposed_rust_module": [
+      {
+        "property": "metric.topology.{follows,usable,topo_score,region,components[C1..C10]}",
+        "module": "proposed:metric.topology (~1,200 LOC Rust Tier-1, 30-80 ms @ 5k, zero new crates; C3 bound strictly to external Analysis::Guides)",
+        "purpose": "Deterministic non-learned topology arbiter inside router `choose` nodes"
+      }
+    ]
+  },
+  "root": {
+    "id": "arbiter.root",
+    "note": "Not usable for selection: review R3 findings B1-B3, B5, and B6 are now fixed in frozen v1.2 (fbd4479), but the lane's own verdict is that the score is still not usable for selection (held-out agreement at most 12 of 34, below >=24/34, and band sensitivity fails; offline diagnostic metric only).",
+    "question": "Will the output mesh deform (rigging/animation) or be edited/subdivided downstream, or is it a static prop?",
+    "computed_by": "target_spec.asset_use (static_prop | deforming_or_editable)",
+    "branches": [
+      {
+        "when": "asset_use == 'static_prop'",
+        "node": {
+          "id": "arbiter.static_error_only",
+          "question": null,
+          "selection_rule": "argmin(bench_score.mean_vis) subject to tri_equiv<=1.45*B AND manifold==true AND hidden_area_share<=0.05 AND sil_iou_min>=0.90",
+          "candidates": [
+            {
+              "arm_id": "arbiter:min_mean_vis",
+              "status": "recommended-static",
+              "evidence": {
+                "models": ["8 TQ1 models @ 5k + 34 OOS cases (1.5k/20k + 10 new public/synthetic models)"],
+                "summary": "Decimate wins error_only on 7/8 in-sample and 29/34 OOS cases (2x-100x lower error than quad arms), confirming error-only is optimal for static props and unusable (U=0.07-0.27) for deforming assets."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "asset_use == 'deforming_or_editable'",
+        "node": {
+          "id": "arbiter.error_guarded_topology_v11",
+          "question": "Which manifold, budget-compliant candidates stay within the one-sided budget-scaled error band of the best candidate and clear the USABLE>=0.30 deforming-asset floor?",
+          "computed_by": "bench-score + scripts/spikes/toposcore/toposcore_v11.py",
+          "upstream_prerequisites": [
+            "Add post-manifold cleanup to builtin:remesh-quad-dominant (13/39 OOS outputs were non-manifold without cleanup)",
+            "Weld/repair open scan boundary non-manifold vertices after Blender QuadriFlow (1/30 OOS: stanford_bunny)"
+          ],
+          "selection_rule": "Filter tri_equiv<=1.45*B AND manifold==true (and sil_iou_min>=0.90 whenever >=1 arm clears it). Let s(B)=max(1.0, sqrt(5000/B)). Keep in_band where mean_vis <= max(3*best_mv, best_mv + 0.0010*s(B)) AND haus_vis <= best_hv + 0.035*s(B). If any in_band arm has USABLE>=0.30, restrict to USABLE>=0.30. Pick argmax(topo_score_v11), using region-masked score for stitched partial templates.",
+          "branches": [
+            {
+              "when": "template_accept == true AND partial_stitched == true",
+              "node": {
+                "id": "arbiter.region_masked_template_v11",
+                "question": null,
+                "selection_rule": "Pass face_mask (template-explained faces) to score_mesh_v11(); use region.topo_score / region.usable in the arbiter while logging whole-mesh scores for transparency.",
+                "candidates": [
+                  {
+                    "arm_id": "template:stitched_partial",
+                    "recipe_id": "recipes/tree/template_tree.json",
+                    "status": "verified-v11-fix2",
+                    "evidence": {
+                      "models": ["lincoln_mask@1.5k,5k,20k", "helen_bust@1.5k,5k,20k"],
+                      "summary": "Region masking recovers artist-grade face topology from triangle dilution: lincoln_mask@5k USABLE 0.351->0.575 (+0.224), @20k 0.332->0.646 (+0.314); helen_bust@5k 0.331->0.492 (+0.161), @20k 0.318->0.547 (+0.229). Error band still properly rejects rough seam artifacts (lincoln_mask@20k mv=0.00334 vs QF 0.00037)."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "full_mesh_candidates (quad, quad-dominant, rings, template, decimate)",
+              "node": {
+                "id": "arbiter.select_best_topo_v11_in_band",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "arbiter:oos_preregistered_bands_v11",
+                    "recipe_id": "scripts/spikes/toposcore/run_oos_v11.py",
+                    "status": "tested-oos-34cases",
+                    "evidence": {
+                      "in_sample_n8_5k": {
+                        "tq1_abs": "4/8 (50%)",
+                        "mixed_3x_abs": "4/8 (50%)",
+                        "budget_sqrt": "4/8 (50%)",
+                        "mixed_budget_sqrt": "4/8 (50%)",
+                        "error_only": "0/8 (0%)",
+                        "topo_only": "3/8 (38%)"
+                      },
+                      "oos_n34_pre_registered": {
+                        "tq1_abs": "10/34 (29%; 10/21 where prior avail & manifold; 13/34 decimate)",
+                        "mixed_3x_abs": "9/34 (26%; 9/21 avail & manifold; 15/34 decimate)",
+                        "budget_sqrt": "10/34 (29%; 10/21 avail & manifold; 13/34 decimate)",
+                        "mixed_budget_sqrt": "11/34 (32%; 11/21 avail & manifold; 14/34 decimate)",
+                        "budget_linear": "9/34 (26%; 9/21 avail & manifold; 13/34 decimate)",
+                        "error_only": "2/34 (6%)",
+                        "topo_only": "11/34 (32%)"
+                      },
+                      "summary": "Pre-registered OOS test (16 budget-shift @ 1.5k/20k + 18 across 10 new public/synthetic models, no private-set paths) exposed 3 rule flaws: two-sided budget_sqrt shrinks too hard at 20k, arithmetic mean allows decimate to beat 99%-quad on baby_penguin@5k, and 13/39 remesh_qd outputs were non-manifold. Visual audit of 32 disagreement sheets also confirmed the rule beat the pre-run prior on 5 OOS cases."
+                    }
+                  },
+                  {
+                    "arm_id": "arbiter:one_sided_budget_usable_floor_v11",
+                    "recipe_id": "scripts/spikes/toposcore/toposcore_v11.py",
+                    "status": "not-usable-for-selection",
+                    "evidence": {
+                      "post_hoc_diagnostic_not_fresh_oos": {
+                        "strict_manifold_true": "in-sample 4/8 (dec 2/8); OOS 12/34 (12/21 where prior avail & manifold; dec 9/34)",
+                        "with_remesh_qd_manifold_repair": "in-sample 6/8 (dec 0/8); OOS 16/34 (16/27 where prior exists; dec 5/34)"
+                      },
+                      "summary": "One-sided s(B)=max(1.0, sqrt(5000/B)) preserves 1.5k rescues without breaking 20k quad meshes, and the USABLE>=0.30 floor eliminates the baby_penguin decimate trap. Superseded by frozen v1.2 re-measurement below: still not usable for selection."
+                    }
+                  },
+                  {
+                    "arm_id": "arbiter:frozen_v12_remeasurement",
+                    "recipe_id": "scripts/spikes/toposcore/toposcore_v12.py",
+                    "status": "not-usable-for-selection",
+                    "evidence": {
+                      "frozen_commit": "fbd44792bebfbb4f5a27ff6fe1bbe860a1222a60",
+                      "in_sample_tq1_n8_5k": "4/8 strict manifold (6/8 all-arms); TQ2 remesh_qd arm set: 4/8 across all band rules",
+                      "oos_n34_pre_registered": {
+                        "tq1_abs": "10/34 (29%; 10/21 avail & manifold; 13/34 decimate)",
+                        "mixed_3x_abs": "9/34 (26%; 9/21; 16/34 decimate)",
+                        "budget_sqrt": "10/34 (29%; 10/21; 13/34 decimate)",
+                        "mixed_budget_sqrt": "11/34 (32%; 11/21; 14/34 decimate)",
+                        "budget_linear": "9/34 (26%; 9/21; 13/34 decimate)",
+                        "one_sided_usable_floor": "12/34 (35%; 12/21; 10/34 decimate; 15/34 relaxing manifold)",
+                        "error_only": "2/34 (6%; 29/34 decimate)",
+                        "topo_only": "12/34 (35%; 2/34 decimate)"
+                      },
+                      "band_sensitivity": {
+                        "tq1_8_strict_all": "x0.25 1/8 (1/8), halved 2/8 (4/8), baseline 4/8 (6/8), doubled 4/8 (5/8), x4 3/8 (3/8), no_band 3/8 (3/8)",
+                        "oos_34_tq1_mix_1sd": "x0.25 3/1/3, halved 5/2/7, baseline 10/11/12, doubled 13/14/17, x4 13/16/16, no_band 12/12/12"
+                      },
+                      "invariance_12rot_x_5models": "human_head 0.000000, quadruped_body 0.000050, primitive_rounded_box 0.000000, crane_spot 0.000000, nerdy_bear 0.000000 (real CLI + landmarks active)",
+                      "verdict": "NOT usable for selection: B1-B3/B5/B6 metric bugs are fixed, but OOS agreement (10-12/34) stays far below >=24/34 and band sensitivity fails."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "owner_pair_labels_available == true",
+              "node": {
+                "id": "arbiter.owner_pair_ordering",
+                "question": "Which rule cards and task proxies agree with the owner's own side-by-side choices? (ordering of the rules above; it selects nothing by itself)",
+                "computed_by": "scripts/spikes/toposcore/pairs/fit_order.py on labels.json exported from out/topo_pairs_v01/label.html",
+                "selection_rule": "Per rule: agree / (agree + disagree) over the labelled primary pairs where the rule discriminates, with a 95% Wilson interval; rules with < 8 decided pairs are unorderable. Mirrored repeats give the labeller's flip rate. Fits nothing.",
+                "candidates": [
+                  {
+                    "arm_id": "arbiter:owner_pair_ordering",
+                    "recipe_id": "scripts/spikes/toposcore/pairs/fit_order.py",
+                    "status": "built-unlabelled",
+                    "evidence": {
+                      "models": ["120 blind sheets (100 primary + 20 mirrored repeats), 33 public/synthetic models, 16 rules (A1 x9, A2 x3, B_subd x4)"],
+                      "summary": "TOOL BUILT, NOT YET LABELLED. Pair builder, Blender sheet renderer, static label.html (no network) and the ranker are on main (FYM-TQ5 + FYM-TQ5v). 15 of 16 rules differ on >= 37 of the 100 primary pairs (R4_ngon_share on 0: no stored arm emits n-gons). Until the owner has labelled, there is NO ordering: nothing selects by a topology score."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

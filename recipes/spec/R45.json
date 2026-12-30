@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "id": "spec-r45-character-lod-halving",
+  "doc": "[R45] Character LOD halving (0.5x per LOD, skin-weight locks): decimate.qem(crease_deg=50, crease_weight=25, max_normal_turn=45, min_angle=5) -> metric.mirror_asym. Missing: skin-weight-preserving collapse, relative 0.5x chaining.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 50.0,
+        "crease_weight": 25.0,
+        "max_normal_turn_deg": 45.0,
+        "min_angle_deg": 5.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "sym",
+      "module": "metric.mirror_asym",
+      "params": {
+        "axis": "x",
+        "samples": 20000
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

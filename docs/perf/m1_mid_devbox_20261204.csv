@@ -1,0 +1,37 @@
+# title: M1 memory work, mid synthetic meshes (2.2-2.6 M triangles), peak RSS before vs after
+# measured: peak RSS (/usr/bin/time -v "Maximum resident set size") of six CLI stages, one run each; wall time not recorded; ratio = after/before from the kB values
+# units: peak_mb = the measuring script's integer kB / 1024, i.e. truncated to whole MB (not rounded)
+# stages: clean = fymesher clean; info = fymesher info; featdih / featvote = fymesher features --mode dihedral / voting; decimate = fymesher decimate --target-faces 20000; remesh = fymesher remesh --target-faces 3200 (tri); all but clean read the before-arm clean output
+# meshes: box = double-shell cube (300 x 300 grid per side, inner copy at 0.97, 0.2 % holes, noise 0.0005, seed 7), 2,155,610 triangles; ico = double-shell icosphere (8 subdivisions, inner copy at 0.97, 0.1 % holes, seed 3), 2,618,894 triangles
+# before: x0 = commit 82e0955 (the parent of fb8f167, the first M1 memory commit)
+# after: xn = commit 466da03 (main on 2026-12-04)
+# host: dev box, AMD Ryzen 7 5800X, 16 threads, 54 GB RAM
+# date: 2026-12-04
+# noise: box info before-arm peak RSS varies about 7 % run to run (5 repeats: 244-253 MB)
+# outputs: all 12 outputs per mesh of the after arm equal the before arm
+# reproduce: `scripts/memory/accept.sh X0_CLI XN_CLI OUTDIR mid` (harness: scripts/memory/README.md; docs/status/FYM-M1h.md §M1.8)
+mesh,stage,arm,rc,peak_mb,wall,ratio
+box,clean,x0,0,735,,
+box,clean,xn,0,445,,0.606
+box,info,x0,0,236,,
+box,info,xn,0,132,,0.559
+box,featdih,x0,0,171,,
+box,featdih,xn,0,101,,0.596
+box,featvote,x0,0,220,,
+box,featvote,xn,0,139,,0.631
+box,decimate,x0,0,329,,
+box,decimate,xn,0,237,,0.721
+box,remesh,x0,0,365,,
+box,remesh,xn,0,226,,0.621
+ico,clean,x0,0,875,,
+ico,clean,xn,0,545,,0.623
+ico,info,x0,0,305,,
+ico,info,xn,0,178,,0.584
+ico,featdih,x0,0,257,,
+ico,featdih,xn,0,121,,0.472
+ico,featvote,x0,0,261,,
+ico,featvote,xn,0,166,,0.634
+ico,decimate,x0,0,388,,
+ico,decimate,xn,0,284,,0.732
+ico,remesh,x0,0,425,,
+ico,remesh,xn,0,269,,0.634

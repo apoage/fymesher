@@ -1,0 +1,13 @@
+# FYM-F1 item 9 (review LB4): 50 M and 20 M runs on main's release CLI 81beeaf, organic synthetic input (bigmesh_gen spot_triangulated.obj N 0.003 1), one process at a time under /usr/bin/time -v + timeout -s KILL 1800 + prlimit --as=18000000000, RAYON_NUM_THREADS=4, machine shared with other jobs (load column); raw logs in f1_50m_20261216/
+run,faces_in,command,rc,wall_s,max_rss_kb,max_rss_gib,prepass_mode,prepass_ran,prepass_faces_out,prepass_bad_edges_last,watertight,hidden_area_share_score0,load_1min_at_start
+gen50,49565184,bigmesh_gen-shared-20261215 <bench>/raw/crane-spot/spot_triangulated.obj 50000000 0.003 1 organic_50m,0,24.55,3199528,3.05,,,,,,,10.52
+m50_voxel_on,49565184,fymesher-main-81beeaf voxel organic_50m.glb -o out/v50.glb --faces 100000 --prepass on,0,489.24,4462620,4.26,on,True,12180004,0,True,,11.29
+m50_decimate_on,49565184,fymesher-main-81beeaf decimate organic_50m.glb -o out/d50.glb --target-faces 100000 --prepass on,0,365.41,4462568,4.26,on,True,12180004,0,True,,31.92
+m50_vis_auto,49565184,fymesher-main-81beeaf visibility organic_50m.glb --dirs 64,0,625.62,4462792,4.26,auto,True,12180004,0,,0.042897574584376125,9.91
+gen20,19699584,bigmesh_gen-shared-20261215 <bench>/raw/crane-spot/spot_triangulated.obj 20000000 0.003 1 organic_20m,0,21.06,1274092,1.22,,,,,,,28.00
+m20_voxel_off,19699584,fymesher-main-81beeaf voxel organic_20m.glb -o out/v20a.glb --faces 100000 --prepass off,0,130.28,3156620,3.01,off,False,,,True,,24.77
+m20_voxel_on,19699584,fymesher-main-81beeaf voxel organic_20m.glb -o out/v20b.glb --faces 100000 --prepass on,0,85.31,1779028,1.7,on,True,3788496,0,True,,20.33
+m20_decimate_off,19699584,fymesher-main-81beeaf decimate organic_20m.glb -o out/d20a.glb --target-faces 100000 --prepass off,0,304.08,3695260,3.52,off,False,,,True,,14.34
+m20_decimate_on,19699584,fymesher-main-81beeaf decimate organic_20m.glb -o out/d20b.glb --target-faces 100000 --prepass on,0,77.52,1779364,1.7,on,True,3788496,0,True,,8.91
+m20_vis_off,19699584,fymesher-main-81beeaf visibility organic_20m.glb --dirs 64 --prepass off,0,366.52,2608644,2.49,off,False,,,,0.01210030449205359,9.06
+m20_vis_auto,19699584,fymesher-main-81beeaf visibility organic_20m.glb --dirs 64,0,139.26,1779212,1.7,auto,True,3788496,0,,0.010856015146604172,15.52

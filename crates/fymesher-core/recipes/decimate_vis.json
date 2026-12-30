@@ -1,0 +1,22 @@
+{
+  "recipe": 1,
+  "id": "decimate-vis",
+  "doc": "Per-face visibility analysis + visibility-weighted crease-aware QEM triangle decimation",
+  "budget": { "tris": 50000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": { "target_faces": "$budget.tris" },
+      "inputs": { "vis": "vis" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

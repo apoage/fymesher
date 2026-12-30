@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "dist",
+  "doc": "Dense two-way sampled surface distance (legacy `fymesher dist`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "dist", "module": "metric.dist" }
+  ]
+}

@@ -1,0 +1,292 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-K4",
+  "source_doc": "docs/research/RINGS_MESHER_v03.md",
+  "k3_source_doc": "docs/research/RINGS_MESHER_v02.md",
+  "k2_source_doc": "docs/research/RINGS_GUIDES_v01.md",
+  "previous_docs": [
+    "docs/research/RINGS_SPIKE_v01.md",
+    "docs/research/RINGS_GUIDES_v01.md",
+    "docs/research/RINGS_MESHER_v02.md",
+    "docs/research/TOPOLOGY_RULES_v01.md",
+    "docs/research/UV_SPIKE_v01.md"
+  ],
+  "results_json": "out/rings_v04/benchmark_k4.json",
+  "results_csv": "out/rings_v04/benchmark_k4.csv",
+  "sheets_dir": "out/rings_v04",
+  "k3_results_json": "out/rings_v03/benchmark_k3.json",
+  "k3_results_csv": "out/rings_v03/benchmark_k3.csv",
+  "k3_sheets_dir": "out/rings_v03",
+  "k2_results_json": "out/rings_v02/benchmark_k2.json",
+  "k2_results_csv": "out/rings_v02/benchmark_k2.csv",
+  "k2_sheets_dir": "out/rings_v02",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "visibility_depth (1 - face_visibility)",
+        "module": "analysis.visibility",
+        "field": "score",
+        "purpose": "Recessed socket / cavity confirmation (eye orbits, open mouths) without ML"
+      },
+      {
+        "property": "boundary_edge_share & euler / genus",
+        "module": "metric.info",
+        "field": "topology.{boundary_edges,edges,euler}",
+        "purpose": "Detect open-back scans (boundary sink), high-genus machined CAD handles, and closed genus>0 organic props (gated strictly on n_bnd==0 and n_nm==0)"
+      },
+      {
+        "property": "mirror_asym",
+        "module": "metric.mirror_asym",
+        "field": "hausdorff_rel",
+        "purpose": "Fast bilateral symmetry check (axis-aligned; skips 5/7 organic models due to 0.5-5.8 deg head tilt or asymmetric tails)"
+      }
+    ],
+    "missing_today": [
+      {
+        "property": "pca_extent_ratios (sigma3/sigma1) & planar_area_share",
+        "note": "Shared with FYM-T1 & FYM-S2; rejects flat slabs (coast_rocks pca3=0.033) and planar CAD (gopro_clamp planar=0.518)"
+      },
+      {
+        "property": "trimmed_bilateral_symmetry_plane (n, d, asym_med, pt2surf_p95)",
+        "note": "Multi-start trimmed reflection-ICP; recovers true head symmetry even with asymmetric tails (spar3d_fox d=+0.092, tilt 3.31 deg) or tilted plinths (helen_bust tilt 5.85 deg); gates exact_mirror vs topo_mirror vs full"
+      },
+      {
+        "property": "multiscale_mean_curvature_persistence & global_milp_layout_quantisation",
+        "note": "K3 Python prototype (scripts/spikes/rings/{layout_graph,quantise,mesher_v2}.py); solves global integer arc/saddle/cap counts in <0.08s near P5 pole floor; ready for Rust Stage 1 port"
+      },
+      {
+        "property": "conformal_patch_uv_pullback & tangential_quad_relax_untangle & sizing_field",
+        "note": "K4 Python prototype (scripts/spikes/rings/{patch_conformal,global_relax,sizing_field,mesher_v3}.py); lifts 5k SJ +0.036..+0.124 over K3, eliminates negative quads on 4/6 genus-0 models and eliminates K3's armadillo 20k self-fold; 2-6x faster than K3"
+      },
+      {
+        "property": "opt_in_consensus_colour_landmarks",
+        "note": "K4 Python prototype (scripts/spikes/rings/colour_landmarks_k4.py reusing scripts/spikes/uv/); adds paired inner-ear landmarks on spar3d_fox (SJ 0.864->0.873, neg=0, mvis 0.00102->0.00100)"
+      },
+      {
+        "property": "paired_source_sink_handle_tubes (genus > 0)",
+        "note": "K4 Tree-Cotree handle cutting (genus_cut.py) welds watertight genus-3 pure-quad topology on nerdy_bear (euler=-4), but encoding micro-handle slit banks as phi=1 leaves collapses into saddles; needs paired phi=+1/-1 cylindrical handle tubes or micro-handle defeaturing"
+      }
+    ]
+  },
+  "root": {
+    "id": "rings.root",
+    "question": "Does the target request animation/sculpting quad loops AND pass organic pre-filters (pca_ratio_3 >= 0.10, planar_area_share < 0.35, not machined high-genus CAD)?",
+    "computed_by": "target_spec + pca_extent_ratios + planar_area_share + metric.info",
+    "branches": [
+      {
+        "when": "target_topology == 'static_tri' OR pca_ratio_3 < 0.10 OR planar_area_share >= 0.35 OR (genus >= 3 AND flat_2deg_share >= 0.30)",
+        "node": {
+          "id": "rings.decline_non_organic",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "structure:emit_csg",
+              "recipe_id": "recipes/tree/structure_tree.json",
+              "status": "tested-best-cad",
+              "evidence": {
+                "models": ["gopro_clamp"],
+                "summary": "Cleanly declined by ring-landmarks gate (planar=0.518, genus=5, flat2=0.322) in K1/K3/K4; route planar CAD to CSG/QEM or QuadriFlow.",
+                "sheets": []
+              }
+            },
+            {
+              "arm_id": "fymesher:decimate-vis",
+              "recipe_id": "builtin:decimate-vis",
+              "status": "tested-best-static",
+              "evidence": {
+                "models": ["coast_rocks"],
+                "summary": "Cleanly declined by ring-landmarks gate (pca3=0.033<0.10) in K1/K3/K4; static terrain/rocks belong on QEM/decimate-vis.",
+                "sheets": ["out/rings_v01/coast_rocks_sheet.jpg"]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "target_topology == 'riggable_quad' AND organic_pre_filter_pass",
+        "node": {
+          "id": "rings.template_vs_general",
+          "question": "Does a calibrated species template (FYM-T1 human head/body) accept with full coverage and low unexplained residual (< 25%)?",
+          "computed_by": "template.fit gate (FYM-T1)",
+          "branches": [
+            {
+              "when": "template_accept == true (clean human head/body with closed eyelids/lips where semantic anatomy beats geometry)",
+              "node": {
+                "id": "rings.use_template",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "template:head_ict",
+                    "recipe_id": "recipes/tree/template_tree.json",
+                    "status": "tested-best-human-closed-features",
+                    "evidence": {
+                      "models": ["lincoln_mask", "helen_bust"],
+                      "summary": "Confirmed in K3 and K4: on closed-eyelid/closed-lip human scans, geometric landmarks miss shallow mouths/chins. K4 lifts quad quality over K3 (helen_bust SJ 0.850->0.890, neg 7->2, USABLE 0.653 > QF 0.600; lincoln_mask SJ 0.806->0.858, CV 0.567->0.455), but lincoln_mask still has blocky chin + thin-shell jaw notch (mvis 2.41x QF, rejected) and helen_bust lacks semantic facial loops (borderline). Template lane wins human heads.",
+                      "sheets": [
+                        "out/rings_v04/lincoln_mask_sheet.jpg",
+                        "out/rings_v04/helen_bust_sheet.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "template_accept == false (non-human animals, stylized creatures, busts with props, or partial/custom anatomy)",
+              "node": {
+                "id": "rings.genus_and_landmark_gate",
+                "question": "Is the input closed genus == 0 (or open genus-0 shell) AND do multi-scale mean curvature + visibility depth + SDF (+ opt-in consensus colour landmarks when textured) extract >= 2 stable symmetric landmarks?",
+                "computed_by": "metric.info(genus, n_bnd==0) + rings.detect_landmarks (+ opt-in colour_landmarks_k4)",
+                "branches": [
+                  {
+                    "when": "genus == 0 AND n_symmetric_landmarks >= 2 AND landmark_relief_strong",
+                    "node": {
+                      "id": "rings.landmark_quantised_quad",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "rings:conformal_patches_v3",
+                          "recipe_id": "scripts/spikes/rings/mesher_v3.py",
+                          "status": "tested-best-genus0-organic-loops",
+                          "evidence": {
+                            "models": ["synth_face", "crane_spot", "spar3d_fox", "armadillo", "helen_bust", "lincoln_mask"],
+                            "summary": "FYM-K4: 18/18 genus-0 runs hit budget within -5.1%..+5.3%, 100% pure quad, 0 non-manifold, 0 val>=6, 2-6x faster than K3 (5.5-14.7s at 5k). Conformal 2D patch UV + tangential relax + curvature sizing lift 5k SJ +0.036..+0.124 over K3 (synth_face 0.957 neg=0, armadillo 0.900 neg=0, helen_bust 0.890 neg=2, spar3d_fox 0.864 neg=0, crane_spot 0.860 neg=0, lincoln_mask 0.858), cut edge CV -0.02..-0.11, eliminate K3's armadillo 20k trunk fold (SJ 0.914 neg=0) and spar3d_fox 5k cheek folds, preserve exact sym_med=0.0 on 2/2 exact_mirror models, and beat K3 on toposcore USABLE on 6/6 models (beating QF on 3/5 comparable). Opt-in colour landmarks on spar3d_fox add 2 inner-ear loops and improve SJ 0.864->0.873 (neg=0) and mvis 0.00102->0.00100. Artist verdict: Accept 3/7 (synth_face, crane_spot, spar3d_fox), Borderline 2/7 (armadillo faceted snout, helen_bust missing eye/lip loops), Reject 1/7 (lincoln_mask), Declined 1/7 (nerdy_bear genus=3). Brief 5k targets: PASS exact sym (2/2); FAIL SJ>=0.90&neg=0 on >=5/7 (2/7; 4/7 neg=0), edge_cv<=0.30 (1/7; others 0.33-0.45), mvis<=1.3x QF on >=5/7 (1/7), loops>=K3 on all (3/7; -1..-2 tangential drift on 3). Recommended next: soft rim-curve lock in Step 2, disable sizing <1.5k quads, then staged Rust port (Stage 1 layout+MILP, Stage 2 relax+conformal).",
+                            "sheets": [
+                              "out/rings_v04/synth_face_sheet.jpg",
+                              "out/rings_v04/crane_spot_sheet.jpg",
+                              "out/rings_v04/spar3d_fox_sheet.jpg",
+                              "out/rings_v04/armadillo_sheet.jpg",
+                              "out/rings_v04/helen_bust_sheet.jpg",
+                              "out/rings_v04/lincoln_mask_sheet.jpg"
+                            ]
+                          }
+                        },
+                        {
+                          "arm_id": "rings:quantised_milp_v2",
+                          "recipe_id": "scripts/spikes/rings/mesher_v2.py",
+                          "status": "tested-superseded-by-k4-for-quality",
+                          "evidence": {
+                            "models": ["synth_face", "crane_spot", "armadillo", "spar3d_fox", "helen_bust", "lincoln_mask"],
+                            "summary": "FYM-K3: 21/21 runs hit budget within -6.9%..+5.5%, P5 pole count on K3's own active landmark set (1.00-1.13x; 9 unilateral landmarks silently dropped on 4 models, 0.70-1.07x against the detected set), 8-13 loops by the proximity hit test (no encirclement or shape requirement), exact sym on the 2/2 exact_mirror models (2 of 7 models overall; re-measured, review R2), but 1D isoline resampling left SJ 0.74-0.92, CV 0.28-0.58, cheek/snout shear bands, and armadillo 20k trunk fold. K3's layout_graph.py and quantise.py are kept unchanged inside K4.",
+                            "sheets": [
+                              "out/rings_v03/synth_face_sheet.jpg",
+                              "out/rings_v03/crane_spot_sheet.jpg",
+                              "out/rings_v03/armadillo_sheet.jpg",
+                              "out/rings_v03/spar3d_fox_sheet.jpg",
+                              "out/rings_v03/helen_bust_sheet.jpg"
+                            ]
+                          }
+                        },
+                        {
+                          "arm_id": "rings:reeb_annulus_all_quad",
+                          "recipe_id": "scripts/spikes/rings/rings_arm.py",
+                          "status": "tested-superseded-by-k3",
+                          "evidence": {
+                            "models": ["synth_face", "lincoln_mask", "helen_bust", "nerdy_bear", "armadillo", "spar3d_fox", "crane_spot"],
+                            "summary": "FYM-K1 prototype: monotonic n_out=n_L+n_R fails budget control (-68% at 20k, +142..+299% at 1.5k) and trails K3/K4 by 20-76% on mvis.",
+                            "sheets": ["out/rings_v01/synth_face_sheet.jpg"]
+                          }
+                        },
+                        {
+                          "arm_id": "rings:local_bridge_reducers_g2",
+                          "recipe_id": "scripts/spikes/bridge/",
+                          "status": "tested-superseded-by-k3",
+                          "evidence": {
+                            "models": ["crane_spot", "armadillo"],
+                            "summary": "FYM-G2 local reducer bands on K1 collars cut quads 22-28% but doubled poles (104 -> 234-238) and lowered SJ (0.758-0.774); K3/K4 global MILP achieves better SJ and mvis with half the poles."
+                          }
+                        },
+                        {
+                          "arm_id": "rings:harmonic_guides_plus_route_a",
+                          "recipe_id": "scripts/spikes/rings/rings_to_guides.py -> quad.route_a",
+                          "status": "tested-rejected-route-a-imprint",
+                          "evidence": {
+                            "models": ["synth_face", "lincoln_mask", "helen_bust", "nerdy_bear", "armadillo", "spar3d_fox", "crane_spot"],
+                            "summary": "Tested in FYM-K2 (docs/research/RINGS_GUIDES_v01.md) across 7 models x 3 budgets (20k, 5k, 1.5k) and 15 knob configs. Yields 0/10-1/14 pure valence-4 Alt+Click loops, 13-48% irregular vertices, and shatters open-back helen_bust. Post-hoc vertex imprinting on a global Cartesian lattice produces 90-deg staircases, not concentric animation loops.",
+                            "sheets": [
+                              "out/rings_v02/synth_face_sheet.jpg",
+                              "out/rings_v02/lincoln_mask_sheet.jpg",
+                              "out/rings_v02/helen_bust_sheet.jpg",
+                              "out/rings_v02/nerdy_bear_sheet.jpg",
+                              "out/rings_v02/armadillo_sheet.jpg",
+                              "out/rings_v02/spar3d_fox_sheet.jpg",
+                              "out/rings_v02/crane_spot_sheet.jpg"
+                            ]
+                          }
+                        },
+                        {
+                          "arm_id": "blender:quadriflow",
+                          "recipe_id": "external:blender_quadriflow",
+                          "status": "tested-baseline-static-quad",
+                          "evidence": {
+                            "models": ["synth_face", "lincoln_mask", "helen_bust", "nerdy_bear", "armadillo", "crane_spot"],
+                            "summary": "Strongest static quad regularity (SJ 0.93-0.98, CV 0.12-0.21) and fast (1-16s), but 0-1 pure anatomical loops, no exact symmetry, lower toposcore USABLE than K4 on 3/5 comparable models (synth_face, helen_bust, armadillo), and raw Blender cancels on spar3d_fox (all 3 budgets) and nerdy_bear (20k) — its <1e-4 short-edge pre-check on mesh data; with the mesh data scaled x1000 QuadriFlow runs on both (spar3d_fox: 1.48x lower mean_vis than K3 at 5k; nerdy_bear 20k: 9790 quads, 2.36x lower) (re-measured, review R2)."
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "closed_manifold AND genus > 0 (organic model with fused prop handles, e.g. glasses/bowtie on nerdy_bear)",
+                    "node": {
+                      "id": "rings.high_genus_organic",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "blender:quadriflow",
+                          "recipe_id": "external:blender_quadriflow",
+                          "status": "tested-best-until-handle-tubes",
+                          "evidence": {
+                            "models": ["nerdy_bear"],
+                            "summary": "K4 cleanly declines closed genus>0 inputs whose micro-handles collapse; route high-genus organic meshes to QuadriFlow at 5k/1.5k (5k SJ 0.944, mvis 0.00085; raw Blender QF cancels on nerdy_bear 20k on its <1e-4 short-edge pre-check; with the mesh data scaled x1000 it runs: 9790 quads, mvis 0.00029; re-measured, review R2) until paired source-sink handle-tube extraction exists.",
+                            "sheets": ["out/rings_v04/nerdy_bear_sheet.jpg"]
+                          }
+                        },
+                        {
+                          "arm_id": "fymesher:remesh-quad-dominant",
+                          "recipe_id": "builtin:remesh-quad-dominant",
+                          "status": "tested-fallback-when-qf-cancels",
+                          "evidence": {
+                            "models": ["nerdy_bear"],
+                            "summary": "Succeeds at 20k/5k/1.5k with low mvis (0.00017-0.00135) but 6-14% triangles and 25-33% irregular vertices with 0 landmark loops."
+                          }
+                        },
+                        {
+                          "arm_id": "rings:genus_cut_v3",
+                          "recipe_id": "scripts/spikes/rings/genus_cut.py",
+                          "status": "tested-declined-microhandles",
+                          "evidence": {
+                            "models": ["nerdy_bear"],
+                            "summary": "FYM-K4 Tree-Cotree shortest handle cutting succeeds topologically (clean on synthetic torus; on nerdy_bear extracts 3 loops L=[0.0244,0.0497,0.0794], cuts to genus 0, matches bank counts in MILP, and welds watertight pure-quad genus-3 mesh with euler=-4, 13/14 pure loops), but geometrically micro-handles encoded as phi=1 leaves collapse into immediate saddles (diag 5k: SJ=0.666, neg=169, irr=182, mvis=0.00310). Declines cleanly with status=declined_genus; missing paired source-sink (phi=+1/-1) handle tubes or micro-handle defeaturing.",
+                            "sheets": ["out/rings_v04/nerdy_bear_sheet.jpg"]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "no_stable_landmarks (amorphous blob / smooth organic without bilateral features)",
+                    "node": {
+                      "id": "rings.fallback_field_quad",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "fymesher:quad_organic",
+                          "recipe_id": "recipes/gallery/quad_organic.json",
+                          "status": "available-fallback",
+                          "evidence": {
+                            "summary": "Fallback to smooth curvature-aligned 4-RoSy quad remeshing when no persistent anatomical landmarks exist."
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

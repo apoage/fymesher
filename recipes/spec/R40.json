@@ -1,0 +1,14 @@
+{
+  "recipe": 1,
+  "id": "spec-r40-metahuman-hair-cards",
+  "status": "blocked",
+  "card": "R40",
+  "title": "Hair cards LOD ladder (MetaHuman)",
+  "doc": "[R40] Blocked: spec states 'card-aware reduction (whole-card removal), not QEM' plus helmet-mesh swap at LOD5-7.",
+  "missing": [
+    "hair_card_reduction",
+    "per_part_segmentation"
+  ],
+  "source_url": "https://dev.epicgames.com/documentation/metahuman/platform-support-and-lod-specifications-for-metahumans?lang=en-US",
+  "steps": []
+}

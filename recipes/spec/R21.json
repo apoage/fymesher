@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "spec-r21-unity-botd-scan-quad",
+  "doc": "[R21] Unity Book of the Dead scan pipeline (pre-simplify -> ZRemesher quads -> bake): quad.route_a(quad-dominant, predecimate=100000, feature_angle=45, close=off). Missing: UV unwrap, xNormal bake, de-lighting.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "predecimate": 100000,
+        "feature_angle": 45.0,
+        "close": {
+          "mode": "off"
+        },
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

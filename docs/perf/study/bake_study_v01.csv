@@ -1,0 +1,121 @@
+model,pct,arm,faces,psnr_lit,psnr_lit_worst,psnr_unlit,ssim_lit,ssim_unlit,iou,tex_bytes,seconds,peak_rss_mb,note
+arena-spar3d-fox,25,A1,6088,35.57,34.4,36.99,0.9832,0.9902,0.9974,256728,0.093,,stored A3v output; budget_reached=True
+arena-spar3d-fox,25,A2,6089,33.45,32.59,33.9,0.9587,0.9654,0.9972,256728,0.164,,
+arena-spar3d-fox,25,B1,6088,35.6,33.29,38.67,0.986,0.9904,0.9987,7342226,21.95,1292.3,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.604%
+arena-spar3d-fox,25,B2,6088,36.98,35.2,42.3,0.9898,0.9958,0.9987,8603364,34.42,1285.9,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+arena-spar3d-fox,25,B3,6088,36.55,35.13,40.61,0.9885,0.9938,0.9987,7338907,36.21,1294.7,overlap 0.576%
+arena-spar3d-fox,10,A1,2434,23.77,23.19,24.01,0.8438,0.8537,0.9838,256728,0.117,,stored A3v output; budget_reached=True
+arena-spar3d-fox,10,A2,2435,22.86,22.17,23.04,0.7797,0.7934,0.9732,256728,0.155,,
+arena-spar3d-fox,10,B1,2434,32.66,31.44,33.95,0.977,0.9834,0.9952,7790085,45.92,1274.1,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.406%
+arena-spar3d-fox,10,B2,2434,32.83,31.58,34.33,0.9777,0.985,0.9952,8311793,56.38,1278.3,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+arena-spar3d-fox,10,B3,2434,32.16,30.58,32.92,0.9733,0.9788,0.9954,7747884,59.9,1284.0,overlap 0.397%
+arena-spar3d-fox,4,A1,1254,17.8,17.36,17.65,0.6178,0.6181,0.949,256728,0.114,,"stored A3v output; budget_reached=False; face_mismatch(1254 vs 974, +28.7%)"
+arena-spar3d-fox,4,A2,974,17.22,16.53,17.22,0.594,0.597,0.9093,256728,0.182,,
+arena-spar3d-fox,4,B1,974,27.0,26.35,27.36,0.932,0.9408,0.9873,7678920,40.43,1285.1,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+arena-spar3d-fox,4,B2,974,26.99,26.37,27.36,0.9312,0.9403,0.9873,7135025,30.01,1287.8,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+arena-spar3d-fox,4,B3,974,27.39,25.77,27.78,0.9308,0.9382,0.9883,7582660,40.95,1284.1,overlap 0.02%
+khr-boombox,25,A1,1509,22.55,18.93,22.42,0.8576,0.9143,0.9949,10404597,0.044,,stored A3v output; budget_reached=True
+khr-boombox,25,A2,1508,22.94,19.26,22.66,0.8654,0.9177,0.9944,10404597,0.035,,
+khr-boombox,25,B1,1508,19.07,16.06,28.15,0.8347,0.9784,0.997,6101889,33.55,1304.6,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.001%
+khr-boombox,25,B2,1508,17.46,14.96,19.19,0.6543,0.7573,0.997,232181,14.19,1292.0,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-boombox,25,B3,1509,18.88,15.99,25.75,0.8223,0.9636,0.9958,5739304,45.82,1328.5,overlap 0.001%
+khr-boombox,10,A1,603,17.11,13.76,15.95,0.6371,0.726,0.9794,10404597,0.046,,stored A3v output; budget_reached=True
+khr-boombox,10,A2,602,18.45,14.68,17.31,0.6895,0.7693,0.9853,10404597,0.02,,
+khr-boombox,10,B1,603,17.37,15.28,19.64,0.7319,0.864,0.9879,5288110,26.69,1309.8,router:builtin:decimate; overlap 0.0%
+khr-boombox,10,B2,603,17.38,15.28,19.66,0.7316,0.8643,0.9879,5315769,32.72,1314.2,router:builtin:decimate; overlap 0.0%
+khr-boombox,10,B3,602,17.93,15.43,20.86,0.7621,0.8937,0.9892,5458211,41.7,1304.8,overlap 0.004%
+khr-boombox,4,A1,316,10.36,9.5,9.8,0.3935,0.3979,0.5666,10404597,0.048,,"stored A3v output; budget_reached=False; face_mismatch(316 vs 240, +31.7%)"
+khr-boombox,4,A2,240,15.95,13.34,14.46,0.5867,0.6749,0.9623,10404597,0.022,,
+khr-boombox,4,B1,240,16.79,14.96,18.14,0.6902,0.8136,0.9792,5589947,32.8,1324.4,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-boombox,4,B2,240,16.68,14.51,17.48,0.5945,0.6926,0.9792,225910,14.05,1291.9,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-boombox,4,B3,239,16.24,14.55,16.54,0.6499,0.7618,0.9728,5817204,27.08,1336.3,overlap 0.0%
+khr-chair-damask,25,A1,2495,19.7,18.36,18.32,0.6873,0.7193,0.9832,1703997,0.051,,stored A3v output; budget_reached=True
+khr-chair-damask,25,A2,2495,24.16,20.88,22.71,0.8548,0.866,0.993,1703997,0.078,,
+khr-chair-damask,25,B1,2496,16.97,14.15,30.65,0.865,0.9729,0.995,8554194,93.98,1314.6,router:recipe:recipes/game/voxel_hi_decimate.json; overlap 0.008%
+khr-chair-damask,25,B2,2496,16.97,14.15,30.7,0.865,0.973,0.995,9144668,86.66,1312.8,router:recipe:recipes/game/voxel_hi_decimate.json; overlap 0.0%
+khr-chair-damask,25,B3,2495,16.91,14.12,28.63,0.8562,0.9598,0.9946,7041992,60.9,1312.0,overlap 0.0%
+khr-chair-damask,10,A1,997,15.65,14.78,13.65,0.4204,0.4415,0.935,1703997,0.059,,stored A3v output; budget_reached=True
+khr-chair-damask,10,A2,996,20.26,18.6,18.17,0.6806,0.6833,0.9819,1703997,0.067,,
+khr-chair-damask,10,B1,998,16.72,14.02,24.85,0.8205,0.9135,0.9909,6743204,70.22,1304.6,router:recipe:recipes/game/voxel_hi_decimate.json; overlap 0.008%
+khr-chair-damask,10,B2,998,16.73,14.03,24.94,0.8216,0.9146,0.9909,9953259,73.31,1305.0,router:recipe:recipes/game/voxel_hi_decimate.json; overlap 0.0%
+khr-chair-damask,10,B3,997,16.49,13.92,22.56,0.767,0.8541,0.9844,8710887,129.42,1309.6,overlap 0.007%
+khr-chair-damask,4,A1,858,14.62,13.61,12.43,0.3584,0.3581,0.8938,1703997,0.059,,"stored A3v output; budget_reached=False; face_mismatch(858 vs 399, +115.0%)"
+khr-chair-damask,4,A2,399,17.74,17.02,15.64,0.5198,0.5206,0.9582,1703997,0.048,,
+khr-chair-damask,4,B1,398,15.52,13.49,17.99,0.5985,0.6655,0.9593,7426149,48.03,1303.4,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.035%
+khr-chair-damask,4,B2,398,15.52,13.5,18.0,0.598,0.6655,0.9593,8096345,56.01,1310.4,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-chair-damask,4,B3,399,15.32,13.35,17.02,0.5615,0.6206,0.9614,9239195,76.33,1310.6,overlap 0.01%
+khr-lantern,25,A1,1348,26.78,25.3,34.95,0.9268,0.977,0.9917,9329347,0.041,,stored A3v output; budget_reached=True
+khr-lantern,25,A2,1347,32.31,29.96,41.55,0.9678,0.991,0.9965,9329347,0.02,,
+khr-lantern,25,B1,1348,19.39,17.62,41.67,0.9009,0.9857,0.9992,7969022,33.67,1321.2,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-lantern,25,B2,1348,19.38,17.61,41.63,0.9005,0.9854,0.9992,8167497,47.6,1336.1,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-lantern,25,B3,1348,19.38,17.63,39.51,0.8973,0.9809,0.9962,7823793,57.66,1320.8,overlap 0.0%
+khr-lantern,10,A1,1112,18.03,15.5,19.47,0.6989,0.7364,0.912,9329347,0.045,,"stored A3v output; budget_reached=False; face_mismatch(1112 vs 539, +106.3%)"
+khr-lantern,10,A2,539,28.82,26.54,33.4,0.9309,0.9558,0.9841,9329347,0.029,,
+khr-lantern,10,B1,538,19.33,17.64,37.68,0.8968,0.9815,0.994,8198510,30.96,1336.5,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.008%
+khr-lantern,10,B2,538,19.32,17.65,37.68,0.8965,0.9815,0.994,7838493,147.17,1335.7,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-lantern,10,B3,538,19.23,17.53,33.63,0.8681,0.9501,0.986,8596983,31.54,1334.7,overlap 0.001%
+khr-lantern,4,A1,1112,18.03,15.5,19.47,0.6989,0.7364,0.912,9329347,0.045,,"stored A3v output; budget_reached=False; face_mismatch(1112 vs 214, +419.6%)"
+khr-lantern,4,A2,214,22.8,20.9,24.89,0.8255,0.8462,0.9361,9329347,0.029,,
+khr-lantern,4,B1,213,17.34,16.46,23.14,0.7608,0.8483,0.9101,8427941,52.56,1351.7,router:recipe:recipes/game/qem_zero_crease.json; overlap 0.0%
+khr-lantern,4,B2,213,17.34,16.46,23.13,0.7607,0.8485,0.9101,7801466,55.36,1345.7,router:recipe:recipes/game/qem_zero_crease.json; overlap 0.0%
+khr-lantern,4,B3,214,16.91,15.88,22.05,0.5769,0.6603,0.8732,8938272,54.44,1357.6,overlap 0.0%
+khr-traffic-cone,25,A1,4306,45.61,36.85,60.0,0.9975,0.9999,1.0,1692384,0.061,,"stored A3v output; budget_reached=True; psnr_unlit capped at 60.0 (was 62.01)"
+khr-traffic-cone,25,A2,4306,41.29,32.55,47.7,0.9952,0.9988,1.0,1692384,0.3,,
+khr-traffic-cone,25,B1,4306,24.54,11.34,38.38,0.9134,0.9816,1.0,6489234,57.94,1290.3,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,25,B2,4302,24.49,11.3,38.38,0.9131,0.9816,1.0,6606628,79.43,1293.3,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,25,B3,4306,24.5,11.3,38.42,0.9131,0.9816,1.0,6793726,69.36,1286.0,overlap 0.0%
+khr-traffic-cone,10,A1,1721,34.13,28.89,53.53,0.986,0.9998,0.9999,1692384,0.073,,stored A3v output; budget_reached=True
+khr-traffic-cone,10,A2,1722,37.06,32.15,44.47,0.9897,0.9982,0.9999,1692384,0.321,,
+khr-traffic-cone,10,B1,1721,24.47,11.47,38.12,0.9128,0.9815,0.9999,6544581,50.21,1295.3,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,10,B2,1721,24.48,11.3,38.32,0.9133,0.9817,0.9999,5668687,37.53,1292.5,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,10,B3,1722,24.48,11.3,38.24,0.9132,0.9815,1.0,6595267,57.76,1296.2,overlap 0.0%
+khr-traffic-cone,4,A1,688,32.54,28.11,43.57,0.982,0.9987,0.9997,1692384,0.071,,stored A3v output; budget_reached=True
+khr-traffic-cone,4,A2,688,31.61,28.72,32.16,0.9697,0.9843,0.9997,1692384,1.011,,
+khr-traffic-cone,4,B1,687,24.38,11.43,36.29,0.9119,0.9804,0.9998,6588282,44.95,1289.8,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,4,B2,687,24.43,11.3,36.27,0.9121,0.9803,0.9998,6659592,50.01,1301.1,router:recipe:recipes/game/qem_smooth.json; overlap 0.0%
+khr-traffic-cone,4,B3,687,24.46,11.47,38.03,0.9126,0.9815,1.0,6769487,41.41,1288.2,overlap 0.0%
+khr-water-bottle,25,A1,1127,23.03,20.14,32.95,0.9312,0.9856,0.9944,8815517,0.034,,stored A3v output; budget_reached=True
+khr-water-bottle,25,A2,1126,24.44,20.54,30.95,0.9276,0.9726,0.9962,8815517,0.014,,
+khr-water-bottle,25,B1,1127,17.27,15.38,33.45,0.8813,0.9867,0.9981,5411476,41.89,1298.0,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-water-bottle,25,B2,1127,17.26,15.37,33.54,0.8808,0.9868,0.9981,6222991,44.12,1325.3,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-water-bottle,25,B3,1127,17.26,15.39,30.68,0.8735,0.9759,0.9964,5378395,28.62,1350.2,overlap 0.0%
+khr-water-bottle,10,A1,450,19.26,16.59,23.41,0.8147,0.9098,0.9798,8815517,0.037,,stored A3v output; budget_reached=True
+khr-water-bottle,10,A2,450,21.56,18.85,26.07,0.8738,0.9347,0.9899,8815517,0.018,,
+khr-water-bottle,10,B1,450,17.16,15.31,29.31,0.8638,0.9671,0.9946,5558998,28.26,1306.1,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-water-bottle,10,B2,450,17.16,15.31,29.42,0.8638,0.9676,0.9946,6312181,43.36,1305.9,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-water-bottle,10,B3,450,17.11,15.31,27.01,0.8419,0.9429,0.9914,5389320,23.31,1298.9,overlap 0.0%
+khr-water-bottle,4,A1,180,15.86,14.23,15.45,0.6832,0.7781,0.9363,8815517,0.039,,stored A3v output; budget_reached=True
+khr-water-bottle,4,A2,179,17.52,14.49,18.04,0.7314,0.8197,0.9676,8815517,0.018,,
+khr-water-bottle,4,B1,180,16.57,15.02,23.44,0.8004,0.9085,0.9805,5565456,41.06,1309.2,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.004%
+khr-water-bottle,4,B2,180,16.57,15.02,23.45,0.8005,0.9086,0.9805,6190974,33.92,1312.2,router:recipe:recipes/game/vis_qem_mild.json; overlap 0.0%
+khr-water-bottle,4,B3,179,16.3,14.48,20.62,0.7578,0.86,0.9761,4954947,40.41,1306.2,overlap 0.0%
+obja-diane-iv-louvre-museum-84dbfc,25,A1,7756,30.23,28.07,39.68,0.945,0.986,0.9909,438422,0.129,,stored A3v output; budget_reached=True
+obja-diane-iv-louvre-museum-84dbfc,25,A2,7755,32.14,30.74,42.1,0.9451,0.9856,0.9928,438422,0.191,,
+obja-diane-iv-louvre-museum-84dbfc,25,B1,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,25,B2,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,25,B3,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,10,A1,3101,24.78,22.62,33.97,0.8403,0.9566,0.977,438422,0.141,,stored A3v output; budget_reached=True
+obja-diane-iv-louvre-museum-84dbfc,10,A2,3102,25.44,24.18,35.2,0.8185,0.9476,0.9805,438422,0.322,,
+obja-diane-iv-louvre-museum-84dbfc,10,B1,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,10,B2,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,10,B3,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,4,A1,1240,20.78,18.83,29.3,0.6797,0.9046,0.9468,438422,0.183,,stored A3v output; budget_reached=True
+obja-diane-iv-louvre-museum-84dbfc,4,A2,1240,21.35,19.91,30.61,0.6712,0.9011,0.9568,438422,0.317,,
+obja-diane-iv-louvre-museum-84dbfc,4,B1,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,4,B2,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+obja-diane-iv-louvre-museum-84dbfc,4,B3,,,,,,,,,,,n/a: bake rc=2: bake.py: refused: high model '84dbfc59f41a4ceaa71be6cce3bc3899.glb' has no base-colour texture; vertex / flat colour baking is not implemented
+si-shuttle-discovery,25,A1,45792,21.6,20.6,22.44,0.8075,0.8307,0.9837,8620885,1.284,,"stored A3v output; budget_reached=False; face_mismatch(45792 vs 37500, +22.1%)"
+si-shuttle-discovery,25,A2,37500,31.36,28.93,31.24,0.9643,0.9705,0.997,8620885,1.549,,
+si-shuttle-discovery,25,B1,37082,25.36,22.83,26.57,0.8845,0.8973,0.9965,1956779,162.33,1580.9,"router:recipe:recipes/game/work_tuned.json; overlap 0.204%; face_mismatch(37082 vs 37500, -1.1%)"
+si-shuttle-discovery,25,B2,37082,27.93,23.7,31.04,0.9471,0.9641,0.9965,6886246,800.56,1529.7,"router:recipe:recipes/game/work_tuned.json; overlap 0.0%; face_mismatch(37082 vs 37500, -1.1%)"
+si-shuttle-discovery,25,B3,37491,24.4,22.24,25.15,0.85,0.8585,0.998,1675589,16.41,1584.4,overlap 0.162%
+si-shuttle-discovery,10,A1,45792,21.6,20.6,22.44,0.8075,0.8307,0.9837,8620885,1.268,,"stored A3v output; budget_reached=False; face_mismatch(45792 vs 15000, +205.3%)"
+si-shuttle-discovery,10,A2,15000,28.02,27.27,28.0,0.9142,0.9235,0.9864,8620885,1.658,,
+si-shuttle-discovery,10,B1,17492,10.96,10.08,11.48,0.3577,0.3636,0.7714,1992319,256.62,1573.3,"builtin:decimate (router refused); overlap 0.227%; face_mismatch(17492 vs 15000, +16.6%)"
+si-shuttle-discovery,10,B2,17492,10.87,9.88,11.3,0.3676,0.3738,0.7714,7270756,732.12,1522.1,"builtin:decimate (router refused); overlap 0.0%; face_mismatch(17492 vs 15000, +16.6%)"
+si-shuttle-discovery,10,B3,20699,13.94,12.25,13.91,0.4535,0.4661,0.8482,1829827,11.68,1553.5,"overlap 0.193%; face_mismatch(20699 vs 15000, +38.0%)"
+si-shuttle-discovery,4,A1,45792,21.6,20.6,22.44,0.8075,0.8307,0.9837,8620885,0.976,,"stored A3v output; budget_reached=False; face_mismatch(45792 vs 6000, +663.2%)"
+si-shuttle-discovery,4,A2,6000,22.78,21.98,22.87,0.8084,0.8199,0.9578,8620885,1.744,,
+si-shuttle-discovery,4,B1,17492,10.96,10.08,11.48,0.3577,0.3636,0.7714,1992319,377.23,1549.8,"builtin:decimate (router refused); overlap 0.227%; face_mismatch(17492 vs 6000, +191.5%)"
+si-shuttle-discovery,4,B2,17492,10.87,9.88,11.3,0.3676,0.3738,0.7714,7270756,531.96,1524.9,"builtin:decimate (router refused); overlap 0.0%; face_mismatch(17492 vs 6000, +191.5%)"
+si-shuttle-discovery,4,B3,20699,13.94,12.25,13.91,0.4535,0.4661,0.8482,1829827,13.25,1562.9,"overlap 0.193%; face_mismatch(20699 vs 6000, +245.0%)"

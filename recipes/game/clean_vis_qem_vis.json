@@ -1,0 +1,55 @@
+{
+  "recipe": 1,
+  "id": "game-clean-vis-qem-vis",
+  "doc": "T210 shell clean -> visibility analysis -> visibility-weighted QEM",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": true,
+        "strip": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "w_floor": 0.05,
+        "vis_low": 0.02,
+        "vis_high": 0.25,
+        "crease_deg": 35.0,
+        "crease_weight": 25.0,
+        "min_angle_deg": 2.5
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

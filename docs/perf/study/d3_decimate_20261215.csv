@@ -1,0 +1,22 @@
+# title: FYM-D3 plain decimate to 100k faces, direct path (no --prepass), before (main) vs after (FYM-D3 tip)
+# measured 2026-12-15 on the dev box: `fymesher decimate <in>.glb -o out.glb --target-faces 100000` under orch-res run heavy, timeout -s KILL 900, prlimit --as=18000000000, one run at a time; wall_s / peak_rss_mb from the CLI's JSON (seconds, peak_rss_mb), qem_s = stats.seconds
+# inputs: bigmesh_gen (synthetic, closed): organic = crane-spot noise 0.003, hard = fandisk noise 0.0005, flat = fandisk noise 0 (noise-free); main = 81088ab (same decimate code as 85455b8 minus the progress ticks); main flat 8M / 20M not run (2M already 887 s)
+input,faces_in,arm,exit,wall_s,qem_s,peak_rss_mb,faces_out,max_valence,pops
+flat_2M,1864224,main,0,886.4,885.4,1072,100000,,
+hard_2M,1864224,main,0,11.3,10.5,374,100000,,
+org_2M,1897344,main,0,11.8,11.0,381,100000,,
+hard_8M,8091250,main,0,80.3,76.4,1515,100000,,
+org_8M,8016864,main,0,71.5,67.5,1502,100000,,
+hard_20M,19690866,main,0,216.8,205.4,3606,100000,,
+org_20M,19699584,main,0,200.7,191.1,3609,100000,,
+hard_2M,1864224,main_85455b8,0,14.3,12.5,373,100000,,
+org_2M,1897344,main_85455b8,0,13.8,12.9,380,100000,,
+flat_2M,1864224,d3,0,5.7,4.9,322,100000,151,6969708
+hard_2M,1864224,d3,0,8.4,7.6,322,100000,16,5506454
+org_2M,1897344,d3,0,9.4,8.5,328,100000,18,5718537
+flat_8M,8091250,d3,0,30.5,26.7,1274,100000,415,29157553
+hard_8M,8091250,d3,0,43.3,39.2,1129,100000,14,26022570
+org_8M,8016864,d3,0,49.4,45.4,1118,100000,18,30146586
+flat_20M,19690866,d3,0,72.8,63.5,3013,100000,692,63492152
+hard_20M,19690866,d3,0,118.4,108.0,2686,100000,18,69287254
+org_20M,19699584,d3,0,125.1,115.0,2692,100000,17,77924961

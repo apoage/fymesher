@@ -1,0 +1,33 @@
+{
+  "recipe": 1,
+  "id": "l21-qem-iso-qem",
+  "doc": "L21: QEM(2x target) -> ISO remesh(2x target) -> QEM(final target)",
+  "budget": { "tris": 5000, "tolerance": 1.02 },
+  "load": { "weld": { "mode": "exact" }, "provenance": "unknown" },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pre_qem",
+      "module": "decimate.qem",
+      "params": { "target_faces": 10000 }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 10000,
+        "iterations": 5,
+        "budget_iterations": 2,
+        "predecimate": 0
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": { "target_faces": "$budget.tris" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb", "what": "surface" }
+  ]
+}

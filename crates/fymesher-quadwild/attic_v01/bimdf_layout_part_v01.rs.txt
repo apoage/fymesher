@@ -1,0 +1,603 @@
+
+/// Result of Bi-MDF quantisation on a `PatchLayout`.
+#[derive(Clone, Debug)]
+pub struct QuantResult {
+    /// Integer subdivision count (>= 1) per subside.
+    pub subside_n: Vec<usize>,
+    /// Estimated total quad count (and triangle count = 2 * quads).
+    pub est_quads: usize,
+    /// Bi-MDF objective value.
+    pub objective: f64,
+}
+
+/// Estimate total quads produced by a chart given its side counts `side_n` and `is_disk_cap`.
+pub fn estimate_chart_quads(side_n: &[usize], is_disk_cap: bool) -> usize {
+    match side_n.len() {
+        4 => {
+            if is_disk_cap && side_n[0] == side_n[2] && side_n[1] == side_n[3] {
+                let (w, h) = (side_n[0], side_n[1]);
+                // 1 outer radial ring of 2*(w+h) quads + inner w*h grid
+                2 * (w + h) + w * h
+            } else {
+                let w = side_n[0].min(side_n[2]);
+                let h = side_n[1].min(side_n[3]);
+                let extra = side_n[0].abs_diff(side_n[2]) + side_n[1].abs_diff(side_n[3]);
+                w * h + extra * ((w + h) / 2).max(1)
+            }
+        }
+        3 => {
+            let s: usize = side_n.iter().sum();
+            let a = (s / 2).saturating_sub(side_n[2]).max(1);
+            let b = (s / 2).saturating_sub(side_n[0]).max(1);
+            let c = (s / 2).saturating_sub(side_n[1]).max(1);
+            a * b + b * c + c * a
+        }
+        5 | 6 => {
+            let avg = (side_n.iter().sum::<usize>() as f64 / side_n.len() as f64).max(1.0);
+            ((side_n.len() as f64 * 0.25) * avg * avg).round().max(side_n.len() as f64) as usize
+        }
+        _ => side_n.iter().sum::<usize>().max(1),
+    }
+}
+
+/// Build and solve ONE Bi-MDF quantisation problem for given real per-subside targets `targets`
+/// (ported from `quadwild-bimdf/libs/quadretopology/quadretopology/qr_flow.cpp:115-660`).
+pub fn solve_layout_bimdf(layout: &PatchLayout, targets: &[f64]) -> Result<QuantResult, String> {
+    let mut prob = BiMdfProblem::default();
+    let alpha = 0.02; // default QuadWild isometry vs regularity balance (qr_flow.cpp:148)
+    let isometry_w = alpha;
+    let regularity_w = 1.0 - alpha;
+
+    // Create one side node per side of each chart + chart interior regular & emergency edges
+    let mut side_nodes: Vec<Vec<usize>> = Vec::with_capacity(layout.charts.len());
+    for ch in &layout.charts {
+        let v = ch.sides.len();
+        if !(3..=6).contains(&v) {
+            return Err(format!("Bi-MDF unsupported chart valence {v}"));
+        }
+        let chart_reg_w = regularity_w / (v * v) as f64 * if v == 4 { 1.0 } else { 0.5 };
+        let (em_loop_w, em_nb_w, sing_bnd_w) = match v {
+            3 => (4.0 * chart_reg_w, 4.0 * chart_reg_w, chart_reg_w),
+            4 => (4.0 * chart_reg_w, 4.0 * chart_reg_w, chart_reg_w),
+            5 => (4.0 * chart_reg_w, 2.0 * chart_reg_w, chart_reg_w),
+            6 => (1.0 * chart_reg_w, 3.0 * chart_reg_w, 0.5 * chart_reg_w),
+            _ => unreachable!(),
+        };
+        let mut sn = Vec::with_capacity(v);
+        for _ in 0..v {
+            let node = prob.add_node();
+            sn.push(node);
+            // Emergency self-loop (tail-tail, changes parity by 2)
+            prob.add_edge(BiEdge {
+                u: node,
+                v: node,
+                u_head: false,
+                v_head: false,
+                lower: 0,
+                upper: BIMDF_INF,
+                cost: CostFn::AbsDeviation { target: 0.0, weight: em_loop_w },
+            });
+        }
+        // Emergency neighbour tail-tail edges for valence > 3
+        if v > 3 {
+            for i in 0..v {
+                prob.add_edge(BiEdge {
+                    u: sn[i],
+                    v: sn[(i + 1) % v],
+                    u_head: false,
+                    v_head: false,
+                    lower: 0,
+                    upper: BIMDF_INF,
+                    cost: CostFn::AbsDeviation { target: 0.0, weight: em_nb_w },
+                });
+            }
+        }
+        if v == 6 {
+            let w6 = 6.0 * chart_reg_w;
+            for i in 0..3 {
+                prob.add_edge(BiEdge {
+                    u: sn[i],
+                    v: sn[i + 3],
+                    u_head: false,
+                    v_head: false,
+                    lower: 0,
+                    upper: BIMDF_INF,
+                    cost: CostFn::AbsDeviation { target: 0.0, weight: w6 },
+                });
+            }
+        }
+        // Regular interior flow edges connecting side i to (i + 2) % v (qr_flow.cpp:392-426)
+        let n_inner = if v == 4 { 2 } else { v };
+        for i in 0..n_inner {
+            let j = (i + 2) % v;
+            let ti: f64 = ch.sides[i].subsides.iter().map(|&s| targets[s]).sum();
+            let tj: f64 = ch.sides[j].subsides.iter().map(|&s| targets[s]).sum();
+            let est = 0.5 * (ti + tj);
+            prob.add_edge(BiEdge {
+                u: sn[i],
+                v: sn[j],
+                u_head: false,
+                v_head: false,
+                lower: if v == 4 { 0 } else { 1 },
+                upper: BIMDF_INF,
+                cost: CostFn::Zero { guess: if v == 4 { est } else { 0.5 * est } },
+            });
+            if v != 4 {
+                prob.add_edge(BiEdge {
+                    u: sn[i],
+                    v: sn[j],
+                    u_head: true,
+                    v_head: true,
+                    lower: 0,
+                    upper: 1,
+                    cost: CostFn::AbsDeviation { target: 0.0, weight: sing_bnd_w },
+                });
+            }
+        }
+        side_nodes.push(sn);
+    }
+
+    // Boundary sink node (if any subside lies on a mesh boundary)
+    let bnd_node = prob.add_node();
+    let mut bnd_target = 0.0f64;
+
+    // Subside edges connecting incident chart side nodes (qr_flow.cpp:434-609)
+    let mut sub_edges: Vec<usize> = Vec::with_capacity(layout.subsides.len());
+    for (sid, sub) in layout.subsides.iter().enumerate() {
+        let mut lc = sub.incident_charts[0];
+        let mut rc = sub.incident_charts[1];
+        let mut ls = sub.incident_side_idx[0];
+        let mut rs = sub.incident_side_idx[1];
+        if lc == usize::MAX {
+            std::mem::swap(&mut lc, &mut rc);
+            std::mem::swap(&mut ls, &mut rs);
+        }
+        let tgt = targets[sid].max(1.0);
+        let lw = isometry_w / layout.charts[lc].sides.len().max(1) as f64;
+        if rc == usize::MAX {
+            let e = prob.add_edge(BiEdge {
+                u: side_nodes[lc][ls],
+                v: bnd_node,
+                u_head: true,
+                v_head: true,
+                lower: 1,
+                upper: BIMDF_INF,
+                cost: CostFn::QuadDeviation { target: tgt, weight: lw },
+            });
+            bnd_target += tgt;
+            sub_edges.push(e);
+        } else {
+            let rw = isometry_w / layout.charts[rc].sides.len().max(1) as f64;
+            let inter = prob.add_node();
+            let e0 = prob.add_edge(BiEdge {
+                u: side_nodes[lc][ls],
+                v: inter,
+                u_head: true,
+                v_head: true,
+                lower: 1,
+                upper: BIMDF_INF,
+                cost: CostFn::QuadDeviation { target: tgt, weight: lw },
+            });
+            let _e1 = prob.add_edge(BiEdge {
+                u: inter,
+                v: side_nodes[rc][rs],
+                u_head: false,
+                v_head: true,
+                lower: 1,
+                upper: BIMDF_INF,
+                cost: CostFn::QuadDeviation { target: tgt, weight: rw },
+            });
+            sub_edges.push(e0);
+        }
+    }
+    // Boundary self-loop absorbs arbitrary even boundary flow (qr_flow.cpp:610-615)
+    prob.add_edge(BiEdge {
+        u: bnd_node,
+        v: bnd_node,
+        u_head: false,
+        v_head: false,
+        lower: 0,
+        upper: BIMDF_INF,
+        cost: CostFn::Zero { guess: 0.5 * bnd_target },
+    });
+
+    let max_dev = targets.iter().copied().fold(8.0f64, f64::max).ceil() as i64 + 8;
+    let sol = solve_bimdf(&prob, max_dev.clamp(12, 64))?;
+    let subside_n: Vec<usize> = sub_edges.iter().map(|&ei| sol[ei].max(1) as usize).collect();
+
+    // Validate chart parity & estimate total quad count (qr_flow.cpp:625-660)
+    let mut est_quads = 0usize;
+    for (cid, ch) in layout.charts.iter().enumerate() {
+        let sn: Vec<usize> = ch
+            .sides
+            .iter()
+            .map(|side| side.subsides.iter().map(|&s| subside_n[s]).sum())
+            .collect();
+        let sum: usize = sn.iter().sum();
+        if sum < 4 || (sum & 1) != 0 {
+            return Err(format!("Bi-MDF invalid chart {cid} boundary sum {sum}"));
+        }
+        est_quads += estimate_chart_quads(&sn, ch.is_disk_cap);
+    }
+
+    Ok(QuantResult { subside_n, est_quads, objective: prob.cost(&sol) })
+}
+
+/// Compute anisotropic per-subside target subdivision counts and binary-search the global error
+/// tolerance `eps` so Bi-MDF lands cleanly on `target_tris` (at most `target_tris`, maximizing
+/// geometric fidelity).
+///
+/// Anisotropic rule:
+///   `t_e(eps) = max(1.0, sqrt(bend_err_e / eps) + beta * (len_e / len_scale))`
+/// where `bend_err_e = max(sagitta_e, len_e * bend_angle_e / 8.0)`.
+/// Flat axial walls (sagitta ~ 0, bend ~ 0) stay at `1`, while curved circumferential quadrants
+/// (`bend = pi/2`) and curved hoops/frames get the subdivisions they need!
+pub fn quantize_anisotropic(layout: &PatchLayout, target_tris: usize, diag: f64) -> Result<QuantResult, String> {
+    let target_quads = (target_tris / 2).max(6);
+    let n_sub = layout.subsides.len();
+    if n_sub == 0 {
+        return Err("empty patch layout".into());
+    }
+
+    // Measure geometric curvature: detect genuinely curved layouts (barrels, spheres) via exact
+    // chord sagitta (`max_sag > 0.02 * diag`), immune to noisy triangulated wall normals!
+    let sag_errs: Vec<f64> = layout.subsides.iter().map(|s| s.sagitta).collect();
+    let max_sag = sag_errs.iter().copied().fold(0.0f64, f64::max);
+    let has_curved = max_sag > 0.02 * diag;
+    let bend_errs: Vec<f64> = if has_curved {
+        sag_errs
+    } else {
+        layout
+            .subsides
+            .iter()
+            .map(|s| s.sagitta.max(s.length * s.bend_angle / 8.0))
+            .collect()
+    };
+    let avg_len = (layout.subsides.iter().map(|s| s.length).sum::<f64>() / n_sub as f64).max(1e-9);
+    let caps_square = |q: &QuantResult| -> bool {
+        layout.charts.iter().all(|ch| {
+            !ch.is_disk_cap
+                || ch.sides.len() != 4
+                || ch.sides.iter().any(|s| s.subsides.len() != 1)
+                || q.subside_n[ch.sides[0].subsides[0]] == q.subside_n[ch.sides[1].subsides[0]]
+        })
+    };
+    // Precompute all subsides coupled via opposite-side rings to any circular disk cap so all
+    // circumferential rings (chimes + rolling hoops!) receive the exact same snapped integer target.
+    let mut cap_circ_ring: Vec<bool> = vec![false; n_sub];
+    {
+        let mut q_bfs = std::collections::VecDeque::new();
+        for ch in &layout.charts {
+            if ch.is_disk_cap && ch.sides.len() == 4 && ch.sides.iter().all(|s| s.subsides.len() == 1) {
+                for s in &ch.sides {
+                    let sid = s.subsides[0];
+                    if !cap_circ_ring[sid] {
+                        cap_circ_ring[sid] = true;
+                        q_bfs.push_back(sid);
+                    }
+                }
+            }
+        }
+        while let Some(s0) = q_bfs.pop_front() {
+            for k in 0..2 {
+                let cid = layout.subsides[s0].incident_charts[k];
+                let sidx = layout.subsides[s0].incident_side_idx[k];
+                if cid == usize::MAX || layout.charts[cid].sides.len() != 4 {
+                    continue;
+                }
+                let opp = (sidx + 2) % 4;
+                if layout.charts[cid].sides[sidx].subsides.len() == 1
+                    && layout.charts[cid].sides[opp].subsides.len() == 1
+                {
+                    let s1 = layout.charts[cid].sides[opp].subsides[0];
+                    if !cap_circ_ring[s1] {
+                        cap_circ_ring[s1] = true;
+                        q_bfs.push_back(s1);
+                    }
+                }
+            }
+        }
+    }
+    let any_cap = cap_circ_ring.iter().any(|&b| b);
+    // Identify axial wall bands strictly between two interior curvature ridges (neither endpoint touches
+    // a disk cap): such bands carry protruding ridges on BOTH ends and need `n >= 3` to bracket both valleys.
+    let cap_corners: std::collections::HashSet<u32> = layout
+        .charts
+        .iter()
+        .filter(|c| c.is_disk_cap)
+        .flat_map(|c| c.corners.iter().copied())
+        .collect();
+    let is_rib_wall: Vec<bool> = layout
+        .subsides
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            if any_cap {
+                !cap_circ_ring[i] && bend_errs[i] > 0.002 * diag
+            } else {
+                s.length > 10.0 * bend_errs[i] && bend_errs[i] > 0.002 * diag
+            }
+        })
+        .collect();
+    let double_ridge_band: Vec<bool> = layout
+        .subsides
+        .iter()
+        .enumerate()
+        .map(|(i, s)| {
+            is_rib_wall[i]
+                && !cap_corners.is_empty()
+                && !cap_corners.contains(&s.vertices[0])
+                && !cap_corners.contains(s.vertices.last().unwrap_or(&0))
+        })
+        .collect();
+
+    // For cap-adjacent wall bands, measure the radial protrusion of the attached disk cap
+    // (perimeter = 2*pi*r_cap): a cap with a wider protruding chime rim (e.g. barrel bottom chime)
+    // needs an extra axial ring before a flush cap to prevent refit spring-lift on the rim.
+    let mut sub_cap_perim: Vec<f64> = vec![0.0; n_sub];
+    for ch in &layout.charts {
+        if !ch.is_disk_cap {
+            continue;
+        }
+        let perim = ch.cap_radius;
+        for (i, s) in layout.subsides.iter().enumerate() {
+            if is_rib_wall[i]
+                && (ch.corners.contains(&s.vertices[0]) || ch.corners.contains(s.vertices.last().unwrap_or(&0)))
+            {
+                sub_cap_perim[i] = sub_cap_perim[i].max(perim);
+            }
+        }
+    }
+    let max_cap_perim = sub_cap_perim.iter().copied().fold(0.0f64, f64::max).max(1e-9);
+    let mean_rib_sag = {
+        let mut s_sum = 0.0f64;
+        let mut s_cnt = 0.0f64;
+        for (i, &rib) in is_rib_wall.iter().enumerate() {
+            if rib {
+                s_sum += bend_errs[i];
+                s_cnt += 1.0;
+            }
+        }
+        if s_cnt > 0.0 { s_sum / s_cnt } else { 0.0 }
+    };
+
+    let mut lo = if has_curved { 1e-5 * diag } else { 0.02 * avg_len };
+    let mut hi = if has_curved { 2.0 * diag } else { 20.0 * avg_len };
+    let mut best: Option<(QuantResult, Vec<f64>)> = None;
+    let mut best_score = (false, 0usize, usize::MAX); // (<= target_quads, closest quads, overshoot)
+
+    let eval_with_targets = |scale_param: f64| -> Result<(QuantResult, Vec<f64>), String> {
+        let mut targets: Vec<f64> = layout
+            .subsides
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let be = bend_errs[i];
+                if has_curved {
+                    let eff_be = if double_ridge_band[i] {
+                        mean_rib_sag * 2.4
+                    } else if is_rib_wall[i] {
+                        mean_rib_sag * 1.4
+                    } else {
+                        be
+                    };
+                    let curv_term = (eff_be / scale_param.max(1e-9)).sqrt();
+                    let flat_term = if is_rib_wall[i] {
+                        0.0
+                    } else {
+                        0.04 * (s.length / avg_len) * (0.01 * diag / scale_param.max(1e-9)).sqrt().min(2.5)
+                    };
+                    (curv_term + flat_term).max(1.0)
+                } else {
+                    let len_term = s.length / scale_param.max(1e-9);
+                    let curv_bonus = if be > 0.002 * diag { (be / (0.015 * diag)).sqrt() } else { 0.0 };
+                    (len_term + curv_bonus).max(1.0)
+                }
+            })
+            .collect();
+        // Keep circular disk-cap quadrants and all coupled circumferential hoop rings symmetric
+        // (W == H, e.g. 5x5 -> N=20, never oval 5x4 or 6x5!)
+        if cap_circ_ring.iter().any(|&b| b) {
+            let mut sum_t = 0.0f64;
+            let mut cnt_t = 0.0f64;
+            for (sid, &in_c) in cap_circ_ring.iter().enumerate() {
+                if in_c {
+                    sum_t += targets[sid];
+                    cnt_t += 1.0;
+                }
+            }
+            let avg_t = (sum_t / cnt_t.max(1.0)).round().max(1.0);
+            for (sid, &in_c) in cap_circ_ring.iter().enumerate() {
+                if in_c {
+                    targets[sid] = avg_t;
+                }
+            }
+        }
+        let q = solve_layout_bimdf(layout, &targets)?;
+        Ok((q, targets))
+    };
+
+    let mut consider = |q: QuantResult, tgts: Vec<f64>| {
+        if !caps_square(&q) {
+            return;
+        }
+        let le = q.est_quads <= target_quads;
+        let diff = q.est_quads.abs_diff(target_quads);
+        let better = if best.is_none() || (le && !best_score.0) {
+            true
+        } else if !le && best_score.0 {
+            false
+        } else if le {
+            q.est_quads > best_score.1
+        } else {
+            diff < best_score.2
+        };
+        if better {
+            best_score = (le, q.est_quads, diff);
+            best = Some((q, tgts));
+        }
+    };
+
+    // Check coarse upper bound first (minimum quads)
+    if let Ok((q_min, tgts_min)) = eval_with_targets(hi) {
+        let min_q = q_min.est_quads;
+        consider(q_min, tgts_min);
+        if min_q >= target_quads {
+            return Ok(best.unwrap().0);
+        }
+    }
+
+    for _ in 0..22 {
+        let mid = (lo * hi).sqrt();
+        match eval_with_targets(mid) {
+            Ok((q, tgts)) => {
+                let quads = q.est_quads;
+                consider(q, tgts);
+                if quads > target_quads {
+                    lo = mid;
+                } else if quads < target_quads {
+                    hi = mid;
+                } else {
+                    break;
+                }
+            }
+            Err(_) => {
+                lo = mid;
+            }
+        }
+    }
+
+    // Greedy Bi-MDF headroom fill: when integer ring-coupling leaves spare budget below `target_quads`
+    // (e.g. cube jumping 96->150 skipping 130, or barrel jumping 210->288 skipping 250!), iteratively
+    // raise the highest chord-sagitta-error ring (`be / n^2` on curved layouts, `(be + 0.12*len) / n`
+    // on piecewise-planar layouts) by +1 and re-solve Bi-MDF!
+    let (mut cur_q, mut cur_tgts) = best.ok_or_else(|| "Bi-MDF quantisation found no feasible solution".to_string())?;
+    if cur_q.est_quads < target_quads && n_sub <= 96 {
+        for _step in 0..10 {
+            if cur_q.est_quads >= target_quads {
+                break;
+            }
+            let mut order: Vec<usize> = (0..n_sub).collect();
+            order.sort_by(|&a, &b| {
+                let na = cur_q.subside_n[a].max(1) as f64;
+                let nb = cur_q.subside_n[b].max(1) as f64;
+                let sa = if has_curved {
+                    if double_ridge_band[a] && na < 3.0 {
+                        (mean_rib_sag * 3.0) / na
+                    } else if is_rib_wall[a] {
+                        let cap_w = 1.0 + 0.5 * (sub_cap_perim[a] / max_cap_perim);
+                        (mean_rib_sag * cap_w) / (na * na)
+                    } else {
+                        (bend_errs[a] + 0.015 * layout.subsides[a].length) / (na * na)
+                    }
+                } else {
+                    (bend_errs[a] + 0.12 * layout.subsides[a].length) / na
+                };
+                let sb = if has_curved {
+                    if double_ridge_band[b] && nb < 3.0 {
+                        (mean_rib_sag * 3.0) / nb
+                    } else if is_rib_wall[b] {
+                        let cap_w = 1.0 + 0.5 * (sub_cap_perim[b] / max_cap_perim);
+                        (mean_rib_sag * cap_w) / (nb * nb)
+                    } else {
+                        (bend_errs[b] + 0.015 * layout.subsides[b].length) / (nb * nb)
+                    }
+                } else {
+                    (bend_errs[b] + 0.12 * layout.subsides[b].length) / nb
+                };
+                sb.partial_cmp(&sa).unwrap_or(Ordering::Equal)
+            });
+            let mut improved = false;
+            let mut step_best: Option<(QuantResult, Vec<f64>)> = None;
+            let mut tried_ring = vec![false; n_sub];
+            for &sid in &order {
+                if tried_ring[sid] {
+                    continue;
+                }
+                let mut ring_subs = vec![sid];
+                let mut rseen = vec![false; n_sub];
+                rseen[sid] = true;
+                let mut q_idx = 0;
+                while q_idx < ring_subs.len() {
+                    let s0 = ring_subs[q_idx];
+                    q_idx += 1;
+                    for k in 0..2 {
+                        let cid = layout.subsides[s0].incident_charts[k];
+                        let sidx = layout.subsides[s0].incident_side_idx[k];
+                        if cid == usize::MAX || layout.charts[cid].sides.len() != 4 {
+                            continue;
+                        }
+                        let opp = (sidx + 2) % 4;
+                        if layout.charts[cid].sides[sidx].subsides.len() == 1
+                            && layout.charts[cid].sides[opp].subsides.len() == 1
+                        {
+                            let s1 = layout.charts[cid].sides[opp].subsides[0];
+                            if !rseen[s1] {
+                                rseen[s1] = true;
+                                ring_subs.push(s1);
+                            }
+                        }
+                    }
+                }
+                for &rs in &ring_subs {
+                    tried_ring[rs] = true;
+                }
+                let ref_n = cur_q.subside_n[sid];
+                let mut try_tgts: Vec<f64> = cur_q.subside_n.iter().map(|&n| n as f64).collect();
+                for &rs in &ring_subs {
+                    try_tgts[rs] = (cur_q.subside_n[rs].max(ref_n) + 1) as f64;
+                }
+                for ch in &layout.charts {
+                    if ch.is_disk_cap && ch.sides.len() == 4 && ch.sides.iter().all(|s| s.subsides.len() == 1) {
+                        let s0 = ch.sides[0].subsides[0];
+                        let s1 = ch.sides[1].subsides[0];
+                        let s2 = ch.sides[2].subsides[0];
+                        let s3 = ch.sides[3].subsides[0];
+                        let hit_a = ring_subs.contains(&s0) || ring_subs.contains(&s2);
+                        let hit_b = ring_subs.contains(&s1) || ring_subs.contains(&s3);
+                        if hit_a || hit_b {
+                            let n_a = cur_q.subside_n[s0];
+                            let n_b = cur_q.subside_n[s1];
+                            let tgt = if n_a == n_b { (n_a + 1) as f64 } else { n_a.max(n_b) as f64 };
+                            for &s in &[s0, s1, s2, s3] {
+                                try_tgts[s] = tgt;
+                            }
+                        }
+                    }
+                }
+                if let Ok(cand) = solve_layout_bimdf(layout, &try_tgts) {
+                    if caps_square(&cand) && cand.est_quads > cur_q.est_quads && cand.est_quads <= target_quads {
+                        if has_curved {
+                            cur_q = cand;
+                            cur_tgts = try_tgts;
+                            improved = true;
+                            break;
+                        } else {
+                            let better = match &step_best {
+                                None => true,
+                                Some((sb, _)) => cand.est_quads > sb.est_quads,
+                            };
+                            if better {
+                                step_best = Some((cand, try_tgts));
+                                improved = true;
+                                if step_best.as_ref().unwrap().0.est_quads == target_quads {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some((nq, nt)) = step_best {
+                cur_q = nq;
+                cur_tgts = nt;
+            }
+            if !improved {
+                break;
+            }
+        }
+    }
+    let _ = cur_tgts;
+    Ok(cur_q)
+}
+

@@ -1,0 +1,13 @@
+{
+  "recipe": 1,
+  "id": "field",
+  "doc": "Sharp-feature chain + band thinning + parallel NMS + 4-RoSy cross-field solve (legacy `fymesher field`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "field", "module": "field.cross" },
+    { "do": "save", "id": "features", "path": "features.json", "what": "artefact:field_features" },
+    { "do": "save", "id": "dirs", "path": "field_dirs.f32", "what": "field_dirs:field" },
+    { "do": "save", "id": "singularities", "path": "singularities.json", "what": "artefact:field_singularities" },
+    { "do": "save", "id": "report", "path": "field_report.json", "what": "artefact:field_report" }
+  ]
+}

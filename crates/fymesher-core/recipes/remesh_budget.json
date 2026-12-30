@@ -1,0 +1,28 @@
+{
+  "recipe": 1,
+  "id": "remesh-budget",
+  "doc": "Guarded Botsch-Kobbelt isotropic triangle remeshing with manifold input repair, scale-aware features, bracketed budget controller, and QEM trim",
+  "budget": { "tris": 50000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "remesh",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": "$budget.tris",
+        "iterations": 8,
+        "feature_angle": 40.0,
+        "features": "dihedral",
+        "budget_iterations": 5,
+        "guarded": true,
+        "smoothing": 0.5,
+        "max_normal_turn_deg": 60.0,
+        "min_angle_deg": 5.0,
+        "repair_input": true,
+        "qem_trim": true
+      }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

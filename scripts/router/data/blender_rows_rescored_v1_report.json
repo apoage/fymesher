@@ -1,0 +1,4175 @@
+{
+ "rows": [
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0053874725984463835,
+   "new_mean_vis": 0.0053874725984463835,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0053874725984463835,
+   "new_mean_vis": 0.0053874725984463835,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.008984154774833735,
+   "new_mean_vis": 0.008984154774833735,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.014392134665925779,
+   "new_mean_vis": 0.014392134665925779,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0011250134009384868,
+   "new_mean_vis": 0.0011250134009384868,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0011250134009384868,
+   "new_mean_vis": 0.0011250134009384868,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0032998915421313443,
+   "new_mean_vis": 0.0032998915421313443,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.008480863624473641,
+   "new_mean_vis": 0.008480863624473641,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00023974658325496396,
+   "new_mean_vis": 0.00023974658325496396,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00023974658325496396,
+   "new_mean_vis": 0.00023974658325496396,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0021846920959350787,
+   "new_mean_vis": 0.0021846920959350787,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0023977858052565376,
+   "new_mean_vis": 0.0023977858052565376,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.001627382402864469,
+   "new_mean_vis": 0.001627382402864469,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.001627382402864469,
+   "new_mean_vis": 0.001627382402864469,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.006205103389490302,
+   "new_mean_vis": 0.006205103389490302,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.014166428622157496,
+   "new_mean_vis": 0.014166428622157496,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.002593581059751513,
+   "new_mean_vis": 0.002593581059751513,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.000679001607598106,
+   "new_mean_vis": 0.000679001607598106,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.000679001607598106,
+   "new_mean_vis": 0.000679001607598106,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.005697322777242094,
+   "new_mean_vis": 0.005697322777242094,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.005029771704588988,
+   "new_mean_vis": 0.005029771704588988,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.001836344028876015,
+   "new_mean_vis": 0.001836344028876015,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00012879905601455768,
+   "new_mean_vis": 0.00012879905601455768,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00012879905601455768,
+   "new_mean_vis": 0.00012879905601455768,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0012926118493865747,
+   "new_mean_vis": 0.0012926118493865747,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.001093908097874242,
+   "new_mean_vis": 0.001093908097874242,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.000376440246240995,
+   "new_mean_vis": 0.000376440246240995,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.007642454400184267,
+   "new_mean_vis": 0.005733694502204189,
+   "ratio": 0.7502425532386486,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.007643037151509942,
+   "new_mean_vis": 0.005732950368280738,
+   "ratio": 0.7500879891900236,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.007298972187939686,
+   "new_mean_vis": 0.005739184198785333,
+   "ratio": 0.7863003243481818,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.15632335249217907,
+   "new_mean_vis": 0.15412667656255286,
+   "ratio": 0.9859478709060048,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_unsubdiv",
+   "rescored": true,
+   "old_mean_vis": 0.010718643744415585,
+   "new_mean_vis": 0.00938625976292358,
+   "ratio": 0.8756947228341107,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.008130671206371468,
+   "new_mean_vis": 0.0061107128428620405,
+   "ratio": 0.7515631474648096,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.007642454400184267,
+   "new_mean_vis": 0.005733694502204189,
+   "ratio": 0.7502425532386486,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.007643037151509942,
+   "new_mean_vis": 0.005732950368280738,
+   "ratio": 0.7500879891900236,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.007298972187939686,
+   "new_mean_vis": 0.005739184198785333,
+   "ratio": 0.7863003243481818,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "timeout",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_unsubdiv",
+   "rescored": true,
+   "old_mean_vis": 0.010718643744415585,
+   "new_mean_vis": 0.00938625976292358,
+   "ratio": 0.8756947228341107,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.005204827079188577,
+   "new_mean_vis": 0.002850024143798142,
+   "ratio": 0.5475732623652225,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0029276852342107317,
+   "new_mean_vis": 8.088030113452404e-05,
+   "ratio": 0.027626023518313225,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.002930105222718869,
+   "new_mean_vis": 8.09680569941667e-05,
+   "ratio": 0.027633156777569837,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0028825864742822345,
+   "new_mean_vis": 0.00011220962769988194,
+   "ratio": 0.03892671692627094,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "timeout",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_unsubdiv",
+   "rescored": true,
+   "old_mean_vis": 0.006211665930066649,
+   "new_mean_vis": 0.004445042314424189,
+   "ratio": 0.7155958424790071,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0035022804179402835,
+   "new_mean_vis": 0.0009481042935473171,
+   "ratio": 0.27071056009412975,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": false,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.04193220033149569,
+   "new_mean_vis": 0.04193220033149569,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.04193220033149569,
+   "new_mean_vis": 0.04193220033149569,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.050282600156272395,
+   "new_mean_vis": 0.050282600156272395,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.00942828448218235,
+   "new_mean_vis": 0.00942828448218235,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0038414093510348384,
+   "new_mean_vis": 0.0038414093510348384,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0009422896667871414,
+   "new_mean_vis": 0.0009422896667871414,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0009422896667871414,
+   "new_mean_vis": 0.0009422896667871414,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.003169586916627703,
+   "new_mean_vis": 0.003169586916627703,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.0034730771858244676,
+   "new_mean_vis": 0.0034730771858244676,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.001345941505122856,
+   "new_mean_vis": 0.001345941505122856,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00012939658625745078,
+   "new_mean_vis": 0.00012939658625745078,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00012939658625745078,
+   "new_mean_vis": 0.00012939658625745078,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0021107393452188404,
+   "new_mean_vis": 0.0021107393452188404,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.0010148925318210515,
+   "new_mean_vis": 0.0010148925318210515,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.000549633333125868,
+   "new_mean_vis": 0.000549633333125868,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0006824101583044064,
+   "new_mean_vis": 0.0006824101583044064,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0006824101583044064,
+   "new_mean_vis": 0.0006824101583044064,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0015398415765883753,
+   "new_mean_vis": 0.0015398415765883753,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.008014577300502996,
+   "new_mean_vis": 0.008014577300502996,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00025222322139601755,
+   "new_mean_vis": 0.00025222322139601755,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00025222322139601755,
+   "new_mean_vis": 0.00025222322139601755,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0011911773427559246,
+   "new_mean_vis": 0.0011911773427559246,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.007056574010255825,
+   "new_mean_vis": 0.007056574010255825,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 6.892721131994232e-05,
+   "new_mean_vis": 6.892721131994232e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 6.892721131994232e-05,
+   "new_mean_vis": 6.892721131994232e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.000632243640714836,
+   "new_mean_vis": 0.000632243640714836,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.007046615907006525,
+   "new_mean_vis": 0.007046615907006525,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0004883763702419279,
+   "new_mean_vis": 0.0004883763702419279,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0004883763702419279,
+   "new_mean_vis": 0.0004883763702419279,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0014307692590258172,
+   "new_mean_vis": 0.0014307692590258172,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.003562974654574876,
+   "new_mean_vis": 0.003562974654574876,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0008433627554426639,
+   "new_mean_vis": 0.0008433627554426639,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00015841795228784938,
+   "new_mean_vis": 0.00015841795228784938,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00015841795228784938,
+   "new_mean_vis": 0.00015841795228784938,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0008898339550873488,
+   "new_mean_vis": 0.0008898339550873488,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.0007402380337013388,
+   "new_mean_vis": 0.0007402380337013388,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0002751461264054103,
+   "new_mean_vis": 0.0002751461264054103,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 4.3597693028307975e-05,
+   "new_mean_vis": 4.3597693028307975e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 4.3597693028307975e-05,
+   "new_mean_vis": 4.3597693028307975e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0004862704449145142,
+   "new_mean_vis": 0.0004862704449145142,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.00013794600393519663,
+   "new_mean_vis": 0.00013794600393519663,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.00017137334027194989,
+   "new_mean_vis": 0.00017137334027194989,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.040533468212302734,
+   "new_mean_vis": 0.040533468212302734,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.040533468212302734,
+   "new_mean_vis": 0.040533468212302734,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.04313320176121151,
+   "new_mean_vis": 0.04313320176121151,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.011097255799258916,
+   "new_mean_vis": 0.011097255799258916,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.004082900599263578,
+   "new_mean_vis": 0.004082900599263578,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.004082900599263578,
+   "new_mean_vis": 0.004082900599263578,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.006178511832939397,
+   "new_mean_vis": 0.006178511832939397,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.006698890553619395,
+   "new_mean_vis": 0.006698890553619395,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0007631740039481387,
+   "new_mean_vis": 0.0007631740039481387,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0007631740039481387,
+   "new_mean_vis": 0.0007631740039481387,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.002641135140369145,
+   "new_mean_vis": 0.002641135140369145,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0021580062104506995,
+   "new_mean_vis": 0.0021580062104506995,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.02410204764096425,
+   "new_mean_vis": 0.02410204764096425,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.02410204764096425,
+   "new_mean_vis": 0.02410204764096425,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.022773473780392083,
+   "new_mean_vis": 0.022773473780392083,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.01706571561789002,
+   "new_mean_vis": 0.01706571561789002,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.014367628232857064,
+   "new_mean_vis": 0.014367628232857064,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.002409962176117177,
+   "new_mean_vis": 0.002409962176117177,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.002409962176117177,
+   "new_mean_vis": 0.002409962176117177,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.00470464358961877,
+   "new_mean_vis": 0.00470464358961877,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.006363224585520714,
+   "new_mean_vis": 0.006363224585520714,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.009602499817218812,
+   "new_mean_vis": 0.009602499817218812,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0012731513093711898,
+   "new_mean_vis": 0.0012731513093711898,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0012731513093711898,
+   "new_mean_vis": 0.0012731513093711898,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0025605636081954706,
+   "new_mean_vis": 0.0025605636081954706,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.002215567909048465,
+   "new_mean_vis": 0.002215567909048465,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.004043998812559757,
+   "new_mean_vis": 0.004043998812559757,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0005102113751393634,
+   "new_mean_vis": 0.0005102113751393634,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0005102113751393634,
+   "new_mean_vis": 0.0005102113751393634,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_planar",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "timeout",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.00259119053323439,
+   "new_mean_vis": 0.00259119053323439,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.019246574718258615,
+   "new_mean_vis": 0.019246574718258615,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.0001398090556191215,
+   "new_mean_vis": 0.0001398090556191215,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.0001398090556191215,
+   "new_mean_vis": 0.0001398090556191215,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_planar",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "timeout",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.0005314718052229617,
+   "new_mean_vis": 0.0005314718052229617,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0169409508709308,
+   "new_mean_vis": 0.0169409508709308,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 3.999155330642865e-05,
+   "new_mean_vis": 3.999155330642865e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 3.999155330642865e-05,
+   "new_mean_vis": 3.999155330642865e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_planar",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "timeout",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_quadriflow",
+   "rescored": true,
+   "old_mean_vis": 0.00017999149715710135,
+   "new_mean_vis": 0.00017999149715710135,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.017899987703933563,
+   "new_mean_vis": 0.017899987703933563,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 0.00043508235868788814,
+   "new_mean_vis": 0.00043508235868788814,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 0.00043508235868788814,
+   "new_mean_vis": 0.00043508235868788814,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.000834005440675867,
+   "new_mean_vis": 0.000834005440675867,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.002321928890773995,
+   "new_mean_vis": 0.002321928890773995,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 5.2905102471446485e-05,
+   "new_mean_vis": 5.2905102471446485e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 5.2905102471446485e-05,
+   "new_mean_vis": 5.2905102471446485e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 0.0004902602738955676,
+   "new_mean_vis": 0.0004902602738955676,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.00071482456825377,
+   "new_mean_vis": 0.00071482456825377,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_collapse",
+   "rescored": true,
+   "old_mean_vis": 5.659285547917542e-06,
+   "new_mean_vis": 5.659285547917542e-06,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_collapse_tri",
+   "rescored": true,
+   "old_mean_vis": 5.659285547917542e-06,
+   "new_mean_vis": 5.659285547917542e-06,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_planar",
+   "rescored": true,
+   "old_mean_vis": 8.002776020386311e-05,
+   "new_mean_vis": 8.002776020386311e-05,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_quadriflow",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "arm_error",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_unsubdiv",
+   "rescored": false,
+   "old_mean_vis": null,
+   "new_mean_vis": null,
+   "ratio": null,
+   "old_status": "not_applicable",
+   "new_status": null,
+   "identical": false,
+   "filled_columns": []
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "arm": "bl_voxel",
+   "rescored": true,
+   "old_mean_vis": 0.0001441478166117384,
+   "new_mean_vis": 0.0001441478166117384,
+   "ratio": 1.0,
+   "old_status": "ok",
+   "new_status": "ok",
+   "identical": true,
+   "filled_columns": [
+    "area_ratio",
+    "back_facing_vis_share",
+    "component_coverage"
+   ]
+  }
+ ],
+ "cells": [
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 508,
+   "old_best": [
+    "bl_collapse",
+    0.0053874725984463835
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0053874725984463835
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "L",
+     "L"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 2540,
+   "old_best": [
+    "bl_collapse",
+    0.0011250134009384868
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0011250134009384868
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.623683577263745,
+    1.623683577263745
+   ]
+  },
+  {
+   "model": "arena-trellis-sweatshirt",
+   "budget": 12700,
+   "old_best": [
+    "bl_collapse",
+    0.00023974658325496396
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00023974658325496396
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "T",
+     "T"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.8031187875469,
+    1.8031187875469
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 300,
+   "old_best": [
+    "bl_collapse",
+    0.001627382402864469
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.001627382402864469
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.1089668212457917,
+    1.1089668212457917
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 710,
+   "old_best": [
+    "bl_collapse",
+    0.000679001607598106
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.000679001607598106
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.1019755622928469,
+    1.1019755622928469
+   ]
+  },
+  {
+   "model": "crane-blub",
+   "budget": 3552,
+   "old_best": [
+    "bl_collapse",
+    0.00012879905601455768
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00012879905601455768
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.0865942834236548,
+    1.0865942834236548
+   ]
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 395,
+   "old_best": [
+    "bl_voxel",
+    0.008130671206371468
+   ],
+   "new_best": [
+    "bl_voxel",
+    0.0061107128428620405
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "L",
+     "L"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 1975,
+   "old_best": [
+    "bl_voxel",
+    0.005204827079188577
+   ],
+   "new_best": [
+    "bl_voxel",
+    0.002850024143798142
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "crane-sdcc-building",
+   "budget": 9874,
+   "old_best": [
+    "bl_planar",
+    0.0028825864742822345
+   ],
+   "new_best": [
+    "bl_collapse",
+    8.088030113452404e-05
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    167.83348215142286,
+    4.709112006862824
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 947,
+   "old_best": [
+    "bl_voxel",
+    0.0038414093510348384
+   ],
+   "new_best": [
+    "bl_voxel",
+    0.0038414093510348384
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "T",
+     "T"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 4736,
+   "old_best": [
+    "bl_collapse",
+    0.0009422896667871414
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0009422896667871414
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    2.2642654928874424,
+    2.2642654928874424
+   ]
+  },
+  {
+   "model": "khr-flight-helmet",
+   "budget": 23680,
+   "old_best": [
+    "bl_collapse",
+    0.00012939658625745078
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00012939658625745078
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    3.2266401636331845,
+    3.2266401636331845
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 672,
+   "old_best": [
+    "bl_collapse",
+    0.0006824101583044064
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0006824101583044064
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "T",
+     "T"
+    ],
+    "c_routed_static": [
+     "T",
+     "T"
+    ],
+    "d_routed_arbiter_k3": [
+     "T",
+     "T"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.0309053099109382,
+    1.0309053099109382
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 3358,
+   "old_best": [
+    "bl_collapse",
+    0.00025222322139601755
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00025222322139601755
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.1002511919527065,
+    1.1002511919527065
+   ]
+  },
+  {
+   "model": "ph-anthurium-botany-01",
+   "budget": 16788,
+   "old_best": [
+    "bl_collapse",
+    6.892721131994232e-05
+   ],
+   "new_best": [
+    "bl_collapse",
+    6.892721131994232e-05
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.449345338282986,
+    1.449345338282986
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 1018,
+   "old_best": [
+    "bl_collapse",
+    0.0004883763702419279
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0004883763702419279
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "T",
+     "T"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    0.9584304350189613,
+    0.9584304350189613
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 5090,
+   "old_best": [
+    "bl_collapse",
+    0.00015841795228784938
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00015841795228784938
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "T",
+     "T"
+    ],
+    "d_routed_arbiter_k5": [
+     "T",
+     "T"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.0107609348279454,
+    1.0107609348279454
+   ]
+  },
+  {
+   "model": "ph-dead-tree-trunk",
+   "budget": 25450,
+   "old_best": [
+    "bl_collapse",
+    4.3597693028307975e-05
+   ],
+   "new_best": [
+    "bl_collapse",
+    4.3597693028307975e-05
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "T",
+     "T"
+    ],
+    "c_routed_static": [
+     "T",
+     "T"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.0395689299670943,
+    1.0395689299670943
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 300,
+   "old_best": [
+    "bl_voxel",
+    0.011097255799258916
+   ],
+   "new_best": [
+    "bl_voxel",
+    0.011097255799258916
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 1321,
+   "old_best": [
+    "bl_collapse",
+    0.004082900599263578
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.004082900599263578
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.2205534578327226,
+    1.2205534578327226
+   ]
+  },
+  {
+   "model": "ph-portable-generator",
+   "budget": 6605,
+   "old_best": [
+    "bl_collapse",
+    0.0007631740039481387
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0007631740039481387
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    2.7068390158497713,
+    2.7068390158497713
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 300,
+   "old_best": [
+    "bl_voxel",
+    0.014367628232857064
+   ],
+   "new_best": [
+    "bl_voxel",
+    0.014367628232857064
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k3": [
+     "L",
+     "L"
+    ],
+    "d_routed_arbiter_k5": [
+     "L",
+     "L"
+    ],
+    "e_oracle": [
+     "L",
+     "L"
+    ]
+   },
+   "changed": []
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 822,
+   "old_best": [
+    "bl_collapse",
+    0.002409962176117177
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.002409962176117177
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.563684493741727,
+    1.563684493741727
+   ]
+  },
+  {
+   "model": "ph-rusted-wheel-rim-01",
+   "budget": 4110,
+   "old_best": [
+    "bl_collapse",
+    0.0012731513093711898
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0012731513093711898
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    5.043587669666733,
+    5.043587669666733
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 1500,
+   "old_best": [
+    "bl_collapse",
+    0.0005102113751393634
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0005102113751393634
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.304117046461576,
+    1.304117046461576
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 7500,
+   "old_best": [
+    "bl_collapse",
+    0.0001398090556191215
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.0001398090556191215
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "L",
+     "L"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.2224410911296792,
+    1.2224410911296792
+   ]
+  },
+  {
+   "model": "si-helen-keller-bust",
+   "budget": 37500,
+   "old_best": [
+    "bl_collapse",
+    3.999155330642865e-05
+   ],
+   "new_best": [
+    "bl_collapse",
+    3.999155330642865e-05
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    1.1843994554378805,
+    1.1843994554378805
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 474,
+   "old_best": [
+    "bl_collapse",
+    0.00043508235868788814
+   ],
+   "new_best": [
+    "bl_collapse",
+    0.00043508235868788814
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    2.3927456176256623,
+    2.3927456176256623
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 2372,
+   "old_best": [
+    "bl_collapse",
+    5.2905102471446485e-05
+   ],
+   "new_best": [
+    "bl_collapse",
+    5.2905102471446485e-05
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "L",
+     "L"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    2.579430950500793,
+    2.579430950500793
+   ]
+  },
+  {
+   "model": "t10k-1483721-gopro-longboard-clamp",
+   "budget": 11858,
+   "old_best": [
+    "bl_collapse",
+    5.659285547917542e-06
+   ],
+   "new_best": [
+    "bl_collapse",
+    5.659285547917542e-06
+   ],
+   "verdicts": {
+    "a_decimate": [
+     "W",
+     "W"
+    ],
+    "b_best_single": [
+     "W",
+     "W"
+    ],
+    "c_routed_static": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k3": [
+     "W",
+     "W"
+    ],
+    "d_routed_arbiter_k5": [
+     "W",
+     "W"
+    ],
+    "e_oracle": [
+     "W",
+     "W"
+    ]
+   },
+   "changed": [],
+   "k3_margin_old_new": [
+    6.006651442045789,
+    6.006651442045789
+   ]
+  }
+ ],
+ "summary_heldout_vs_blender": {
+  "old": {
+   "a_decimate": "6W / 1T / 23L",
+   "b_best_single": "17W / 2T / 11L",
+   "c_routed_static": "19W / 2T / 9L",
+   "d_routed_arbiter_k3": "21W / 2T / 7L",
+   "d_routed_arbiter_k5": "22W / 1T / 7L",
+   "e_oracle": "25W / 2T / 3L"
+  },
+  "new": {
+   "a_decimate": "6W / 1T / 23L",
+   "b_best_single": "17W / 2T / 11L",
+   "c_routed_static": "19W / 2T / 9L",
+   "d_routed_arbiter_k3": "21W / 2T / 7L",
+   "d_routed_arbiter_k5": "22W / 1T / 7L",
+   "e_oracle": "25W / 2T / 3L"
+  }
+ },
+ "changed_verdicts": []
+}

@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "info",
+  "doc": "Topology report, triangle quality, area and bounding-box diagonal (legacy `fymesher info`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "info", "module": "metric.info" }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-X1 / FYM-X2 / FYM-T37v",
+  "source_doc": "docs/research/PROTECTED_DECIMATION_v01.md",
+  "results_csv": "out/protect_v03/results.csv",
+  "results_json": "out/protect_v03/results.json",
+  "sheets_dir": "out/protect_v01",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "hidden_area_share & connected_components",
+        "module": "analysis.visibility + metric.info",
+        "field": "visibility.hidden_area_share, topology.components",
+        "purpose": "Detect multi-part assets with hidden interiors (>=20% hidden) that must run visibility culling / decimate.qem_multipart before any per-part protection"
+      },
+      {
+        "property": "budget_ratio (target_faces / input_faces)",
+        "module": "router.budget",
+        "field": "target_faces / faces_in",
+        "purpose": "Gate protection off at high budgets (>5%), where plain QEM already operates near numerical zero and snapping/locks add net error"
+      }
+    ],
+    "missing_today": [
+      {
+        "property": "total_labeled_area_share & planar_area_share",
+        "note": "Computed by protect.detect (scripts/spikes/protect/detect.py); separates organics/scans (<10% labeled) from hard-surface/CAD (36-91% labeled)"
+      },
+      {
+        "property": "is_noisy (flat_dihedral_share < 0.25)",
+        "note": "Distinguishes noisy/voxel-rounded CAD (syn-*-r2, AI/sculpt props) where policy (a) planar interior flattening beats plain QEM on clean-design error and cuts wasted flat tris 20-34%"
+      },
+      {
+        "property": "n_sym_planes & sym_self_p95",
+        "note": "Verified by clip-and-mirror self-fidelity gate; enables exact-symmetry policy (d) when symmetry is a hard deliverable"
+      },
+      {
+        "property": "n_repeat_groups & repeat_area_share",
+        "note": "Visibility-aware congruent component groups; enables policy (e) prototype re-instancing (inst_topo_id 90-100%) at ~0% error overhead"
+      }
+    ]
+  },
+  "root": {
+    "id": "protect.root",
+    "question": "Does the mesh have detectable partial geometric structure (total_labeled_area_share >= 0.10 OR n_repeat_groups >= 1 OR n_sym_planes >= 1) AND is budget_ratio <= 0.05?",
+    "computed_by": "protect.detect.detect_structure (scripts/spikes/protect/detect.py)",
+    "branches": [
+      {
+        "when": "budget_ratio > 0.05 OR (total_labeled_area_share < 0.10 AND n_repeat_groups == 0 AND n_sym_planes == 0)",
+        "node": {
+          "id": "protect.passthrough_plain_qem",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "fymesher:qem_zero_crease",
+              "recipe_id": "game:qem_zero_crease",
+              "status": "tested-best",
+              "evidence": {
+                "models": [
+                  "stanford-bunny",
+                  "arena-nerdy-bear",
+                  "ph-dead-tree-trunk",
+                  "t10k-1483721-gopro-longboard-clamp (25%)",
+                  "si-helen-keller-bust (25%, 5%)"
+                ],
+                "summary": "Organic negatives and unstructured/photoscan models pass through bit-identical (21/45 cells at exact 1.00x in prot_v2 at crease_deg=60/weight=0.5/turn=60, incl. si-helen-keller-bust and sweatshirt with zero pedestal regression) (re-measured at equal parameters, review R5).",
+                "sheets": [
+                  "out/protect_v01/sheet_stanford-bunny.jpg",
+                  "out/protect_v01/sheet_arena-nerdy-bear.jpg",
+                  "out/protect_v01/sheet_ph-dead-tree-trunk.jpg"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "multi-part assembly with significant hidden interiors (n_components >= 5 AND hidden_area_share >= 0.20)",
+        "node": {
+          "id": "protect.multipart_hidden",
+          "question": "Are repeated visible sub-parts present (n_repeat_groups >= 1) requiring identical instance topology?",
+          "computed_by": "analysis.visibility + protect.detect.detect_repeated_parts",
+          "branches": [
+            {
+              "when": "n_repeat_groups >= 1 AND instance_identity_required",
+              "node": {
+                "id": "protect.multipart_instanced",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "rust:decimate.qem_multipart+relations",
+                    "recipe_id": "proposed:FYM-X2_multipart_instanced",
+                    "status": "blocked(needs Analysis::Relations slot in decimate_multipart)",
+                    "evidence": {
+                      "models": [
+                        "khr-flight-helmet",
+                        "ph-portable-generator",
+                        "crane-sdcc-building"
+                      ],
+                      "summary": "Single-mesh Python policy (e) raises inst_topo_id (flight-helmet 10%->85%, generator 7%->21%, anthurium 0%->100%), while prot_v2 beats v1_weights (25W/16T/4L all, 19W/16T/4L equal-count on mean_vis) and beats plain_qem on stall-unequal low-budget flight-helmet (1829t vs 1644t, 0.00716 vs 0.04725) and sdcc (4202t vs 4070t, 0.00192 vs 0.00530), though without visibility culling single-mesh still trails decimate_multipart (re-measured at equal parameters, review R5).",
+                      "sheets": [
+                        "out/protect_v01/sheet_khr-flight-helmet.jpg",
+                        "out/protect_v01/sheet_ph-portable-generator.jpg",
+                        "out/protect_v01/sheet_crane-sdcc-building.jpg"
+                      ]
+                    }
+                  },
+                  {
+                    "arm_id": "fymesher:decimate_multipart",
+                    "recipe_id": "game:vis_multipart_cull",
+                    "status": "tested-best-today",
+                    "evidence": {
+                      "summary": "Best available today on hidden-interior multi-part assets (bb_oracle 0.00379 on flight-helmet @ 947t, 0.01523 on generator @ 300t)."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "otherwise",
+              "node": {
+                "id": "protect.multipart_vis_only",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "fymesher:decimate_multipart",
+                    "recipe_id": "game:vis_multipart_cull",
+                    "status": "tested-best"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "single-part or exterior-dominant asset (budget_ratio <= 0.05) with planar/CAD/symmetry structure",
+        "node": {
+          "id": "protect.surface_condition",
+          "question": "Is the surface noisy/voxel-rounded CAD (is_noisy == true, planar_area_share >= 0.40) or clean authored hard-surface/CAD?",
+          "computed_by": "protect.detect (is_noisy, planar_area_share, n_sym_planes)",
+          "branches": [
+            {
+              "when": "is_noisy == true AND planar_area_share >= 0.40 (noisy synthetic / AI / sculpt CAD)",
+              "node": {
+                "id": "protect.noisy_cad",
+                "question": "Is exact bilateral symmetry required as a hard constraint?",
+                "computed_by": "policy_request.require_exact_symmetry AND n_sym_planes >= 1",
+                "branches": [
+                  {
+                    "when": "require_exact_symmetry == false (minimize surface + normal error and wasted flat tris)",
+                    "node": {
+                      "id": "protect.noisy_cad_planar",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "protect:policy_a_planar",
+                          "recipe_id": "spike:protect_arm --policies a",
+                          "status": "tested-best",
+                          "evidence": {
+                            "models": [
+                              "syn-box-boss-r2",
+                              "syn-l-extrusion-r2",
+                              "syn-fillet-box-r2"
+                            ],
+                            "metrics": {
+                              "v2_vs_plain_all45_mv": "7W/25T/13L (equal-count N=39: 2W/25T/12L)",
+                              "v2_vs_v1_all45_mv": "25W/16T/4L (equal-count N=39: 19W/16T/4L)",
+                              "syn_l_extrusion_b2_eq": {"prot_v2": 0.00110, "plain_qem": 0.00137, "v1_weights": 0.00199, "bl_collapse": 0.00141},
+                              "syn_l_extrusion_b1_eq": {"prot_v2": 0.00069, "plain_qem": 0.00072, "v1_weights": 0.00115, "bl_collapse": 0.00071},
+                              "syn_fillet_box_b2_eq": {"prot_v2": 0.00114, "plain_qem": 0.00117, "v1_weights": 0.00142, "bl_collapse": 0.00109},
+                              "flat_wasted_b2_v2_vs_plain": "l-extrusion 328 vs 432, fillet-box 440 vs 553, box-boss 754 vs 789"
+                            },
+                            "summary": "Native controls v2 at equal parameters (crease_deg=60, crease_weight=0.5, turn=60) beats plain QEM at equal face count on syn-l-extrusion-r2 b1 (0.96x) and b2 (0.80x), ties syn-fillet-box-r2 b2 (0.98x), cuts wasted flat triangles across all 3 noisy CAD models (9W/14T/7L overall), and beats v1_weights 25W/16T/4L overall; overall equal-count v2 vs plain_qem mean_vis is 2W/25T/12L (N=39) (re-measured at equal parameters, review R5).",
+                            "sheets": [
+                              "out/protect_v01/sheet_syn-box-boss-r2.jpg",
+                              "out/protect_v01/sheet_syn-l-extrusion-r2.jpg",
+                              "out/protect_v01/sheet_syn-fillet-box-r2.jpg"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "require_exact_symmetry == true",
+                    "node": {
+                      "id": "protect.noisy_cad_all",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "protect:policy_all",
+                          "recipe_id": "spike:protect_arm --policies all",
+                          "status": "tested-ok-with-seam-tradeoff",
+                          "evidence": {
+                            "models": [
+                              "syn-box-boss-r2",
+                              "syn-l-extrusion-r2",
+                              "syn-fillet-box-r2"
+                            ],
+                            "summary": "Guarantees sym_surf_haus_rel=0.0000 and cuts wasted flat tris 20-30%; beats plain QEM and Blender on syn-box-boss-r2 @ 1089t (0.00113 vs 0.00122/0.00114), but pays 1.24-1.60x mean_vis on l-extrusion/fillet-box due to locked symmetry seam.",
+                            "sheets": [
+                              "out/protect_v01/sheet_syn-box-boss-r2.jpg"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "clean authored CAD / hard-surface (is_noisy == false) AND NOT textured photoscan pedestal",
+              "node": {
+                "id": "protect.clean_cad_or_hardsurface",
+                "question": "Is exact symmetry or rim regularity prioritized over minimal QEM error?",
+                "computed_by": "policy_request.structure_priority",
+                "branches": [
+                  {
+                    "when": "structure_priority == 'error_first'",
+                    "node": {
+                      "id": "protect.clean_cad_planar_or_qem",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "protect:policy_a_planar",
+                          "recipe_id": "spike:protect_arm --policies a",
+                          "status": "tested-ok",
+                          "evidence": {
+                            "models": [
+                              "t10k-1483721-gopro-longboard-clamp"
+                            ],
+                            "summary": "Matches/slightly beats plain QEM at 1% on gopro-clamp (0.000183 vs 0.000187; ties bb_oracle 0.00018; 2.6x better than Blender 0.00048). Guard against scans with flat pedestals (si-helen-keller-bust regressed 1.64x).",
+                            "sheets": [
+                            ]
+                          }
+                        },
+                        {
+                          "arm_id": "fymesher:qem_open_boundary",
+                          "recipe_id": "game:qem_open_boundary",
+                          "status": "tested-best-error"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "when": "structure_priority == 'exact_symmetry_or_rims'",
+                    "node": {
+                      "id": "protect.clean_cad_full",
+                      "question": null,
+                      "candidates": [
+                        {
+                          "arm_id": "protect:policy_all",
+                          "recipe_id": "spike:protect_arm --policies all",
+                          "status": "tested-structure-win",
+                          "evidence": {
+                            "models": [
+                              "t10k-1483721-gopro-longboard-clamp",
+                              "ph-rusted-wheel-rim-01",
+                              "crane-blub"
+                            ],
+                            "summary": "Native controls v2 at equal parameters (crease_deg=60, crease_weight=0.5, turn=60) improves structure metrics vs plain QEM (planarity_mean_rel 12W/11T/5L, rim_seg_cv 10W/5T/3L: wheel-rim 0.51 vs 0.89, generator 1.02 vs 1.35, gopro-clamp 0.76 vs 0.79; rim_intact_share 5W/12T/1L) and beats stored Blender Collapse 30W/7T/8L, trading 1.06-1.23x plain QEM mean_vis on equal-count clean CAD/hard-surface cells; v1 policy (d) still delivers exact sym_surf_haus_rel=0.0000 when exact symmetry is required (re-measured at equal parameters, review R5).",
+                            "sheets": [
+                              "out/protect_v01/sheet_ph-rusted-wheel-rim-01.jpg",
+                              "out/protect_v01/sheet_crane-blub.jpg"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "photoscan / organic with incidental flat cut or pedestal (si-helen-keller-bust, arena-trellis-sweatshirt)",
+              "node": {
+                "id": "protect.decline_scan_pedestal",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "fymesher:qem_zero_crease",
+                    "recipe_id": "game:qem_zero_crease",
+                    "status": "tested-best",
+                    "evidence": {
+                      "models": [
+                        "si-helen-keller-bust",
+                        "arena-trellis-sweatshirt"
+                      ],
+                      "summary": "Declining planar protection on scans/sculpts with incidental flat cuts (strict planar gate in protect_arm_v2.py) yields exact 1.00x passthrough on si-helen-keller-bust and arena-trellis-sweatshirt (flat_wasted 79 vs 79, zero regression) (re-measured at equal parameters, review R5).",
+                      "sheets": [
+                        "out/protect_v01/sheet_si-helen-keller-bust.jpg",
+                        "out/protect_v01/sheet_arena-trellis-sweatshirt.jpg"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "id": "spec-r35-hzd-tree-mesh-lods",
+  "doc": "[R35] HZD Tree LOD ladder (mesh LOD1-3 only: border-protected QEM): features.dihedral(180 -> boundaries) -> decimate.qem(crease_weight=200, max_normal_turn=45). Missing: 12-tri billboard LOD4/5, cross-fade, shadow-caster LOD.",
+  "budget": {
+    "tris": 2600
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "border",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 180.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 180.0,
+        "crease_weight": 200.0,
+        "max_normal_turn_deg": 45.0
+      },
+      "inputs": {
+        "creases": "border"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

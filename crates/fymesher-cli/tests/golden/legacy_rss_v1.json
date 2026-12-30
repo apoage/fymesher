@@ -1,0 +1,137 @@
+{
+  "binary": "release (cargo test --release: the [profile.release] of the workspace)",
+  "commands": {
+    "clean": {
+      "accept_max_kb": 569503,
+      "args": [
+        "clean",
+        "<TMP>/ds8.glb",
+        "-o",
+        "<TMP>/clean.glb"
+      ],
+      "median_kb": 552916,
+      "peak_rss_kb_runs": [
+        552924,
+        552900,
+        552916
+      ],
+      "spread_kb": 24,
+      "spread_pct_of_median": 0.0
+    },
+    "decimate": {
+      "accept_max_kb": 591903,
+      "args": [
+        "decimate",
+        "<TMP>/ds8.glb",
+        "-o",
+        "<TMP>/decimate.glb",
+        "--target-faces",
+        "100000"
+      ],
+      "median_kb": 574664,
+      "peak_rss_kb_runs": [
+        575484,
+        574664,
+        574420
+      ],
+      "spread_kb": 1064,
+      "spread_pct_of_median": 0.2
+    },
+    "features_dihedral": {
+      "accept_max_kb": 249288,
+      "args": [
+        "features",
+        "<TMP>/ds8.glb"
+      ],
+      "median_kb": 242028,
+      "peak_rss_kb_runs": [
+        242028,
+        241892,
+        242440
+      ],
+      "spread_kb": 548,
+      "spread_pct_of_median": 0.2
+    },
+    "features_voting": {
+      "accept_max_kb": 344176,
+      "args": [
+        "features",
+        "<TMP>/ds8.glb",
+        "--mode",
+        "voting"
+      ],
+      "median_kb": 334152,
+      "peak_rss_kb_runs": [
+        333580,
+        334392,
+        334152
+      ],
+      "spread_kb": 812,
+      "spread_pct_of_median": 0.2
+    },
+    "info": {
+      "accept_max_kb": 360310,
+      "args": [
+        "info",
+        "<TMP>/ds8.glb"
+      ],
+      "median_kb": 349816,
+      "peak_rss_kb_runs": [
+        349816,
+        349796,
+        349828
+      ],
+      "spread_kb": 32,
+      "spread_pct_of_median": 0.0
+    },
+    "remesh": {
+      "accept_max_kb": 560826,
+      "args": [
+        "remesh",
+        "<TMP>/ds8.glb",
+        "-o",
+        "<TMP>/remesh.glb",
+        "--target-faces",
+        "20000"
+      ],
+      "median_kb": 544492,
+      "peak_rss_kb_runs": [
+        544744,
+        544492,
+        544220
+      ],
+      "spread_kb": 524,
+      "spread_pct_of_median": 0.1
+    },
+    "visibility": {
+      "accept_max_kb": 400690,
+      "args": [
+        "visibility",
+        "<TMP>/ds8.glb"
+      ],
+      "median_kb": 389020,
+      "peak_rss_kb_runs": [
+        389220,
+        389020,
+        388956
+      ],
+      "spread_kb": 264,
+      "spread_pct_of_median": 0.1
+    }
+  },
+  "format": "fymesher-legacy-rss/1",
+  "host": {
+    "date": "2026-12-06",
+    "kernel": "7.0.0-44-generic",
+    "nproc": "16"
+  },
+  "mesh": {
+    "bytes": 47186564,
+    "fnv1a64": "28ab6671ce6e7647",
+    "generator": "python3 scripts/perf/double_shell_ico.py <tmp>/ds8.glb 8",
+    "triangles": 2621440
+  },
+  "rayon_threads": 8,
+  "runs": 3,
+  "what": "peak RSS (/usr/bin/time -v 'Maximum resident set size') of the legacy release CLI; acceptance of the migration: median of 3 new runs <= accept_max_kb (median + 3 %)"
+}

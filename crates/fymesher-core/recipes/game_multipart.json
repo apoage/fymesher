@@ -1,0 +1,40 @@
+{
+  "recipe": 1,
+  "id": "game-multipart",
+  "doc": "Multi-part game-prop decimation: pinch-vertex split, visibility analysis, hidden-component cull, budget-tied crumb drop, per-component budget allocation, and stall-recovering vis-QEM",
+  "budget": { "tris": 50000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "cull_hidden",
+      "module": "cull.hidden_components",
+      "inputs": { "vis": "vis" }
+    },
+    {
+      "do": "run",
+      "id": "cull_crumbs",
+      "module": "cull.crumbs",
+      "params": { "target_faces": "$budget.tris" },
+      "inputs": { "vis": "cull_hidden" }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_multipart",
+      "params": { "target_faces": "$budget.tris" },
+      "inputs": { "vis": "cull_crumbs" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

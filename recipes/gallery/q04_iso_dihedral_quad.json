@@ -1,0 +1,58 @@
+{
+  "recipe": 1,
+  "id": "q04-iso-dihedral-quad",
+  "doc": "Botsch-Kobbelt uniform isotropic remesh (48k, dihedral 35 deg) -> route A (as_is, source refit) for sparse CAD/hard-surface",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 48000,
+        "iterations": 6,
+        "features": "dihedral",
+        "feature_angle": 35.0,
+        "predecimate": 80000,
+        "budget_iterations": 2
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "work_mode": "as_is",
+        "high_ref": "source",
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.15,
+          "pair_fold_deg": 55.0
+        },
+        "relax_iters": 6
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# title: V1 visibility: peak RSS and wall of `fymesher visibility` (after = xn) against `fymesher clean` on the same mesh (before = x0, the memory budget the brief set); hidden share of each mesh
+# measured: /usr/bin/time -v (Maximum resident set size, kB; Elapsed wall m:ss) of one run each, run one after another under timeout 300 + prlimit --as=8 GB; x0 = `fymesher clean <mesh> -o out.glb`, xn = `fymesher visibility <mesh> --scores s.json` (defaults: 64 directions, full sphere, weld 0)
+# columns after wall (xn rows only, from the visibility JSON): faces; never_seen = score == 0 (faces, count share, area share); area shares of score < 0.05 and < 0.25; inner_only_area_share = seen only from the inner side; components (edge-connected, welded) and how many are never seen at all; mean_score = area-weighted
+# meshes: ico = examples/quickstart/icosphere.obj (1,280 tris); cyl = examples/guides/make_cylinder.py default (2,400 tris); crate = out/m1_v02/crate/eq_voting_66998_v01.glb of the main checkout (untracked local M1 artefact, 73,325 tris); ds_ico6 / ds_ico8 = double-shell icosphere (outer radius 1 + inner copy at 0.97, f32 GLB), 6 / 8 subdivisions per shell: 163,840 / 2,621,440 tris (generator: `python3 scripts/perf/double_shell_ico.py ds_ico6.glb 6`, resp. `... 8`)
+# expected: ds_ico6 / ds_ico8 never_seen = exactly the inner shell (count share 0.5, area share 0.97^2 / (1 + 0.97^2) = 0.4848)
+# commit: 3e4d4d9 (main; measured on its pre-merge tree, crates/ identical); release build. Re-run with revised tolerances (default eps 1e-4 x bbox diagonal, recentred ray test, world-space slack): ico, cyl, ds_ico6, ds_ico8 hidden-share columns identical, peaks within 1%; crate never_seen 27,777 faces (0.3788 / 0.0645; the eps default alone: with --eps 2e-4 it is 27,733 again)
+# host: dev box, AMD Ryzen 7 5800X, 16 threads, 54 GB RAM (shared with other jobs: wall times are indicative only)
+# date: 2026-12-05
+mesh,stage,arm,rc,peak_kb,wall,faces,never_seen_faces,never_seen_count_share,never_seen_area_share,below_0.05_area_share,below_0.25_area_share,inner_only_area_share,components,components_never_seen,mean_score
+ico,visibility,x0,0,8036,0:00.01,,,,,,,,,,
+ico,visibility,xn,0,7992,0:00.01,1280,0,0.0000,0.0000,0.0000,0.0000,0.0000,1,0,1.0000
+cyl,visibility,x0,0,7992,0:00.01,,,,,,,,,,
+cyl,visibility,xn,0,8076,0:00.01,2400,0,0.0000,0.0000,0.0000,0.0000,0.0000,1,0,1.0000
+crate,visibility,x0,0,37728,0:14.44,,,,,,,,,,
+crate,visibility,xn,0,18276,0:00.36,73325,27733,0.3782,0.0644,0.0930,0.1512,0.0008,4,3,0.7266
+ds_ico6,visibility,x0,0,42580,0:01.62,,,,,,,,,,
+ds_ico6,visibility,xn,0,32720,0:01.20,163840,81920,0.5000,0.4848,0.4848,0.4848,0.0000,2,1,0.5152
+ds_ico8,visibility,x0,0,553908,0:55.58,,,,,,,,,,
+ds_ico8,visibility,xn,0,389596,0:28.57,2621440,1310720,0.5000,0.4848,0.4848,0.4848,0.0000,2,1,0.5152

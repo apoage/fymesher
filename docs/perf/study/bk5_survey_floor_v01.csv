@@ -1,0 +1,4 @@
+category,model_id,size,ao_psnr,auto_s,basecolor_psnr,blender_s,delta_auto,delta_floor05,delta_survey,flip_auto,flip_blender,flip_floor05,flip_survey,floor05_s,high_faces,lit_auto,lit_blender,lit_floor05,lit_survey,normal_mean_deg,normal_p95_deg,normal_psnr,survey_s
+generated,arena-trellis2-baseball-hat,1024,3.69,8.76,60.0,16.92,0.214,1.071,-1.803,0.03165,0.03161,0.02981,0.03899,10.47,281256,36.857,36.643,37.714,34.84,5.7,22.83,22.31,10.65
+pbr,khr-traffic-cone,1024,16.09,6.46,20.21,18.78,0.058,7.217,7.856,0.0577,0.06786,0.04343,0.04305,6.88,17224,31.169,31.111,38.328,38.967,6.25,4.04,19.52,5.83
+scan,si-shuttle-discovery,1024,9.85,8.38,13.33,15.57,0.288,-1.086,-1.345,0.32092,0.33105,0.38401,0.40112,10.14,150000,16.139,15.851,14.765,14.506,34.66,122.14,12.38,9.17

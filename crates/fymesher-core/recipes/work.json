@@ -1,0 +1,16 @@
+{
+  "recipe": 1,
+  "id": "work",
+  "doc": "S1b working-copy decimation and defect fairing (legacy `fymesher decimate --work`)",
+  "budget": { "tris": 50000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "work",
+      "module": "decimate.work",
+      "params": { "target_faces": "$budget.tris" }
+    },
+    { "do": "save", "id": "out", "path": "out.glb" }
+  ]
+}

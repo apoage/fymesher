@@ -1,0 +1,2141 @@
+[
+ {
+  "key": "synth_face@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.85305,
+   "remesh_qd": 0.41528,
+   "rings_quad": 0.79698
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.018421,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.129861,
+    "R6_quad_nonplanarity": 0.035628,
+    "R7_poles_on_curvature": 0.714286,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.215054,
+    "R2_high_valence_doublet": 0.022911,
+    "R3_nonquad_share": 0.055046,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.227503,
+    "R6_quad_nonplanarity": 0.034395,
+    "R7_poles_on_curvature": 0.5875,
+    "R8_open_loop_share": 0.862458,
+    "R9_doublet_share": 0.001344
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.04398,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.387243,
+    "R6_quad_nonplanarity": 0.030995,
+    "R7_poles_on_curvature": 0.8,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "lincoln_mask@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.78564,
+   "rings_quad": 0.61322,
+   "template": 0.27703
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.049931,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.212877,
+    "R6_quad_nonplanarity": 0.074715,
+    "R7_poles_on_curvature": 0.527778,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.044318,
+    "R2_high_valence_doublet": 0.000379,
+    "R3_nonquad_share": 0.000758,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.394108,
+    "R6_quad_nonplanarity": 0.056257,
+    "R7_poles_on_curvature": 0.666667,
+    "R8_open_loop_share": 0.577032,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.280751,
+    "R2_high_valence_doublet": 0.023631,
+    "R3_nonquad_share": 0.294537,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.380427,
+    "R6_quad_nonplanarity": 0.050864,
+    "R7_poles_on_curvature": 0.48495,
+    "R8_open_loop_share": 0.905539,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "helen_bust@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.79129,
+   "remesh_qd": 0.11466,
+   "rings_quad": 0.64222,
+   "template": 0.34361
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.055556,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.227153,
+    "R6_quad_nonplanarity": 0.060582,
+    "R7_poles_on_curvature": 0.738095,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.7607,
+    "R2_high_valence_doublet": 0.162,
+    "R3_nonquad_share": 0.329527,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.580874,
+    "R6_quad_nonplanarity": 0.112377,
+    "R7_poles_on_curvature": 0.31202,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.011673
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.04764,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.396887,
+    "R6_quad_nonplanarity": 0.04361,
+    "R7_poles_on_curvature": 0.666667,
+    "R8_open_loop_share": 0.504699,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.219261,
+    "R2_high_valence_doublet": 0.008539,
+    "R3_nonquad_share": 0.247445,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.376336,
+    "R6_quad_nonplanarity": 0.054947,
+    "R7_poles_on_curvature": 0.54902,
+    "R8_open_loop_share": 0.884886,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "armadillo@1500",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.66638,
+   "rings_quad": 0.76314
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.166998,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.333728,
+    "R6_quad_nonplanarity": 0.120907,
+    "R7_poles_on_curvature": 0.619048,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.040624,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.374089,
+    "R6_quad_nonplanarity": 0.076919,
+    "R7_poles_on_curvature": 0.767857,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "crane_spot@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.7593,
+   "rings_quad": 0.78739
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.084125,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.271308,
+    "R6_quad_nonplanarity": 0.067277,
+    "R7_poles_on_curvature": 0.741935,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.03901,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.390458,
+    "R6_quad_nonplanarity": 0.045838,
+    "R7_poles_on_curvature": 0.75,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "spar3d_fox@1500",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "rings_quad": 0.75848
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.042505,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.478563,
+    "R6_quad_nonplanarity": 0.060106,
+    "R7_poles_on_curvature": 0.678571,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "decimate"
+  }
+ },
+ {
+  "key": "nerdy_bear@1500",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29161,
+   "rings_quad": 0.78275
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250342,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.038005,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.368987,
+    "R6_quad_nonplanarity": 0.056504,
+    "R7_poles_on_curvature": 0.732143,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "decimate"
+  }
+ },
+ {
+  "key": "gopro_clamp@1500",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "quadriflow"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29155,
+   "quadriflow": 0.72323
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250674,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.117834,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.243347,
+    "R6_quad_nonplanarity": 0.089187,
+    "R7_poles_on_curvature": 0.635135,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "synth_face@20000",
+  "prior": "rings_quad",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "quadriflow": 0.88313,
+   "remesh_qd": 0.49245,
+   "rings_quad": 0.79558
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.002025,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.133057,
+    "R6_quad_nonplanarity": 0.012012,
+    "R7_poles_on_curvature": 0.681818,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.232347,
+    "R2_high_valence_doublet": 0.01463,
+    "R3_nonquad_share": 0.037091,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.465134,
+    "R6_quad_nonplanarity": 0.013008,
+    "R7_poles_on_curvature": 0.315816,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.025268,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.478071,
+    "R6_quad_nonplanarity": 0.029474,
+    "R7_poles_on_curvature": 0.725,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "rings_quad",
+   "one_sided": "rings_quad",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "lincoln_mask@20000",
+  "prior": "template",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "quadriflow": 0.84021,
+   "rings_quad": 0.61065,
+   "template": 0.29715
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.009872,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.178788,
+    "R6_quad_nonplanarity": 0.048096,
+    "R7_poles_on_curvature": 0.652174,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.034534,
+    "R2_high_valence_doublet": 0.000295,
+    "R3_nonquad_share": 0.00059,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.481818,
+    "R6_quad_nonplanarity": 0.05606,
+    "R7_poles_on_curvature": 0.598291,
+    "R8_open_loop_share": 0.558541,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.796662,
+    "R2_high_valence_doublet": 0.040128,
+    "R3_nonquad_share": 0.870581,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.340157,
+    "R6_quad_nonplanarity": 0.039511,
+    "R7_poles_on_curvature": 0.278121,
+    "R8_open_loop_share": 0.973038,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "helen_bust@20000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.69258,
+   "rings_quad": 0.64838,
+   "template": 0.30582
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.249975,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.007028,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.150951,
+    "R6_quad_nonplanarity": 0.033094,
+    "R7_poles_on_curvature": 0.865672,
+    "R8_open_loop_share": 0.983466,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.029958,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.429511,
+    "R6_quad_nonplanarity": 0.044423,
+    "R7_poles_on_curvature": 0.638889,
+    "R8_open_loop_share": 0.502965,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.778659,
+    "R2_high_valence_doublet": 0.033495,
+    "R3_nonquad_share": 0.86145,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.372295,
+    "R6_quad_nonplanarity": 0.043386,
+    "R7_poles_on_curvature": 0.240929,
+    "R8_open_loop_share": 0.972898,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "armadillo@20000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "quadriflow": 0.79431,
+   "rings_quad": 0.76234
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.021511,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.285402,
+    "R6_quad_nonplanarity": 0.072535,
+    "R7_poles_on_curvature": 0.662791,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.034772,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.407518,
+    "R6_quad_nonplanarity": 0.075868,
+    "R7_poles_on_curvature": 0.732143,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "crane_spot@20000",
+  "prior": "rings_quad",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29164,
+   "quadriflow": 0.8547,
+   "remesh_qd": 0.49667,
+   "rings_quad": 0.78752
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250171,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.009301,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.189227,
+    "R6_quad_nonplanarity": 0.029071,
+    "R7_poles_on_curvature": 0.802326,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.206336,
+    "R2_high_valence_doublet": 0.01671,
+    "R3_nonquad_share": 0.033698,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.300409,
+    "R6_quad_nonplanarity": 0.037072,
+    "R7_poles_on_curvature": 0.429461,
+    "R8_open_loop_share": 0.983432,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.032138,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.417421,
+    "R6_quad_nonplanarity": 0.045784,
+    "R7_poles_on_curvature": 0.730769,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "spar3d_fox@20000",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "remesh_qd": 0.40497,
+   "rings_quad": 0.76304
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.384891,
+    "R2_high_valence_doublet": 0.038286,
+    "R3_nonquad_share": 0.075537,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.408032,
+    "R6_quad_nonplanarity": 0.04628,
+    "R7_poles_on_curvature": 0.296108,
+    "R8_open_loop_share": 0.998802,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.033304,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.509336,
+    "R6_quad_nonplanarity": 0.057709,
+    "R7_poles_on_curvature": 0.589286,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "remesh_qd",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "nerdy_bear@20000",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "rings_quad": 0.78067
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.028711,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.421933,
+    "R6_quad_nonplanarity": 0.055846,
+    "R7_poles_on_curvature": 0.651786,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "gopro_clamp@20000",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.8543,
+   "remesh_qd": 0.11867
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.016052,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.190827,
+    "R6_quad_nonplanarity": 0.023838,
+    "R7_poles_on_curvature": 0.722973,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.711814,
+    "R2_high_valence_doublet": 0.135878,
+    "R3_nonquad_share": 0.3752,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.732048,
+    "R6_quad_nonplanarity": 0.098312,
+    "R7_poles_on_curvature": 0.302083,
+    "R8_open_loop_share": 0.996469,
+    "R9_doublet_share": 0.001977
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "poseable_hand@5000",
+  "prior": "remesh_qd",
+  "valid": [
+   "remesh_qd",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "remesh_qd"
+  ],
+  "scores": {
+   "remesh_qd": 0.49445,
+   "rings_quad": 0.57822,
+   "template": 0.87987
+  },
+  "detail": {
+   "remesh_qd": {
+    "R1_irregular_share": 0.21256,
+    "R2_high_valence_doublet": 0.024164,
+    "R3_nonquad_share": 0.05257,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.228414,
+    "R6_quad_nonplanarity": 0.047322,
+    "R7_poles_on_curvature": 0.301136,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.102041,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.602132,
+    "R6_quad_nonplanarity": 0.057549,
+    "R7_poles_on_curvature": 0.45,
+    "R8_open_loop_share": 0.530864,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.025152,
+    "R2_high_valence_doublet": 0.000303,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.182822,
+    "R6_quad_nonplanarity": 0.021807,
+    "R7_poles_on_curvature": 0.325301,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "template",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "remesh_qd",
+   "topo_only": "template"
+  }
+ },
+ {
+  "key": "schleich_lion@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29163,
+   "remesh_qd": 0.26153,
+   "rings_quad": 0.78483
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.2502,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.406225,
+    "R2_high_valence_doublet": 0.046173,
+    "R3_nonquad_share": 0.088906,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.415991,
+    "R6_quad_nonplanarity": 0.087066,
+    "R7_poles_on_curvature": 0.321393,
+    "R8_open_loop_share": 0.995454,
+    "R9_doublet_share": 0.002021
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.030812,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.378101,
+    "R6_quad_nonplanarity": 0.057938,
+    "R7_poles_on_curvature": 0.732143,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "remesh_qd",
+   "topo_only": "remesh_qd"
+  }
+ },
+ {
+  "key": "crane_blub@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29163,
+   "quadriflow": 0.839,
+   "remesh_qd": 0.41702,
+   "rings_quad": 0.80281
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.2502,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.020454,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.198335,
+    "R6_quad_nonplanarity": 0.037173,
+    "R7_poles_on_curvature": 0.913043,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.282144,
+    "R2_high_valence_doublet": 0.033481,
+    "R3_nonquad_share": 0.068563,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.276326,
+    "R6_quad_nonplanarity": 0.035908,
+    "R7_poles_on_curvature": 0.277143,
+    "R8_open_loop_share": 0.992667,
+    "R9_doublet_share": 0.000806
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.030697,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.418452,
+    "R6_quad_nonplanarity": 0.028378,
+    "R7_poles_on_curvature": 0.673077,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "remesh_qd",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "stanford_bunny@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "remesh_qd": 0.16053,
+   "rings_quad": 0.61619
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.593274,
+    "R2_high_valence_doublet": 0.113379,
+    "R3_nonquad_share": 0.233109,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.488916,
+    "R6_quad_nonplanarity": 0.075864,
+    "R7_poles_on_curvature": 0.391534,
+    "R8_open_loop_share": 0.996224,
+    "R9_doublet_share": 0.002242
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.049082,
+    "R2_high_valence_doublet": 0.000353,
+    "R3_nonquad_share": 0.009685,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.648523,
+    "R6_quad_nonplanarity": 0.053634,
+    "R7_poles_on_curvature": 0.410072,
+    "R8_open_loop_share": 0.535477,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "baby_penguin@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29168,
+   "remesh_qd": 0.29716,
+   "rings_quad": 0.60339
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.249896,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.27589,
+    "R2_high_valence_doublet": 0.034146,
+    "R3_nonquad_share": 0.071819,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.319093,
+    "R6_quad_nonplanarity": 0.088048,
+    "R7_poles_on_curvature": 0.376833,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.002023
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.042994,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.748929,
+    "R6_quad_nonplanarity": 0.073354,
+    "R7_poles_on_curvature": 0.546296,
+    "R8_open_loop_share": 0.50454,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "remesh_qd",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "unique3d_cat@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "rings_quad": 0.77953
+  },
+  "detail": {
+   "rings_quad": {
+    "R1_irregular_share": 0.030727,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.46132,
+    "R6_quad_nonplanarity": 0.047719,
+    "R7_poles_on_curvature": 0.75,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": null,
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "remesh_qd"
+  }
+ },
+ {
+  "key": "rocker_arm@5000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.84202,
+   "remesh_qd": 0.39893
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.021748,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.179711,
+    "R6_quad_nonplanarity": 0.036238,
+    "R7_poles_on_curvature": 0.653846,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.398237,
+    "R2_high_valence_doublet": 0.046568,
+    "R3_nonquad_share": 0.082949,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.35291,
+    "R6_quad_nonplanarity": 0.048137,
+    "R7_poles_on_curvature": 0.270624,
+    "R8_open_loop_share": 0.992549,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "synth_body_01@5000",
+  "prior": "template",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "rings_quad"
+  ],
+  "scores": {
+   "decimate": 0.29163,
+   "quadriflow": 0.59164,
+   "rings_quad": 0.77655
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.2502,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.052269,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.289442,
+    "R6_quad_nonplanarity": 0.090329,
+    "R7_poles_on_curvature": 0.67033,
+    "R8_open_loop_share": 0.692109,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.02974,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.452595,
+    "R6_quad_nonplanarity": 0.053828,
+    "R7_poles_on_curvature": 0.666667,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "rings_quad",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "rings_quad",
+   "one_sided": "decimate",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "synth_hand@5000",
+  "prior": "template",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad",
+   "template"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29163,
+   "quadriflow": 0.82059,
+   "remesh_qd": 0.21705,
+   "rings_quad": 0.78556,
+   "template": 0.86309
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.2502,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.022893,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.177796,
+    "R6_quad_nonplanarity": 0.061415,
+    "R7_poles_on_curvature": 0.840909,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.592127,
+    "R2_high_valence_doublet": 0.103661,
+    "R3_nonquad_share": 0.159252,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.522392,
+    "R6_quad_nonplanarity": 0.069772,
+    "R7_poles_on_curvature": 0.318026,
+    "R8_open_loop_share": 0.995912,
+    "R9_doublet_share": 0.003653
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.02392,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.431197,
+    "R6_quad_nonplanarity": 0.051952,
+    "R7_poles_on_curvature": 0.636364,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "template": {
+    "R1_irregular_share": 0.025152,
+    "R2_high_valence_doublet": 0.000303,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.204661,
+    "R6_quad_nonplanarity": 0.020706,
+    "R7_poles_on_curvature": 0.409639,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "template",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "synth_stylized_head@5000",
+  "prior": "template",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "template"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29163,
+   "quadriflow": 0.6422,
+   "remesh_qd": 0.23956,
+   "template": 0.71103
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250201,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.040889,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.182974,
+    "R6_quad_nonplanarity": 0.060056,
+    "R7_poles_on_curvature": 0.73913,
+    "R8_open_loop_share": 0.956637,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.454035,
+    "R2_high_valence_doublet": 0.069758,
+    "R3_nonquad_share": 0.162979,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.399733,
+    "R6_quad_nonplanarity": 0.07335,
+    "R7_poles_on_curvature": 0.451813,
+    "R8_open_loop_share": 0.987315,
+    "R9_doublet_share": 0.001204
+   },
+   "template": {
+    "R1_irregular_share": 0.046629,
+    "R2_high_valence_doublet": 0.00126,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.295944,
+    "R6_quad_nonplanarity": 0.037631,
+    "R7_poles_on_curvature": 0.391892,
+    "R8_open_loop_share": 0.395232,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "template",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "template"
+  }
+ },
+ {
+  "key": "schleich_lion@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "remesh_qd": 0.19704,
+   "rings_quad": 0.7873
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.398929,
+    "R2_high_valence_doublet": 0.056474,
+    "R3_nonquad_share": 0.153656,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.370757,
+    "R6_quad_nonplanarity": 0.098376,
+    "R7_poles_on_curvature": 0.442953,
+    "R8_open_loop_share": 0.996134,
+    "R9_doublet_share": 0.004016
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.035771,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.350002,
+    "R6_quad_nonplanarity": 0.056625,
+    "R7_poles_on_curvature": 0.696429,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "remesh_qd",
+   "topo_only": "remesh_qd"
+  }
+ },
+ {
+  "key": "schleich_lion@20000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "remesh_qd": 0.36317,
+   "rings_quad": 0.78359
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250033,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.435806,
+    "R2_high_valence_doublet": 0.041851,
+    "R3_nonquad_share": 0.075258,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.474659,
+    "R6_quad_nonplanarity": 0.07522,
+    "R7_poles_on_curvature": 0.300868,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.028105,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.39913,
+    "R6_quad_nonplanarity": 0.057379,
+    "R7_poles_on_curvature": 0.705357,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "remesh_qd",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "crane_blub@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.8037,
+   "remesh_qd": 0.28314,
+   "rings_quad": 0.79323
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.049869,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.191935,
+    "R6_quad_nonplanarity": 0.057279,
+    "R7_poles_on_curvature": 0.868421,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.27223,
+    "R2_high_valence_doublet": 0.041209,
+    "R3_nonquad_share": 0.086614,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.280229,
+    "R6_quad_nonplanarity": 0.064031,
+    "R7_poles_on_curvature": 0.527638,
+    "R8_open_loop_share": 0.993964,
+    "R9_doublet_share": 0.002736
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.04294,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.409457,
+    "R6_quad_nonplanarity": 0.031879,
+    "R7_poles_on_curvature": 0.625,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "crane_blub@20000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29168,
+   "quadriflow": 0.87195,
+   "remesh_qd": 0.45074,
+   "rings_quad": 0.80234
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.24993,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.006555,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.156341,
+    "R6_quad_nonplanarity": 0.017143,
+    "R7_poles_on_curvature": 0.935484,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.279587,
+    "R2_high_valence_doublet": 0.026274,
+    "R3_nonquad_share": 0.049091,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.402775,
+    "R6_quad_nonplanarity": 0.026133,
+    "R7_poles_on_curvature": 0.335743,
+    "R8_open_loop_share": 0.997227,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.028184,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.435688,
+    "R6_quad_nonplanarity": 0.027501,
+    "R7_poles_on_curvature": 0.605769,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "rings_quad"
+  }
+ },
+ {
+  "key": "rocker_arm@1500",
+  "prior": "remesh_qd",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "band": [
+   "decimate",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29156,
+   "quadriflow": 0.8192,
+   "remesh_qd": 0.37782
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.250667,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.045113,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.189622,
+    "R6_quad_nonplanarity": 0.042949,
+    "R7_poles_on_curvature": 0.6,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.313433,
+    "R2_high_valence_doublet": 0.043537,
+    "R3_nonquad_share": 0.080729,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.291769,
+    "R6_quad_nonplanarity": 0.06771,
+    "R7_poles_on_curvature": 0.398268,
+    "R8_open_loop_share": 0.899003,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "remesh_qd",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "remesh_qd",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "rocker_arm@20000",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow",
+   "remesh_qd"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.858,
+   "remesh_qd": 0.34938
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.006371,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.202375,
+    "R6_quad_nonplanarity": 0.024824,
+    "R7_poles_on_curvature": 0.866667,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "remesh_qd": {
+    "R1_irregular_share": 0.547793,
+    "R2_high_valence_doublet": 0.06663,
+    "R3_nonquad_share": 0.103442,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.499675,
+    "R6_quad_nonplanarity": 0.050242,
+    "R7_poles_on_curvature": 0.262404,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.000182
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "quadriflow",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "synth_body_01@1500",
+  "prior": "quadriflow",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate"
+  ],
+  "scores": {
+   "decimate": 0.29167,
+   "quadriflow": 0.73421,
+   "rings_quad": 0.7634
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.101761,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.27612,
+    "R6_quad_nonplanarity": 0.08232,
+    "R7_poles_on_curvature": 0.692308,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.04893,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.440717,
+    "R6_quad_nonplanarity": 0.056631,
+    "R7_poles_on_curvature": 0.708333,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "decimate",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "decimate",
+   "one_sided": "decimate",
+   "topo_only": "quadriflow"
+  }
+ },
+ {
+  "key": "synth_body_01@20000",
+  "prior": "template",
+  "valid": [
+   "decimate",
+   "quadriflow",
+   "rings_quad"
+  ],
+  "band": [
+   "decimate",
+   "quadriflow"
+  ],
+  "scores": {
+   "decimate": 0.29166,
+   "quadriflow": 0.60017,
+   "rings_quad": 0.77805
+  },
+  "detail": {
+   "decimate": {
+    "R1_irregular_share": 1.0,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 1.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 1.0,
+    "R6_quad_nonplanarity": 1.0,
+    "R7_poles_on_curvature": 0.25005,
+    "R8_open_loop_share": 1.0,
+    "R9_doublet_share": 0.0
+   },
+   "quadriflow": {
+    "R1_irregular_share": 0.030103,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.278564,
+    "R6_quad_nonplanarity": 0.104636,
+    "R7_poles_on_curvature": 0.597656,
+    "R8_open_loop_share": 0.979014,
+    "R9_doublet_share": 0.0
+   },
+   "rings_quad": {
+    "R1_irregular_share": 0.026578,
+    "R2_high_valence_doublet": 0.0,
+    "R3_nonquad_share": 0.0,
+    "R4_ngon_share": 0.0,
+    "R5_quad_squareness": 0.455424,
+    "R6_quad_nonplanarity": 0.053988,
+    "R7_poles_on_curvature": 0.635417,
+    "R8_open_loop_share": 0.0,
+    "R9_doublet_share": 0.0
+   }
+  },
+  "pick_band": "quadriflow",
+  "pick_all": "rings_quad",
+  "v12": {
+   "tq1_abs": "quadriflow",
+   "one_sided": "quadriflow",
+   "topo_only": "rings_quad"
+  }
+ }
+]

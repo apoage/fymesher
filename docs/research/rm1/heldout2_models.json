@@ -1,0 +1,21 @@
+{
+  "doc": "RM1v second unseen set, pre-registered BEFORE the first remesh run on it (2026-12-19), to decide FYM-RM1's open Q1 (should --guarded become the default of remesh --target-faces?). Chosen on input facts only (fymesher info: tris, watertight, components, topology; no remesh run), from the public bench models, with 0 overlap with PG9b's 8 (the tuning set), FYM-RM1's held-out 8 and FYM-DC1's 18. Paths relative to ~/.cache/fymesher-bench. Budgets 5 % and 1 % of input triangles; arms: default vs --guarded, each at the face count it reaches AND at the target budget (larger side decimated with fymesher decimate), bench-score --samples 200000 --seed 1 mean_vis; budget hit = output tris within 10 % of N. Hard guards per cell: watertight where the input is closed, no inverted component, RAYON_NUM_THREADS 1 vs 4 identical bytes.",
+  "registered": "2026-12-19",
+  "budgets_pct": [5, 1],
+  "input_facts": {
+    "t10k-79093-northern-warrior": {"tris": 247428, "watertight": false, "components": 4, "nonmanifold_edges": 44},
+    "t10k-81221-nautilus-gear": {"tris": 6948, "watertight": true, "components": 1, "nonmanifold_edges": 0, "euler": -46},
+    "si-lincoln-life-mask": {"tris": 150000, "watertight": true, "components": 1, "nonmanifold_edges": 0, "euler": 2},
+    "arena-3dtopia-xl-sweatshirt": {"tris": 68518, "watertight": true, "components": 1, "nonmanifold_edges": 0, "euler": -2},
+    "arena-triposg-monarch-butterfly": {"tris": 353190, "watertight": false, "components": 12, "nonmanifold_edges": 0, "boundary_edges": 466},
+    "khr-traffic-cone": {"tris": 17224, "watertight": false, "components": 5, "nonmanifold_edges": 0, "boundary_edges": 184}
+  },
+  "models": [
+    {"id": "t10k-79093-northern-warrior", "class": "cad", "path": "converted/t10k-79093-northern-warrior.obj", "licence": "Thingiverse via Thingi10K (as listed in docs/BENCH_MODELS.md)"},
+    {"id": "t10k-81221-nautilus-gear", "class": "cad", "path": "converted/t10k-81221-nautilus-gear.obj", "licence": "Thingiverse via Thingi10K (as listed in docs/BENCH_MODELS.md)"},
+    {"id": "si-lincoln-life-mask", "class": "scan", "path": "raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb", "licence": "Smithsonian Open Access (CC0, as listed in docs/BENCH_MODELS.md)"},
+    {"id": "arena-3dtopia-xl-sweatshirt", "class": "generated", "path": "raw/arena-3dtopia-xl-sweatshirt/a_sweatshirt.glb", "licence": "3d-arena (MIT, as listed in docs/BENCH_MODELS.md)"},
+    {"id": "arena-triposg-monarch-butterfly", "class": "generated", "path": "raw/arena-triposg-monarch-butterfly/a_monarch_butterfly.glb", "licence": "3d-arena (MIT, as listed in docs/BENCH_MODELS.md)"},
+    {"id": "khr-traffic-cone", "class": "gameprop", "path": "raw/khr-traffic-cone/TrafficCone.glb", "licence": "CC0-1.0 (Khronos glTF sample models)"}
+  ]
+}

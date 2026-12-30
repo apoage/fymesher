@@ -1,0 +1,389 @@
+{
+ "summary": {
+  "recall": 0.96875,
+  "precision": 0.9428571428571428,
+  "gt": 32,
+  "found": 31,
+  "accepted": 35,
+  "correct": 33,
+  "axis_err_deg_max": 0.305,
+  "cyl_radius_err_max": 0.0125
+ },
+ "props": [
+  {
+   "name": "signpost",
+   "faces": 12848,
+   "seconds": 6.6,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "cylinder",
+     "area_share": 0.3745,
+     "covered": 0.994,
+     "found": true,
+     "axis_err_deg": 0.027,
+     "radius_err": 0.009
+    },
+    {
+     "id": 2,
+     "kind": "plane",
+     "area_share": 0.0391,
+     "covered": 0.829,
+     "found": true,
+     "normal_err_deg": 0.848
+    },
+    {
+     "id": 3,
+     "kind": "plane",
+     "area_share": 0.0391,
+     "covered": 0.835,
+     "found": true,
+     "normal_err_deg": 0.171
+    },
+    {
+     "id": 4,
+     "kind": "plane",
+     "area_share": 0.1955,
+     "covered": 0.94,
+     "found": true,
+     "normal_err_deg": 0.174
+    },
+    {
+     "id": 5,
+     "kind": "plane",
+     "area_share": 0.1955,
+     "covered": 0.94,
+     "found": true,
+     "normal_err_deg": 0.138
+    },
+    {
+     "id": 6,
+     "kind": "plane",
+     "area_share": 0.072,
+     "covered": 0.779,
+     "found": true,
+     "normal_err_deg": 0.224
+    },
+    {
+     "id": 7,
+     "kind": "plane",
+     "area_share": 0.0782,
+     "covered": 0.865,
+     "found": true,
+     "normal_err_deg": 0.96
+    }
+   ],
+   "accepted": 8,
+   "accepted_correct": 8,
+   "proposals": 8,
+   "accepted_kinds": [
+    "cylinder",
+    "plane",
+    "plane",
+    "plane",
+    "plane",
+    "plane",
+    "plane",
+    "plane"
+   ]
+  },
+  {
+   "name": "lamp_post",
+   "faces": 15538,
+   "seconds": 2.9,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "cone",
+     "area_share": 0.1416,
+     "covered": 0.998,
+     "found": true,
+     "axis_err_deg": 0.305,
+     "half_angle_err_deg": 0.225
+    },
+    {
+     "id": 1,
+     "kind": "cylinder",
+     "area_share": 0.4353,
+     "covered": 0.886,
+     "found": true,
+     "axis_err_deg": 0.022,
+     "radius_err": 0.0113
+    },
+    {
+     "id": 2,
+     "kind": "sphere",
+     "area_share": 0.3501,
+     "covered": 0.993,
+     "found": true,
+     "radius_err": 0.0039
+    },
+    {
+     "id": 3,
+     "kind": "plane",
+     "area_share": 0.0689,
+     "covered": 0.0,
+     "found": false
+    }
+   ],
+   "accepted": 4,
+   "accepted_correct": 3,
+   "proposals": 4,
+   "accepted_kinds": [
+    "cylinder",
+    "sphere",
+    "cone",
+    "sphere"
+   ]
+  },
+  {
+   "name": "table",
+   "faces": 42520,
+   "seconds": 7.4,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "plane",
+     "area_share": 0.0167,
+     "covered": 0.784,
+     "found": true,
+     "normal_err_deg": 0.248
+    },
+    {
+     "id": 1,
+     "kind": "plane",
+     "area_share": 0.0167,
+     "covered": 0.776,
+     "found": true,
+     "normal_err_deg": 0.327
+    },
+    {
+     "id": 2,
+     "kind": "plane",
+     "area_share": 0.025,
+     "covered": 0.799,
+     "found": true,
+     "normal_err_deg": 0.392
+    },
+    {
+     "id": 3,
+     "kind": "plane",
+     "area_share": 0.025,
+     "covered": 0.815,
+     "found": true,
+     "normal_err_deg": 0.811
+    },
+    {
+     "id": 4,
+     "kind": "plane",
+     "area_share": 0.3264,
+     "covered": 0.949,
+     "found": true,
+     "normal_err_deg": 0.007
+    },
+    {
+     "id": 5,
+     "kind": "plane",
+     "area_share": 0.3332,
+     "covered": 0.978,
+     "found": true,
+     "normal_err_deg": 0.02
+    },
+    {
+     "id": 6,
+     "kind": "cylinder",
+     "area_share": 0.0626,
+     "covered": 0.995,
+     "found": true,
+     "axis_err_deg": 0.014,
+     "radius_err": 0.0125
+    },
+    {
+     "id": 7,
+     "kind": "cylinder",
+     "area_share": 0.0626,
+     "covered": 0.993,
+     "found": true,
+     "axis_err_deg": 0.074,
+     "radius_err": 0.0104
+    },
+    {
+     "id": 8,
+     "kind": "cylinder",
+     "area_share": 0.0626,
+     "covered": 0.993,
+     "found": true,
+     "axis_err_deg": 0.015,
+     "radius_err": 0.0084
+    },
+    {
+     "id": 9,
+     "kind": "cylinder",
+     "area_share": 0.0626,
+     "covered": 0.996,
+     "found": true,
+     "axis_err_deg": 0.082,
+     "radius_err": 0.0067
+    }
+   ],
+   "accepted": 10,
+   "accepted_correct": 10,
+   "proposals": 10,
+   "accepted_kinds": [
+    "plane",
+    "plane",
+    "cylinder",
+    "cylinder",
+    "cylinder",
+    "cylinder",
+    "plane",
+    "plane",
+    "plane",
+    "plane"
+   ]
+  },
+  {
+   "name": "mug",
+   "faces": 94542,
+   "seconds": 6.8,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "cylinder",
+     "area_share": 0.4237,
+     "covered": 0.98,
+     "found": true,
+     "axis_err_deg": 0.056,
+     "radius_err": 0.0008
+    },
+    {
+     "id": 1,
+     "kind": "cylinder",
+     "area_share": 0.3397,
+     "covered": 0.997,
+     "found": true,
+     "axis_err_deg": 0.042,
+     "radius_err": 0.0007
+    },
+    {
+     "id": 2,
+     "kind": "plane",
+     "area_share": 0.0947,
+     "covered": 0.926,
+     "found": true,
+     "normal_err_deg": 0.047
+    },
+    {
+     "id": 3,
+     "kind": "plane",
+     "area_share": 0.0222,
+     "covered": 0.792,
+     "found": true,
+     "normal_err_deg": 0.055
+    },
+    {
+     "id": 4,
+     "kind": "plane",
+     "area_share": 0.0725,
+     "covered": 0.928,
+     "found": true,
+     "normal_err_deg": 0.083
+    }
+   ],
+   "accepted": 5,
+   "accepted_correct": 5,
+   "proposals": 5,
+   "accepted_kinds": [
+    "cylinder",
+    "plane",
+    "cylinder",
+    "plane",
+    "plane"
+   ]
+  },
+  {
+   "name": "bottle",
+   "faces": 56460,
+   "seconds": 6.3,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "cylinder",
+     "area_share": 0.6443,
+     "covered": 0.999,
+     "found": true,
+     "axis_err_deg": 0.032,
+     "radius_err": 0.0023
+    },
+    {
+     "id": 1,
+     "kind": "cone",
+     "area_share": 0.1635,
+     "covered": 0.868,
+     "found": true,
+     "axis_err_deg": 0.071,
+     "half_angle_err_deg": 0.036
+    },
+    {
+     "id": 2,
+     "kind": "cylinder",
+     "area_share": 0.0662,
+     "covered": 0.896,
+     "found": true,
+     "axis_err_deg": 0.063,
+     "radius_err": 0.0017
+    },
+    {
+     "id": 3,
+     "kind": "plane",
+     "area_share": 0.1127,
+     "covered": 0.91,
+     "found": true,
+     "normal_err_deg": 0.084
+    },
+    {
+     "id": 4,
+     "kind": "plane",
+     "area_share": 0.0132,
+     "covered": 0.866,
+     "found": true,
+     "normal_err_deg": 0.141
+    }
+   ],
+   "accepted": 5,
+   "accepted_correct": 5,
+   "proposals": 5,
+   "accepted_kinds": [
+    "cylinder",
+    "plane",
+    "cone",
+    "cylinder",
+    "plane"
+   ]
+  },
+  {
+   "name": "blob_with_rod",
+   "faces": 53534,
+   "seconds": 9.0,
+   "gt": [
+    {
+     "id": 0,
+     "kind": "cylinder",
+     "area_share": 0.061,
+     "covered": 0.861,
+     "found": true,
+     "axis_err_deg": 0.164,
+     "radius_err": 0.0052
+    }
+   ],
+   "accepted": 3,
+   "accepted_correct": 2,
+   "proposals": 9,
+   "accepted_kinds": [
+    "cylinder",
+    "cylinder",
+    "sphere"
+   ]
+  }
+ ]
+}

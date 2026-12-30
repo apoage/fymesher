@@ -1,0 +1,18 @@
+# FYM-STR4: a change touching any of these paths runs the Tier 2 structure suite in the merge gate
+# (the merge script reads this file; one repo-relative path or directory prefix per line).
+# scripts/structure itself, the helper packages it imports, the CLI commands it calls (bench-score, clean, decimate, dist, features,
+# info, quad, remesh, validate-guides, visibility, voxel) and the code behind them, and the marker rule.
+# GLM-STR4v: `fymesher quad` is route-b = crates/fymesher-quadwild (default feature), whose tangent spaces come from crates/fymesher-mikk
+# (a fymesher-core dependency); the workspace Cargo.toml carries the profile / feature defaults of the CLI the tests spawn.
+scripts/structure/
+scripts/guides_quads/
+scripts/quads_bench/
+scripts/spikes/
+crates/fymesher-cli/src/
+crates/fymesher-core/src/
+crates/fymesher-quadwild/
+crates/fymesher-mikk/
+Cargo.toml
+Cargo.lock
+pytest.ini
+conftest.py

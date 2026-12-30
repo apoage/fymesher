@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "id": "crowd-B17-predecimate-before-quad",
+  "doc": "Crowd B17: before field-aligned quad remeshing, close holes/repair non-manifold and pre-decimate huge uniform-triangle inputs (route A predecimate 100k) so direct huge-to-tiny runs do not punch holes; then quad-dominant route A at the budget",
+  "budget": {
+    "tris": 800,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 1
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          800
+        ],
+        "mode": "quad-dominant",
+        "predecimate": 100000
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

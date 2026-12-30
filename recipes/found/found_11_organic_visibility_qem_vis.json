@@ -1,0 +1,49 @@
+{
+  "recipe": 1,
+  "id": "found-11-organic-visibility-qem-vis",
+  "doc": "FYM-M1 search-found recipe (organic; won 1 cell(s): sweatshirt_1pct)",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 32
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "decimate.qem_vis",
+      "params": {
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "max_normal_turn_deg": 90.0,
+        "min_angle_deg": 0.0,
+        "vis_high": 0.5,
+        "vis_low": 0.02,
+        "w_floor": 0.01,
+        "target_faces": "$budget.tris"
+      },
+      "inputs": {
+        "vis": "s0"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

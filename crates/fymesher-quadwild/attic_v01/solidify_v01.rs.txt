@@ -1,0 +1,561 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Topology pre-conditioning (handle / slit closure) via narrow-band morphological closing
+//! (BVH distance -> exterior flood fill -> exact 3D Euclidean distance transform -> Hermite QEF
+//! dual contouring). Used when the input working copy has open boundaries or high genus
+//! incompatible with the target triangle budget (e.g. slatted crates with narrow plank gaps).
+
+use fymesher_core::bvh::Bvh;
+use fymesher_core::edges::{face_components, EdgeTable};
+use fymesher_core::halfedge::topology_report;
+use fymesher_core::math::*;
+use fymesher_core::mesh::TriMesh;
+use rayon::prelude::*;
+use std::collections::VecDeque;
+
+/// Decide whether `work` needs morphological handle closure before patch decomposition.
+pub fn needs_solidify(work: &TriMesh, target_tris: usize) -> bool {
+    let topo = topology_report(work);
+    if !topo.closed_manifold || topo.components > 1 {
+        return true;
+    }
+    let genus = (2 - topo.euler) / 2;
+    let max_genus = ((target_tris as i64) / 40).max(2);
+    genus > max_genus
+}
+
+/// 1D squared Euclidean distance transform (Felzenszwalb & Huttenlocher 2012, exact O(n)).
+fn edt_1d(f: &[f64], out: &mut [f64], v: &mut [usize], z: &mut [f64]) {
+    let n = f.len();
+    if n == 0 {
+        return;
+    }
+    let mut k = 0usize;
+    v[0] = 0;
+    z[0] = f64::NEG_INFINITY;
+    z[1] = f64::INFINITY;
+    for q in 1..n {
+        let fq = f[q];
+        if fq >= 1e20 {
+            continue;
+        }
+        loop {
+            let vk = v[k];
+            let s = ((fq + (q * q) as f64) - (f[vk] + (vk * vk) as f64)) / (2.0 * (q as f64 - vk as f64));
+            if s <= z[k] {
+                if k == 0 {
+                    v[0] = q;
+                    z[0] = f64::NEG_INFINITY;
+                    z[1] = f64::INFINITY;
+                    break;
+                }
+                k -= 1;
+            } else {
+                k += 1;
+                v[k] = q;
+                z[k] = s;
+                z[k + 1] = f64::INFINITY;
+                break;
+            }
+        }
+    }
+    if f[v[0]] >= 1e20 {
+        for x in out.iter_mut() {
+            *x = 1e20;
+        }
+        return;
+    }
+    k = 0;
+    for (q, out_q) in out.iter_mut().enumerate().take(n) {
+        while z[k + 1] < q as f64 {
+            k += 1;
+        }
+        let d = q as f64 - v[k] as f64;
+        *out_q = d * d + f[v[k]];
+    }
+}
+
+/// Exact 3D squared Euclidean distance transform (in grid-cell units) from all cells where `seed[i] == true`.
+fn edt_3d(nx: usize, ny: usize, nz: usize, seed: &[bool]) -> Vec<f64> {
+    let n = nx * ny * nz;
+    let mut g = vec![1e20f64; n];
+    for i in 0..n {
+        if seed[i] {
+            g[i] = 0.0;
+        }
+    }
+    let m = nx.max(ny).max(nz);
+    // Pass X
+    let mut tmp = vec![0.0f64; n];
+    tmp.par_chunks_mut(nx).enumerate().for_each(|(yz, out_row)| {
+        let mut v = vec![0usize; nx];
+        let mut z = vec![0.0f64; nx + 1];
+        let in_row = &g[yz * nx..(yz + 1) * nx];
+        edt_1d(in_row, out_row, &mut v, &mut z);
+    });
+    // Pass Y
+    let mut tmp2 = vec![0.0f64; n];
+    tmp2.par_chunks_mut(nx * ny).enumerate().for_each(|(iz, slice_out)| {
+        let slice_in = &tmp[iz * nx * ny..(iz + 1) * nx * ny];
+        let mut f = vec![0.0f64; ny];
+        let mut out = vec![0.0f64; ny];
+        let mut v = vec![0usize; ny];
+        let mut z = vec![0.0f64; ny + 1];
+        for ix in 0..nx {
+            for iy in 0..ny {
+                f[iy] = slice_in[iy * nx + ix];
+            }
+            edt_1d(&f, &mut out, &mut v, &mut z);
+            for iy in 0..ny {
+                slice_out[iy * nx + ix] = out[iy];
+            }
+        }
+    });
+    // Pass Z
+    let mut res = vec![0.0f64; n];
+    let xy = nx * ny;
+    let _ = m;
+    // Transpose-free parallel over iy
+    let cols: Vec<Vec<f64>> = (0..xy)
+        .into_par_iter()
+        .map(|idx_xy| {
+            let mut f = vec![0.0f64; nz];
+            let mut out = vec![0.0f64; nz];
+            let mut v = vec![0usize; nz];
+            let mut z = vec![0.0f64; nz + 1];
+            for iz in 0..nz {
+                f[iz] = tmp2[iz * xy + idx_xy];
+            }
+            edt_1d(&f, &mut out, &mut v, &mut z);
+            out
+        })
+        .collect();
+    for (idx_xy, col) in cols.into_iter().enumerate() {
+        for (iz, val) in col.into_iter().enumerate() {
+            res[iz * xy + idx_xy] = val;
+        }
+    }
+    res
+}
+
+/// Solve 3x3 linear system A x = b (Gaussian elimination with partial pivoting).
+fn solve_3x3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<V3> {
+    for i in 0..3 {
+        let mut piv = i;
+        let mut best = a[i][i].abs();
+        for (r, row) in a.iter().enumerate().skip(i + 1) {
+            if row[i].abs() > best {
+                best = row[i].abs();
+                piv = r;
+            }
+        }
+        if best < 1e-14 {
+            return None;
+        }
+        if piv != i {
+            a.swap(i, piv);
+            b.swap(i, piv);
+        }
+        let inv = 1.0 / a[i][i];
+        for r in (i + 1)..3 {
+            let f = a[r][i] * inv;
+            for c in i..3 {
+                a[r][c] -= f * a[i][c];
+            }
+            b[r] -= f * b[i];
+        }
+    }
+    let mut x = [0.0; 3];
+    for i in (0..3).rev() {
+        let mut s = b[i];
+        for c in (i + 1)..3 {
+            s -= a[i][c] * x[c];
+        }
+        x[i] = s / a[i][i];
+    }
+    Some(x)
+}
+
+/// Run one morphological close + Hermite QEF dual contouring pass at cell size `h` and closing radius `r_close`.
+fn solidify_once(work: &TriMesh, work_bvh: &Bvh, h: f64, r_close: f64) -> TriMesh {
+    let (lo, hi) = work.bbox();
+    let pad = ((r_close / h).ceil() as usize + 3).max(4);
+    let origin = [lo[0] - pad as f64 * h, lo[1] - pad as f64 * h, lo[2] - pad as f64 * h];
+    let nx = ((hi[0] - lo[0]) / h).ceil() as usize + 2 * pad + 1;
+    let ny = ((hi[1] - lo[1]) / h).ceil() as usize + 2 * pad + 1;
+    let nz = ((hi[2] - lo[2]) / h).ceil() as usize + 2 * pad + 1;
+    let n = nx * ny * nz;
+    let idx = |ix: usize, iy: usize, iz: usize| -> usize { (iz * ny + iy) * nx + ix };
+
+    // Mark narrow band around triangles within r_close + h
+    let band_r = r_close + 1.5 * h;
+    let mut band = vec![false; n];
+    for f in 0..work.n_faces() {
+        let (a, b, c) = work.tri(f);
+        let tlo = [
+            a[0].min(b[0]).min(c[0]) - band_r,
+            a[1].min(b[1]).min(c[1]) - band_r,
+            a[2].min(b[2]).min(c[2]) - band_r,
+        ];
+        let thi = [
+            a[0].max(b[0]).max(c[0]) + band_r,
+            a[1].max(b[1]).max(c[1]) + band_r,
+            a[2].max(b[2]).max(c[2]) + band_r,
+        ];
+        let x0 = (((tlo[0] - origin[0]) / h).floor() as isize).clamp(0, nx as isize - 1) as usize;
+        let y0 = (((tlo[1] - origin[1]) / h).floor() as isize).clamp(0, ny as isize - 1) as usize;
+        let z0 = (((tlo[2] - origin[2]) / h).floor() as isize).clamp(0, nz as isize - 1) as usize;
+        let x1 = (((thi[0] - origin[0]) / h).ceil() as isize).clamp(0, nx as isize - 1) as usize;
+        let y1 = (((thi[1] - origin[1]) / h).ceil() as isize).clamp(0, ny as isize - 1) as usize;
+        let z1 = (((thi[2] - origin[2]) / h).ceil() as isize).clamp(0, nz as isize - 1) as usize;
+        for iz in z0..=z1 {
+            for iy in y0..=y1 {
+                let row = (iz * ny + iy) * nx;
+                for ix in x0..=x1 {
+                    band[row + ix] = true;
+                }
+            }
+        }
+    }
+
+    let r2 = r_close * r_close;
+    let dilated: Vec<bool> = (0..n)
+        .into_par_iter()
+        .map(|k| {
+            if !band[k] {
+                return false;
+            }
+            let ix = k % nx;
+            let iy = (k / nx) % ny;
+            let iz = k / (nx * ny);
+            let p = [origin[0] + ix as f64 * h, origin[1] + iy as f64 * h, origin[2] + iz as f64 * h];
+            work_bvh.closest(p).map(|hit| hit.dist2 <= r2).unwrap_or(false)
+        })
+        .collect();
+
+    // Flood-fill exterior from grid boundary through !dilated
+    let mut exterior = vec![false; n];
+    let mut q = VecDeque::new();
+    let enqueue = |ix: usize, iy: usize, iz: usize, exterior: &mut [bool], q: &mut VecDeque<usize>| {
+        let k = (iz * ny + iy) * nx + ix;
+        if !dilated[k] && !exterior[k] {
+            exterior[k] = true;
+            q.push_back(k);
+        }
+    };
+    for iz in 0..nz {
+        for iy in 0..ny {
+            enqueue(0, iy, iz, &mut exterior, &mut q);
+            enqueue(nx - 1, iy, iz, &mut exterior, &mut q);
+        }
+    }
+    for iz in 0..nz {
+        for ix in 0..nx {
+            enqueue(ix, 0, iz, &mut exterior, &mut q);
+            enqueue(ix, ny - 1, iz, &mut exterior, &mut q);
+        }
+    }
+    for iy in 0..ny {
+        for ix in 0..nx {
+            enqueue(ix, iy, 0, &mut exterior, &mut q);
+            enqueue(ix, iy, nz - 1, &mut exterior, &mut q);
+        }
+    }
+    while let Some(k) = q.pop_front() {
+        let ix = k % nx;
+        let iy = (k / nx) % ny;
+        let iz = k / (nx * ny);
+        let mut try_nb = |nx_: usize, ny_: usize, nz_: usize| {
+            let nk = (nz_ * ny + ny_) * nx + nx_;
+            if !dilated[nk] && !exterior[nk] {
+                exterior[nk] = true;
+                q.push_back(nk);
+            }
+        };
+        if ix > 0 {
+            try_nb(ix - 1, iy, iz);
+        }
+        if ix + 1 < nx {
+            try_nb(ix + 1, iy, iz);
+        }
+        if iy > 0 {
+            try_nb(ix, iy - 1, iz);
+        }
+        if iy + 1 < ny {
+            try_nb(ix, iy + 1, iz);
+        }
+        if iz > 0 {
+            try_nb(ix, iy, iz - 1);
+        }
+        if iz + 1 < nz {
+            try_nb(ix, iy, iz + 1);
+        }
+    }
+
+    // Exact 3D EDT from exterior inward -> erode by r_close to recover exact closed surface
+    let edt_ext = edt_3d(nx, ny, nz, &exterior);
+    let solid: Vec<bool> = exterior.iter().map(|&e| !e).collect();
+    let edt_sol = edt_3d(nx, ny, nz, &solid);
+    let mut sdf = vec![0.0f64; n];
+    for k in 0..n {
+        if exterior[k] {
+            sdf[k] = r_close + edt_sol[k].sqrt() * h;
+        } else {
+            sdf[k] = r_close - edt_ext[k].sqrt() * h;
+        }
+    }
+
+    // Compute per-face normals of `work` for Hermite QEF sharp feature recovery
+    let fnorm: Vec<V3> = (0..work.n_faces()).map(|f| work.face_normal(f)).collect();
+
+    // Surface-net / Dual Contouring vertex per sign-changing cube
+    let (cx_n, cy_n, cz_n) = (nx - 1, ny - 1, nz - 1);
+    let cidx = |ix: usize, iy: usize, iz: usize| -> usize { (iz * cy_n + iy) * cx_n + ix };
+    let mut cube_vert = vec![u32::MAX; cx_n * cy_n * cz_n];
+    let mut positions: Vec<V3> = Vec::new();
+
+    const CUBE_EDGES: [(usize, usize); 12] = [
+        (0, 1), (2, 3), (4, 5), (6, 7), // X
+        (0, 2), (1, 3), (4, 6), (5, 7), // Y
+        (0, 4), (1, 5), (2, 6), (3, 7), // Z
+    ];
+
+    let sdf_grad = |ix: usize, iy: usize, iz: usize| -> V3 {
+        let gx = sdf[idx((ix + 1).min(nx - 1), iy, iz)] - sdf[idx(ix.saturating_sub(1), iy, iz)];
+        let gy = sdf[idx(ix, (iy + 1).min(ny - 1), iz)] - sdf[idx(ix, iy.saturating_sub(1), iz)];
+        let gz = sdf[idx(ix, iy, (iz + 1).min(nz - 1))] - sdf[idx(ix, iy, iz.saturating_sub(1))];
+        normalize([gx, gy, gz])
+    };
+
+    for iz in 0..cz_n {
+        for iy in 0..cy_n {
+            for ix in 0..cx_n {
+                let corners = [
+                    (ix, iy, iz),
+                    (ix + 1, iy, iz),
+                    (ix, iy + 1, iz),
+                    (ix + 1, iy + 1, iz),
+                    (ix, iy, iz + 1),
+                    (ix + 1, iy, iz + 1),
+                    (ix, iy + 1, iz + 1),
+                    (ix + 1, iy + 1, iz + 1),
+                ];
+                let vals: [f64; 8] = corners.map(|(a, b, c)| sdf[idx(a, b, c)]);
+                let any_in = vals.iter().any(|&v| v < 0.0);
+                let any_out = vals.iter().any(|&v| v >= 0.0);
+                if !(any_in && any_out) {
+                    continue;
+                }
+                let cpos = |c: (usize, usize, usize)| -> V3 {
+                    [origin[0] + c.0 as f64 * h, origin[1] + c.1 as f64 * h, origin[2] + c.2 as f64 * h]
+                };
+                let mut mass = [0.0; 3];
+                let mut count = 0.0f64;
+                let mut hermite: Vec<(V3, V3)> = Vec::new();
+                for &(a, b) in &CUBE_EDGES {
+                    let (va, vb) = (vals[a], vals[b]);
+                    if (va < 0.0) == (vb < 0.0) {
+                        continue;
+                    }
+                    let t = (va / (va - vb)).clamp(0.0, 1.0);
+                    let pa = cpos(corners[a]);
+                    let pb = cpos(corners[b]);
+                    let pe = lerp(pa, pb, t);
+                    let g = normalize(lerp(
+                        sdf_grad(corners[a].0, corners[a].1, corners[a].2),
+                        sdf_grad(corners[b].0, corners[b].1, corners[b].2),
+                        t,
+                    ));
+                    // Use sharp work normal + point when edge crossing is right on the real outer surface
+                    let (hp, hn) = if let Some(hit) = work_bvh.closest(pe) {
+                        let wn = fnorm[hit.prim as usize];
+                        if hit.dist2 <= (1.5 * h) * (1.5 * h) && dot(wn, g) > 0.35 {
+                            (hit.point, wn)
+                        } else {
+                            (pe, g)
+                        }
+                    } else {
+                        (pe, g)
+                    };
+                    mass = add(mass, pe);
+                    count += 1.0;
+                    if norm2(hn) > 0.25 {
+                        hermite.push((hp, hn));
+                    }
+                }
+                let mp = scale(mass, 1.0 / count.max(1.0));
+                // Solve regularized Hermite QEF centered at mass point (Ju et al. 2002)
+                let mut ata = [[0.0; 3]; 3];
+                let mut atb = [0.0; 3];
+                for &(hp, hn) in &hermite {
+                    let rhs = dot(hn, sub(hp, mp));
+                    for r in 0..3 {
+                        for c in 0..3 {
+                            ata[r][c] += hn[r] * hn[c];
+                        }
+                        atb[r] += hn[r] * rhs;
+                    }
+                }
+                let reg = 0.04 * hermite.len().max(1) as f64;
+                for (r, row) in ata.iter_mut().enumerate() {
+                    row[r] += reg;
+                }
+                let dp = solve_3x3(ata, atb).unwrap_or([0.0; 3]);
+                let raw_p = add(mp, dp);
+                let lo_c = cpos((ix, iy, iz));
+                let hi_c = cpos((ix + 1, iy + 1, iz + 1));
+                let eps = 0.03 * h;
+                let p = [
+                    raw_p[0].clamp(lo_c[0] + eps, hi_c[0] - eps),
+                    raw_p[1].clamp(lo_c[1] + eps, hi_c[1] - eps),
+                    raw_p[2].clamp(lo_c[2] + eps, hi_c[2] - eps),
+                ];
+                let vid = positions.len() as u32;
+                positions.push(p);
+                cube_vert[cidx(ix, iy, iz)] = vid;
+            }
+        }
+    }
+
+    // Emit quads across every sign-changing interior grid edge, split into 2 consistently oriented triangles
+    let mut triangles: Vec<[u32; 3]> = Vec::new();
+    let mut emit_quad = |q: [u32; 4]| {
+        if q.contains(&u32::MAX) {
+            return;
+        }
+        // Choose flatter diagonal (ties to shorter)
+        let (p0, p1, p2, p3) = (
+            positions[q[0] as usize],
+            positions[q[1] as usize],
+            positions[q[2] as usize],
+            positions[q[3] as usize],
+        );
+        let n0a = normalize(tri_normal_raw(p0, p1, p2));
+        let n0b = normalize(tri_normal_raw(p0, p2, p3));
+        let n1a = normalize(tri_normal_raw(p0, p1, p3));
+        let n1b = normalize(tri_normal_raw(p1, p2, p3));
+        let c0 = dot(n0a, n0b);
+        let c1 = dot(n1a, n1b);
+        let use_d0 = if (c0 - c1).abs() > 1e-3 { c0 > c1 } else { dist2(p0, p2) <= dist2(p1, p3) };
+        if use_d0 {
+            triangles.push([q[0], q[1], q[2]]);
+            triangles.push([q[0], q[2], q[3]]);
+        } else {
+            triangles.push([q[0], q[1], q[3]]);
+            triangles.push([q[1], q[2], q[3]]);
+        }
+    };
+
+    // X-edges: (ix, iy, iz) -> (ix+1, iy, iz)
+    for iz in 1..nz - 1 {
+        for iy in 1..ny - 1 {
+            for ix in 0..nx - 1 {
+                let v0 = sdf[idx(ix, iy, iz)] < 0.0;
+                let v1 = sdf[idx(ix + 1, iy, iz)] < 0.0;
+                if v0 == v1 {
+                    continue;
+                }
+                let c00 = cube_vert[cidx(ix, iy - 1, iz - 1)];
+                let c10 = cube_vert[cidx(ix, iy, iz - 1)];
+                let c11 = cube_vert[cidx(ix, iy, iz)];
+                let c01 = cube_vert[cidx(ix, iy - 1, iz)];
+                if v0 {
+                    emit_quad([c00, c10, c11, c01]);
+                } else {
+                    emit_quad([c00, c01, c11, c10]);
+                }
+            }
+        }
+    }
+    // Y-edges: (ix, iy, iz) -> (ix, iy+1, iz)
+    for iz in 1..nz - 1 {
+        for iy in 0..ny - 1 {
+            for ix in 1..nx - 1 {
+                let v0 = sdf[idx(ix, iy, iz)] < 0.0;
+                let v1 = sdf[idx(ix, iy + 1, iz)] < 0.0;
+                if v0 == v1 {
+                    continue;
+                }
+                let c00 = cube_vert[cidx(ix - 1, iy, iz - 1)];
+                let c01 = cube_vert[cidx(ix - 1, iy, iz)];
+                let c11 = cube_vert[cidx(ix, iy, iz)];
+                let c10 = cube_vert[cidx(ix, iy, iz - 1)];
+                if v0 {
+                    emit_quad([c00, c01, c11, c10]);
+                } else {
+                    emit_quad([c00, c10, c11, c01]);
+                }
+            }
+        }
+    }
+    // Z-edges: (ix, iy, iz) -> (ix, iy, iz+1)
+    for iz in 0..nz - 1 {
+        for iy in 1..ny - 1 {
+            for ix in 1..nx - 1 {
+                let v0 = sdf[idx(ix, iy, iz)] < 0.0;
+                let v1 = sdf[idx(ix, iy, iz + 1)] < 0.0;
+                if v0 == v1 {
+                    continue;
+                }
+                let c00 = cube_vert[cidx(ix - 1, iy - 1, iz)];
+                let c10 = cube_vert[cidx(ix, iy - 1, iz)];
+                let c11 = cube_vert[cidx(ix, iy, iz)];
+                let c01 = cube_vert[cidx(ix - 1, iy, iz)];
+                if v0 {
+                    emit_quad([c00, c10, c11, c01]);
+                } else {
+                    emit_quad([c00, c01, c11, c10]);
+                }
+            }
+        }
+    }
+
+    let mut mesh = TriMesh::new(positions, triangles);
+    // Keep only the largest connected component
+    if mesh.n_faces() > 0 {
+        let et = EdgeTable::build(&mesh.triangles);
+        let (lab, sizes) = face_components(&mesh.triangles, &et, |_| true);
+        if sizes.len() > 1 {
+            let best_c = sizes.iter().enumerate().max_by_key(|(_, &s)| s).map(|(i, _)| i as u32).unwrap_or(0);
+            mesh.triangles = mesh
+                .triangles
+                .into_iter()
+                .enumerate()
+                .filter(|(f, _)| lab[*f] == best_c)
+                .map(|(_, t)| t)
+                .collect();
+            mesh.remove_unreferenced();
+        }
+    }
+    mesh.split_pinch_vertices();
+    mesh
+}
+
+/// Close open boundaries and small handles into a clean closed genus-0 manifold working copy.
+/// Returns `Some(closed_mesh)` if solidification succeeded cleanly.
+pub fn solidify_mesh(work: &TriMesh, work_bvh: &Bvh) -> Option<TriMesh> {
+    let diag = work.bbox_diag();
+    if diag <= 1e-12 || work.n_faces() < 4 {
+        return None;
+    }
+    let h = diag / 128.0;
+    // Try progressively larger closing radii if thin handles survive the first pass
+    for mult in [1.15, 1.55, 2.2, 3.2] {
+        let r_close = mult * h;
+        let m = solidify_once(work, work_bvh, h, r_close);
+        if m.n_faces() < 12 {
+            continue;
+        }
+        let topo = topology_report(&m);
+        if topo.closed_manifold && topo.components == 1 && topo.euler >= 0 {
+            return Some(m);
+        }
+    }
+    // Last fallback: accept best closed manifold pass even if small residual genus
+    let m = solidify_once(work, work_bvh, diag / 72.0, 2.4 * (diag / 72.0));
+    let topo = topology_report(&m);
+    if topo.closed_manifold && m.n_faces() >= 12 {
+        Some(m)
+    } else {
+        None
+    }
+}

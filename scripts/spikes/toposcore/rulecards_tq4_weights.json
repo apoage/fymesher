@@ -1,0 +1,20 @@
+{
+  "schema": "fymesher.rulecard_checklist_weights/1",
+  "lane": "FYM-TQ4",
+  "note": "Weights and saturation scales fixed from the rule cards (docs/research/TOPOLOGY_RULES_v01.md laws 2,3,4,7,8 and the ngon_fill / pole_placement / loop_redirect_terminate kinds) BEFORE any held-out case was scored. Weight 2 = the rule is a law or a hard 'never' of the cards; weight 1 = a practice. No value here was tuned. violation = min(1, measured / scale).",
+  "rules": {
+    "R1_irregular_share":   {"card": "POLE_* / Law 2-3", "weight": 2, "scale": 0.25},
+    "R2_high_valence_doublet": {"card": "POLE_HIGH_VALENCE_SPLIT / Law 4", "weight": 1, "scale": 0.05},
+    "R3_nonquad_share":     {"card": "FILL_* (tri/ngon placement) / DENS_KEEP_QUADS", "weight": 2, "scale": 0.30},
+    "R4_ngon_share":        {"card": "FILL_CYL_CAP_POLAR_WARNING / Law 4", "weight": 1, "scale": 0.02},
+    "R5_quad_squareness":   {"card": "DENS_KEEP_QUADS_SQUARE_SPARSE / Law 8", "weight": 1, "scale": 0.50},
+    "R6_quad_nonplanarity": {"card": "Law 8 (ribbing)", "weight": 1, "scale": 0.10},
+    "R7_poles_on_curvature":{"card": "POLE_CURVATURE_ISOLATION / Law 7", "weight": 1, "scale": 0.50},
+    "R8_open_loop_share":   {"card": "loop_redirect_terminate / JOINT_AXIS_ALIGNMENT", "weight": 2, "scale": 0.60},
+    "R9_doublet_share":     {"card": "TERM_ATOMIC_EDGE_ROTATE_DOUBLET", "weight": 1, "scale": 0.002}
+  },
+  "selection": {
+    "headline": "argmax checklist score over the arms of the frozen v1.2 tq1_abs error band (strict manifold); ties -> lower mean_vis",
+    "secondary": "argmax over all strict-manifold arms (no error band)"
+  }
+}

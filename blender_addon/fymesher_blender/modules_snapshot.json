@@ -1,0 +1,1811 @@
+{
+  "count": 26,
+  "loaders": [
+    {
+      "extensions": [
+        "obj"
+      ],
+      "id": "obj"
+    },
+    {
+      "extensions": [
+        "glb",
+        "gltf"
+      ],
+      "id": "gltf"
+    },
+    {
+      "extensions": [
+        "ply"
+      ],
+      "id": "ply"
+    }
+  ],
+  "modules": [
+    {
+      "bytes_per_tri": 150.0,
+      "catalogue": [
+        "H02"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "analysis.visibility",
+      "inputs": [],
+      "kind": "Analysis",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "64",
+          "doc": "view directions (sphere: even, 2..=4096; cone: 1..=4096)",
+          "name": "dirs",
+          "ty": "usize"
+        },
+        {
+          "default": "20261201",
+          "doc": "deterministic view-set rotation seed",
+          "name": "seed",
+          "ty": "u64"
+        },
+        {
+          "default": "null",
+          "doc": "ray origin offset along normal (> 0; null = 1e-4 x bbox diagonal)",
+          "name": "eps",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "{\"kind\":\"sphere\"}",
+          "doc": "view set: sphere | cone | views (<= 4096)",
+          "name": "views",
+          "ty": "ViewSet"
+        },
+        {
+          "default": "null",
+          "doc": "optional ground plane z height (finite)",
+          "name": "ground_z",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "0.01",
+          "doc": "ground plane tolerance in mesh units (>= 0)",
+          "name": "ground_tol",
+          "ty": "f64"
+        }
+      ],
+      "provides": [
+        "Visibility",
+        "Measures"
+      ],
+      "summary": "Per-face ray-escape visibility score and hidden-area / inner-only-skin share",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Heavy",
+      "determinism": "Exact",
+      "id": "bake.maps",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "null",
+          "doc": "optional external high-poly mesh file path (.obj, .glb, .gltf, .ply)",
+          "name": "high",
+          "ty": "Option<str>"
+        },
+        {
+          "default": "null",
+          "doc": "pinned reference surface ('source' | 'high') used as the high mesh when 'high' is null",
+          "name": "high_ref",
+          "ty": "Option<str>"
+        },
+        {
+          "default": "{...}",
+          "doc": "baker options: maps [normal,height,color], size 256 (16..=16384), tile_size 256, margin_px 4, supersample 2, rays 64, seed 42, normal_y opengl|directx, bit_depth auto|8|16, cage survey|auto|<float>, max_distance, match_by_name, udim, double_sided auto|on|off, backend auto|cpu|gpu",
+          "name": "bake",
+          "ty": "BakeParams"
+        }
+      ],
+      "provides": [],
+      "summary": "High-to-low surface baker (normal, height, color, position, id, ao, bent_normal, thickness, curvature, PBR) onto Main UVs; surface unchanged",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 220.0,
+      "catalogue": [
+        "H01"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "raw-soup",
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "clean.t210",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "1e-6",
+          "doc": "weld grid cell size in mesh units (finite)",
+          "name": "weld",
+          "ty": "f64"
+        },
+        {
+          "default": "8",
+          "doc": "stage-1 rays per face (1..=4096)",
+          "name": "k1",
+          "ty": "usize"
+        },
+        {
+          "default": "56",
+          "doc": "stage-2 rays per face (0..=4096)",
+          "name": "k2",
+          "ty": "usize"
+        },
+        {
+          "default": "2e-4",
+          "doc": "ray origin offset along face normal (> 0, finite)",
+          "name": "eps",
+          "ty": "f64"
+        },
+        {
+          "default": "1",
+          "doc": "minimum escaping rays to count as seen (0..=1; 0 = keep all non-degenerate faces)",
+          "name": "min_escapes",
+          "ty": "usize"
+        },
+        {
+          "default": "20261201",
+          "doc": "deterministic ray seed",
+          "name": "seed",
+          "ty": "u64"
+        },
+        {
+          "default": "true",
+          "doc": "drop small / non-positive-volume components",
+          "name": "strip",
+          "ty": "bool"
+        },
+        {
+          "default": "64",
+          "doc": "confetti face-count threshold",
+          "name": "strip_max_tris",
+          "ty": "usize"
+        },
+        {
+          "default": "192",
+          "doc": "repair stage-3 rays per face (0..=4096)",
+          "name": "k3",
+          "ty": "usize"
+        },
+        {
+          "default": "6",
+          "doc": "k3 repair passes (0..=1000)",
+          "name": "k3_rounds",
+          "ty": "usize"
+        },
+        {
+          "default": "32",
+          "doc": "partner repair passes (0..=1000)",
+          "name": "partner_rounds",
+          "ty": "usize"
+        },
+        {
+          "default": "true",
+          "doc": "seal open boundary loops",
+          "name": "seal",
+          "ty": "bool"
+        },
+        {
+          "default": "160",
+          "doc": "maximum loop edges for direct Liepa DP (0..=512)",
+          "name": "seal_dp_max",
+          "ty": "usize"
+        },
+        {
+          "default": "24",
+          "doc": "candidate projection directions for big loops (0..=4096)",
+          "name": "seal_big_dirs",
+          "ty": "usize"
+        },
+        {
+          "default": "4",
+          "doc": "clean passes over the mesh (0..=1000)",
+          "name": "passes",
+          "ty": "usize"
+        }
+      ],
+      "provides": [],
+      "summary": "T210 shell clean: weld, ray-escape visibility drop, strip, repairs, manifold fix and hole seal",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 80.0,
+      "catalogue": [
+        "H02",
+        "S01"
+      ],
+      "classes": [
+        "mixed-assembly",
+        "raw-soup",
+        "any"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "cull.crumbs",
+      "inputs": [
+        {
+          "kind": "Visibility",
+          "name": "vis",
+          "required": true,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "50000",
+          "doc": "target triangle budget (1..=1e7)",
+          "name": "target_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "6",
+          "doc": "tetra-class minimum triangle floor per surviving component (1..=10000)",
+          "name": "min_component_tris",
+          "ty": "usize"
+        },
+        {
+          "default": "0.75",
+          "doc": "diagonal floor as a multiple of L_target = sqrt(4*A_vis/(sqrt(3)*target_faces)) (0..=1e6; 0 = off)",
+          "name": "min_diag_edges",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "optional screen-pixel diagonal floor d/D < min_px/screen_px (0..=1e6; 0 = off)",
+          "name": "min_px",
+          "ty": "f64"
+        },
+        {
+          "default": "512.0",
+          "doc": "reference viewport height in pixels for min_px (> 0, <= 1e6)",
+          "name": "screen_px",
+          "ty": "f64"
+        },
+        {
+          "default": "0.05",
+          "doc": "per-face visibility score threshold for visible area (0..=1; 0 = score > 0)",
+          "name": "face_vis_threshold",
+          "ty": "f64"
+        },
+        {
+          "default": "1",
+          "doc": "number of most-visible components always protected from culling (1..=1024)",
+          "name": "keep_largest",
+          "ty": "usize"
+        }
+      ],
+      "provides": [
+        "Visibility"
+      ],
+      "summary": "Drop sub-scale / sub-budget island components tied to target_faces, protecting the largest k",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 80.0,
+      "catalogue": [
+        "H02"
+      ],
+      "classes": [
+        "mixed-assembly",
+        "double-shell-generated",
+        "any"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "cull.hidden_components",
+      "inputs": [
+        {
+          "kind": "Visibility",
+          "name": "vis",
+          "required": true,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "0.15",
+          "doc": "drop non-protected components with visible area share < threshold (0..=1; 0 = off)",
+          "name": "min_vis_area_share",
+          "ty": "f64"
+        },
+        {
+          "default": "0.05",
+          "doc": "per-face visibility score threshold to count as visible (0..=1; 0 = score > 0)",
+          "name": "face_vis_threshold",
+          "ty": "f64"
+        },
+        {
+          "default": "1",
+          "doc": "number of most-visible components always protected from culling (1..=1024)",
+          "name": "keep_largest",
+          "ty": "usize"
+        }
+      ],
+      "provides": [
+        "Visibility"
+      ],
+      "summary": "Drop edge-connected components whose visible area share falls below a threshold",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 225.0,
+      "catalogue": [
+        "S01"
+      ],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "decimate.qem",
+      "inputs": [
+        {
+          "kind": "Features",
+          "name": "creases",
+          "required": false,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "50000",
+          "doc": "target triangle count (>= 1)",
+          "name": "target_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "crease_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "100.0",
+          "doc": "crease / boundary plane weight (finite)",
+          "name": "crease_weight",
+          "ty": "f64"
+        },
+        {
+          "default": "60.0",
+          "doc": "maximum face-normal turn per collapse (0..=180)",
+          "name": "max_normal_turn_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "short-edge priority threshold in mesh units (>= 0)",
+          "name": "min_edge",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "minimum post-collapse triangle angle in degrees (0..=180)",
+          "name": "min_angle_deg",
+          "ty": "f64"
+        }
+      ],
+      "provides": [],
+      "summary": "Pinch-vertex split + crease-aware Garland-Heckbert QEM triangle decimation",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 240.0,
+      "catalogue": [
+        "S01",
+        "S13"
+      ],
+      "classes": [
+        "mixed-assembly",
+        "double-shell-generated",
+        "any"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "decimate.qem_multipart",
+      "inputs": [
+        {
+          "kind": "Visibility",
+          "name": "vis",
+          "required": true,
+          "scope": "main"
+        },
+        {
+          "kind": "Features",
+          "name": "creases",
+          "required": false,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "50000",
+          "doc": "target triangle budget (1..=1e7)",
+          "name": "target_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "6",
+          "doc": "tetra-class minimum triangle floor per surviving component (1..=10000)",
+          "name": "min_component_tris",
+          "ty": "usize"
+        },
+        {
+          "default": "1",
+          "doc": "most-visible components protected from floor retirement (1..=1024)",
+          "name": "keep_largest",
+          "ty": "usize"
+        },
+        {
+          "default": "0.05",
+          "doc": "per-face visibility score threshold for visible-area budget weights (0..=1)",
+          "name": "face_vis_threshold",
+          "ty": "f64"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "crease_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "100.0",
+          "doc": "crease / boundary plane weight (finite, >= 0)",
+          "name": "crease_weight",
+          "ty": "f64"
+        },
+        {
+          "default": "60.0",
+          "doc": "maximum face-normal turn per collapse in strict pass 1 (0..=180)",
+          "name": "max_normal_turn_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "short-edge priority threshold in mesh units (>= 0)",
+          "name": "min_edge",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "minimum post-collapse triangle angle in strict pass 1 (0..=180)",
+          "name": "min_angle_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.125",
+          "doc": "quadric weight floor for occluded faces (1e-6..=1.0)",
+          "name": "w_floor",
+          "ty": "f64"
+        },
+        {
+          "default": "0.02",
+          "doc": "visibility score at or below which weight is w_floor ([0, 1), < vis_high)",
+          "name": "vis_low",
+          "ty": "f64"
+        },
+        {
+          "default": "0.25",
+          "doc": "visibility score at or above which weight is 1.0 ((0, 1], > vis_low)",
+          "name": "vis_high",
+          "ty": "f64"
+        },
+        {
+          "default": "true",
+          "doc": "enable staged stall recovery on components where strict pass 1 stalls above budget",
+          "name": "stall_recovery",
+          "ty": "bool"
+        },
+        {
+          "default": "89.0",
+          "doc": "maximum face-normal turn in stall-recovery passes 2-3 (0..=180)",
+          "name": "stall_max_normal_turn_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "true",
+          "doc": "allow Garland-Heckbert topology-simplifying contraction in stall-recovery pass 3+",
+          "name": "stall_allow_topology_change",
+          "ty": "bool"
+        },
+        {
+          "default": "none",
+          "doc": "FYM-MP1: replace a small visible part by its convex hull / oriented box (none = off: every part keeps its floor)",
+          "name": "part_fallback",
+          "ty": "none|hull|box"
+        },
+        {
+          "default": "24",
+          "doc": "FYM-MP1: a part whose visible-area budget share is below this many triangles is small (1..=10000)",
+          "name": "small_part_tris",
+          "ty": "usize"
+        },
+        {
+          "default": "0.0",
+          "doc": "FYM-MP1: a small part whose bbox diagonal is below this many pixels at 512 px is dropped (>= 0, 0 = off)",
+          "name": "part_min_px",
+          "ty": "f64"
+        },
+        {
+          "default": "0.5",
+          "doc": "FYM-MP1: at most this share of target_faces goes to hull / box stand-ins; the rest of the small parts are dropped (0..=1)",
+          "name": "proxy_budget_share",
+          "ty": "f64"
+        },
+        {
+          "default": "12",
+          "doc": "FYM-MP1: a hull with more faces than this becomes the 12-triangle box (12..=1000)",
+          "name": "proxy_max_tris",
+          "ty": "usize"
+        },
+        {
+          "default": "0.0",
+          "doc": "FYM-MP1: weld vertices of different parts within this share of the bbox diagonal first (0..=0.01, 0 = off)",
+          "name": "merge_tol_rel",
+          "ty": "f64"
+        }
+      ],
+      "provides": [],
+      "summary": "Per-component visible-area budgeted vis-QEM with per-reason refusal report and staged stall recovery",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 230.0,
+      "catalogue": [
+        "S01",
+        "S13"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "mixed-assembly",
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "decimate.qem_vis",
+      "inputs": [
+        {
+          "kind": "Visibility",
+          "name": "vis",
+          "required": true,
+          "scope": "main"
+        },
+        {
+          "kind": "Features",
+          "name": "creases",
+          "required": false,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "50000",
+          "doc": "target triangle count (>= 1)",
+          "name": "target_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "crease_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "100.0",
+          "doc": "crease / boundary plane weight (finite, >= 0)",
+          "name": "crease_weight",
+          "ty": "f64"
+        },
+        {
+          "default": "60.0",
+          "doc": "maximum face-normal turn per collapse (0..=180)",
+          "name": "max_normal_turn_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "short-edge priority threshold in mesh units (>= 0)",
+          "name": "min_edge",
+          "ty": "f64"
+        },
+        {
+          "default": "0.0",
+          "doc": "minimum post-collapse triangle angle in degrees (0..=180)",
+          "name": "min_angle_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.125",
+          "doc": "quadric weight floor for occluded faces (1e-6..=1.0)",
+          "name": "w_floor",
+          "ty": "f64"
+        },
+        {
+          "default": "0.02",
+          "doc": "visibility score at or below which weight is w_floor ([0, 1), < vis_high)",
+          "name": "vis_low",
+          "ty": "f64"
+        },
+        {
+          "default": "0.25",
+          "doc": "visibility score at or above which weight is 1.0 ((0, 1], > vis_low)",
+          "name": "vis_high",
+          "ty": "f64"
+        }
+      ],
+      "provides": [],
+      "summary": "Visibility-weighted crease-aware Garland-Heckbert QEM triangle decimation",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 240.0,
+      "catalogue": [
+        "S01"
+      ],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "decimate.work",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "16000",
+          "doc": "target triangle count (>= 1)",
+          "name": "target_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "\"chains\"",
+          "doc": "crease selection: dihedral | chains | none",
+          "name": "creases",
+          "ty": "str"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "crease_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.5",
+          "doc": "crease constraint-plane weight (finite)",
+          "name": "crease_weight",
+          "ty": "f64"
+        },
+        {
+          "default": "0.5",
+          "doc": "short-edge priority / target edge (>= 0)",
+          "name": "min_edge_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "1.0",
+          "doc": "minimum triangle angle in degrees (0..=180)",
+          "name": "min_angle_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "2",
+          "doc": "feature-junction cluster hops (0..=1000)",
+          "name": "cluster_hops",
+          "ty": "usize"
+        },
+        {
+          "default": "8",
+          "doc": "band-thinning rounds (0..=1000)",
+          "name": "thin_chains",
+          "ty": "usize"
+        },
+        {
+          "default": "true",
+          "doc": "run defect fairing on the decimated working copy",
+          "name": "fair",
+          "ty": "bool"
+        },
+        {
+          "default": "true",
+          "doc": "flip folded edges open before fairing",
+          "name": "fold_flips",
+          "ty": "bool"
+        },
+        {
+          "default": "4",
+          "doc": "drop components with at most this many faces (0 = off)",
+          "name": "confetti_faces",
+          "ty": "usize"
+        }
+      ],
+      "provides": [],
+      "summary": "S1b working copy: pinch split, feature-chain QEM decimation and fold/cone defect fairing",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 56.0,
+      "catalogue": [
+        "F01"
+      ],
+      "classes": [
+        "cad-sharp-features",
+        "planar-hard-surface",
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "features.dihedral",
+      "inputs": [],
+      "kind": "Analysis",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle threshold in degrees (0..=180)",
+          "name": "angle_deg",
+          "ty": "f64"
+        }
+      ],
+      "provides": [
+        "Features"
+      ],
+      "summary": "Single-edge dihedral angle crease + boundary + non-manifold feature detector",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [
+        "F02"
+      ],
+      "classes": [
+        "cad-sharp-features",
+        "planar-hard-surface",
+        "any"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "features.voting",
+      "inputs": [],
+      "kind": "Analysis",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "35.0",
+          "doc": "seed threshold in degrees (0..=180)",
+          "name": "angle_hi",
+          "ty": "f64"
+        },
+        {
+          "default": "20.0",
+          "doc": "hysteresis continuation threshold in degrees (0..=180)",
+          "name": "angle_lo",
+          "ty": "f64"
+        },
+        {
+          "default": "2",
+          "doc": "vertex neighbourhood rings per edge (0..=32)",
+          "name": "rings",
+          "ty": "usize"
+        },
+        {
+          "default": "0.02",
+          "doc": "minimum chain length / bbox diagonal (>= 0)",
+          "name": "min_chain_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "true",
+          "doc": "non-maximum suppression across crease bands",
+          "name": "nms",
+          "ty": "bool"
+        },
+        {
+          "default": "0.01",
+          "doc": "gap-bridging distance / bbox diagonal (>= 0)",
+          "name": "bridge_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "20.0",
+          "doc": "minimum strength along bridged gaps in degrees (0..=180)",
+          "name": "bridge_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "0.01",
+          "doc": "spur-pruning length / bbox diagonal (>= 0)",
+          "name": "spur_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "true",
+          "doc": "maximum crease strength over scales 0..=rings",
+          "name": "multiscale",
+          "ty": "bool"
+        },
+        {
+          "default": "3",
+          "doc": "minimum edge count per feature chain",
+          "name": "min_chain_edges",
+          "ty": "usize"
+        },
+        {
+          "default": "null",
+          "doc": "optional guide strokes / forced feature lines",
+          "name": "guides",
+          "ty": "Option<Guides>"
+        }
+      ],
+      "provides": [
+        "Features"
+      ],
+      "summary": "Multi-ring normal voting + NMS + hysteresis + gap bridging feature detector",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 210.0,
+      "catalogue": [
+        "Q06"
+      ],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "field.cross",
+      "inputs": [],
+      "kind": "Analysis",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "null",
+          "doc": "optional pinch-split + QEM face cap before solving",
+          "name": "predecimate",
+          "ty": "Option<usize>"
+        },
+        {
+          "default": "\"voting\"",
+          "doc": "feature detector: voting | dihedral | none",
+          "name": "features",
+          "ty": "str"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "feature_angle",
+          "ty": "f64"
+        },
+        {
+          "default": "8",
+          "doc": "band-thinning rounds (0..=1000)",
+          "name": "thin_bands",
+          "ty": "usize"
+        },
+        {
+          "default": "3",
+          "doc": "minimum edges per thinned feature component",
+          "name": "thin_min_edges",
+          "ty": "usize"
+        },
+        {
+          "default": "0.0",
+          "doc": "parallel-chain suppression radius in mean edges (>= 0)",
+          "name": "parallel_nms",
+          "ty": "f64"
+        },
+        {
+          "default": "{...}",
+          "doc": "voting feature detector parameters (rings <= 32)",
+          "name": "feature_params",
+          "ty": "VotingParams"
+        },
+        {
+          "default": "{...}",
+          "doc": "4-RoSy cross-field solver parameters",
+          "name": "params",
+          "ty": "FieldParams"
+        },
+        {
+          "default": "null",
+          "doc": "optional guides path string or inline Guides object",
+          "name": "guides",
+          "ty": "Option<Guides|str>"
+        },
+        {
+          "default": "false",
+          "doc": "declare an optional AnalysisKind::Guides input slot (lane L6c)",
+          "name": "use_guides_slot",
+          "ty": "bool"
+        }
+      ],
+      "provides": [
+        "CrossField"
+      ],
+      "summary": "Sharp-feature chain + band thinning + parallel NMS + Knoppel 4-RoSy cross-field solve",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "metric.dist",
+      "inputs": [],
+      "kind": "Metric",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "200000",
+          "doc": "area samples per surface (1..=50000000)",
+          "name": "samples",
+          "ty": "usize"
+        },
+        {
+          "default": "null",
+          "doc": "optional {scale, offset} frame transform for candidate",
+          "name": "cand_frame",
+          "ty": "Option<BenchFrame>"
+        }
+      ],
+      "provides": [],
+      "summary": "Dense two-way surface distance (Hausdorff, mean, p99, RMS)",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "metric.guide_check",
+      "inputs": [],
+      "kind": "Metric",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "{\"version\":1,...}",
+          "doc": "guide specification (version 1)",
+          "name": "guides",
+          "ty": "Guides"
+        },
+        {
+          "default": "null",
+          "doc": "LOD0 quad edge (1e-4..=1e6 x surface bbox diagonal; null = 0.05 x diag)",
+          "name": "s0",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "{...}",
+          "doc": "guide-check tolerance and resampling options",
+          "name": "guide_params",
+          "ty": "GuideParams"
+        },
+        {
+          "default": "[]",
+          "doc": "released loop ids excluded from exact-loop requirement",
+          "name": "released",
+          "ty": "Vec<String>"
+        },
+        {
+          "default": "null",
+          "doc": "false skips symmetry check when gate did not apply",
+          "name": "symmetry_applied",
+          "ty": "Option<bool>"
+        }
+      ],
+      "provides": [],
+      "summary": "Check an output mesh against guide loops, strokes, poles and mirror symmetry",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 48.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "metric.info",
+      "inputs": [],
+      "kind": "Metric",
+      "licence": "Permissive",
+      "params": [],
+      "provides": [],
+      "summary": "Topology report, triangle quality metrics, surface area and bounding-box diagonal",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "metric.mirror_asym",
+      "inputs": [],
+      "kind": "Metric",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "\"x\"",
+          "doc": "plane axis: x | y | z",
+          "name": "axis",
+          "ty": "str"
+        },
+        {
+          "default": "0.0",
+          "doc": "plane offset along axis (finite)",
+          "name": "offset",
+          "ty": "f64"
+        },
+        {
+          "default": "200000",
+          "doc": "area samples per surface (1..=50000000)",
+          "name": "samples",
+          "ty": "usize"
+        }
+      ],
+      "provides": [],
+      "summary": "Dense two-way mirror asymmetry distance of a surface across a plane",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 96.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "metric.quality",
+      "inputs": [],
+      "kind": "Metric",
+      "licence": "Permissive",
+      "params": [],
+      "provides": [],
+      "summary": "Two-mesh Hausdorff / mean distance plus candidate triangle quality (fymesher score)",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 320.0,
+      "catalogue": [
+        "Q01",
+        "Q02",
+        "S15",
+        "V01"
+      ],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Heavy",
+      "determinism": "Exact",
+      "id": "quad.route_a",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "[400]",
+          "doc": "triangle budgets per LOD (1..=16 entries, each >= 1)",
+          "name": "budgets",
+          "ty": "Vec<usize>"
+        },
+        {
+          "default": "\"quad-dominant\"",
+          "doc": "output polygon mode: quad | quad-dominant",
+          "name": "mode",
+          "ty": "QuadMode"
+        },
+        {
+          "default": "200000",
+          "doc": "initial QEM face target before working copy",
+          "name": "predecimate",
+          "ty": "usize"
+        },
+        {
+          "default": "16000",
+          "doc": "minimum working-copy face target",
+          "name": "work_faces_min",
+          "ty": "usize"
+        },
+        {
+          "default": "8.0",
+          "doc": "working-copy faces per LOD0 budget triangle (>= 0)",
+          "name": "work_faces_per_budget",
+          "ty": "f64"
+        },
+        {
+          "default": "\"s1b\"",
+          "doc": "working-copy mode: s1b | qem | as_is",
+          "name": "work_mode",
+          "ty": "str"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "feature_angle",
+          "ty": "f64"
+        },
+        {
+          "default": "8",
+          "doc": "feature band-thinning rounds (0..=1000)",
+          "name": "thin_rounds",
+          "ty": "usize"
+        },
+        {
+          "default": "3",
+          "doc": "quad cleanup tangential relaxation passes (0..=1000)",
+          "name": "relax_iters",
+          "ty": "usize"
+        },
+        {
+          "default": "true",
+          "doc": "Hoppe sparse refit of each LOD to the HIGH",
+          "name": "refit_enabled",
+          "ty": "bool"
+        },
+        {
+          "default": "\"greedy\"",
+          "doc": "downstream integer solver: greedy (default, byte-identical legacy) | flow (balanced max-flow + flip fix + Eq. 9 Cholesky + pure-quad cleanup)",
+          "name": "integer_solver",
+          "ty": "IntegerSolver"
+        },
+        {
+          "default": "{...}",
+          "doc": "parameters for integer_solver=\"flow\" (seed, max_cap_steps 1..=64, max_subdiv_steps 0..=64, flip_fix_iters 0..=1000, pos_solve_fixed, pos_solve_dynamic, pos_anchor_weight (0,1e6], fill_holes, max_hole_edges 0..=64, valence_cleanup, valence_iters 0..=1000, target_subdiv_rel 0..=10, allow_component_split: keep a flow extraction that splits a connected input into more components; default false = bridge pinch-split necks with a manifold 4-quad collar and fall back to greedy if a split remains)",
+          "name": "flow",
+          "ty": "FlowParams"
+        },
+        {
+          "default": "null",
+          "doc": "optional guides path string or inline Guides object",
+          "name": "guides",
+          "ty": "Option<Guides|str>"
+        },
+        {
+          "default": "false",
+          "doc": "declare an optional AnalysisKind::Guides input slot (lane L6c)",
+          "name": "use_guides_slot",
+          "ty": "bool"
+        },
+        {
+          "default": "null",
+          "doc": "optional external working-copy mesh file path (legacy --work)",
+          "name": "work_mesh",
+          "ty": "Option<str>"
+        },
+        {
+          "default": "false",
+          "doc": "read pinned reference surface 'work' as the working copy",
+          "name": "use_work_ref",
+          "ty": "bool"
+        },
+        {
+          "default": "null",
+          "doc": "pinned reference surface ('source' | 'high') used as Hoppe refit HIGH target",
+          "name": "high_ref",
+          "ty": "Option<str>"
+        },
+        {
+          "default": "false",
+          "doc": "consume upstream AnalysisKind::CrossField (+ optional Features) from Main",
+          "name": "use_field_slot",
+          "ty": "bool"
+        }
+      ],
+      "provides": [],
+      "summary": "Route-A multi-LOD quad remesher: working copy, 4-RoSy field, IM position field, flow, extraction and Hoppe refit",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 260.0,
+      "catalogue": [
+        "J07"
+      ],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Heavy",
+      "determinism": "Exact",
+      "id": "remesh.tri",
+      "inputs": [
+        {
+          "kind": "Features",
+          "name": "features",
+          "required": false,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "null",
+          "doc": "target edge length in mesh units (> 0, finite)",
+          "name": "target_edge",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "null",
+          "doc": "target face budget (>= 1, <= max(1e7, input faces))",
+          "name": "target_faces",
+          "ty": "Option<usize>"
+        },
+        {
+          "default": "null",
+          "doc": "target edge / bbox diagonal (> 0; null = 0.01 when no target set)",
+          "name": "target_rel",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "10",
+          "doc": "isotropic remesh passes (0..=1000)",
+          "name": "iterations",
+          "ty": "usize"
+        },
+        {
+          "default": "35.0",
+          "doc": "dihedral crease angle in degrees (0..=180)",
+          "name": "feature_angle",
+          "ty": "f64"
+        },
+        {
+          "default": "\"voting\"",
+          "doc": "internal feature detector: voting | dihedral",
+          "name": "features",
+          "ty": "str"
+        },
+        {
+          "default": "null",
+          "doc": "QEM pre-decimation face cap (0 = off; null = auto with target_faces)",
+          "name": "predecimate",
+          "ty": "Option<usize>"
+        },
+        {
+          "default": "3",
+          "doc": "maximum extra remesh runs in budget loop (0..=1000)",
+          "name": "budget_iterations",
+          "ty": "usize"
+        },
+        {
+          "default": "null",
+          "doc": "optional guides path string or inline Guides object",
+          "name": "guides",
+          "ty": "Option<Guides|str>"
+        },
+        {
+          "default": "false",
+          "doc": "declare an optional AnalysisKind::Guides input slot (lane L6c)",
+          "name": "use_guides_slot",
+          "ty": "bool"
+        },
+        {
+          "default": "false",
+          "doc": "enable guarded Botsch-Kobbelt remeshing and bracketed budget controller",
+          "name": "guarded",
+          "ty": "bool"
+        },
+        {
+          "default": "null",
+          "doc": "tangential relaxation weight in 0..=1 (null = 1.0 legacy, 0.5 guarded)",
+          "name": "smoothing",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "null",
+          "doc": "max per-face normal turn in degrees in 0..=180 (null = 60.0 guarded)",
+          "name": "max_normal_turn_deg",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "0.0",
+          "doc": "minimum triangle angle guard in degrees (0..=60) in guarded mode",
+          "name": "min_angle_deg",
+          "ty": "f64"
+        },
+        {
+          "default": "false",
+          "doc": "repair non-manifold / inconsistent / degenerate inputs via clean::repair_manifold instead of refusing",
+          "name": "repair_input",
+          "ty": "bool"
+        },
+        {
+          "default": "false",
+          "doc": "run final guarded QEM trim + polish if budget loop still exceeds 1.05 * target_faces",
+          "name": "qem_trim",
+          "ty": "bool"
+        }
+      ],
+      "provides": [],
+      "summary": "Feature-preserving Botsch-Kobbelt isotropic triangle remesh with pre-decimation and budget loop",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 400.0,
+      "catalogue": [
+        "RP3"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "raw-soup"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "skin.outer",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "true",
+          "doc": "cut and merge closed parts whose surfaces cross",
+          "name": "cut",
+          "ty": "bool"
+        },
+        {
+          "default": "true",
+          "doc": "drop closed parts fully inside another closed part",
+          "name": "drop_buried",
+          "ty": "bool"
+        },
+        {
+          "default": "4096",
+          "doc": "closed parts that take part, largest volume first (1..=100000)",
+          "name": "max_components",
+          "ty": "usize"
+        }
+      ],
+      "provides": [],
+      "summary": "One closed outer skin of closed interpenetrating parts: exact cuts + winding-number classification (union); buried parts removed; open sheets untouched",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 300.0,
+      "catalogue": [
+        "RP3"
+      ],
+      "classes": [
+        "double-shell-generated"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "skin.self_shell",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "0.01",
+          "doc": "a hidden thin region goes only when it holds at least this share of its component's area (0..=1)",
+          "name": "min_region_share",
+          "ty": "f64"
+        },
+        {
+          "default": "0.1",
+          "doc": "rim loops pair when their mean nearest-vertex distance is at most this x the component's bbox diagonal (0..=0.5)",
+          "name": "max_bridge_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "64",
+          "doc": "more rim loops per component than this: refused (2..=10000)",
+          "name": "max_loops",
+          "ty": "usize"
+        }
+      ],
+      "provides": [],
+      "summary": "Remove the hidden inner layer of a self offset shell (thin self layer AND hidden) and bridge the rim loops; components it cannot close stay unchanged",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 48.0,
+      "catalogue": [
+        "H02"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "mixed-assembly",
+        "raw-soup",
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "topo.drop_hidden",
+      "inputs": [
+        {
+          "kind": "Visibility",
+          "name": "vis",
+          "required": true,
+          "scope": "main"
+        }
+      ],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "0.0",
+          "doc": "drop faces with visibility score <= threshold (0.0..=1.0)",
+          "name": "threshold",
+          "ty": "f64"
+        },
+        {
+          "default": "false",
+          "doc": "also drop faces seen only from behind (inner > 0, outer == 0)",
+          "name": "drop_inner_only",
+          "ty": "bool"
+        },
+        {
+          "default": "0",
+          "doc": "drop surviving edge-connected components smaller than this (0 = off)",
+          "name": "min_component_faces",
+          "ty": "usize"
+        },
+        {
+          "default": "false",
+          "doc": "the output is open on purpose (card / shell strip): labels the run so the watertight post-condition does not fail it",
+          "name": "open_by_design",
+          "ty": "bool"
+        }
+      ],
+      "provides": [],
+      "summary": "Drop faces with visibility score <= threshold (and optional tiny disconnected fragments)",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 16.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "topo.split_pinch",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [],
+      "provides": [],
+      "summary": "Split pinch vertices (multiple face fans sharing one vertex) in place",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 600.0,
+      "catalogue": [],
+      "classes": [
+        "any"
+      ],
+      "connectivity": "Preserving",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "uv.unwrap",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "0",
+          "doc": "target UV set: 0 = TEXCOORD_0 (replaced), 1..=3 (needs every lower set)",
+          "name": "set",
+          "ty": "usize"
+        },
+        {
+          "default": "{}",
+          "doc": "unwrapper: texture_size 1024 (16..=16384), margin_px 4 (0..=64), max_stretch 1.1 (split above this Sander L2), max_stretch_linf 1.1 (split above this worst-triangle stretch, 0 = off), merge_stretch 1.02, max_charts 0 (soft cap, 0 = off), arap_iters 12, merge_passes 12, seg {max_cost, *_weight, seam_deg, max_normal_deg, max_chart_area}, border {reroute true, on_segments, on_final, band_rings 3, feature_weight 1, passes 2, merge_straightness_weight 0}, pack {rotations 4, order_by_height false}",
+          "name": "uv",
+          "ty": "UvParams"
+        }
+      ],
+      "provides": [],
+      "summary": "Automatic UV unwrap: charts, LSCM + ARAP, bitmap packing; 0 flipped / 0 overlapping UV triangles (surface unchanged)",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 210.0,
+      "catalogue": [
+        "H04",
+        "J01"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "raw-soup",
+        "mixed-assembly",
+        "any"
+      ],
+      "connectivity": "SurfaceOnly",
+      "cost": "Heavy",
+      "determinism": "Exact",
+      "id": "voxel.remesh",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "null",
+          "doc": "base face target before oversample (4..=1e7; null = 5000)",
+          "name": "target_faces",
+          "ty": "Option<usize>"
+        },
+        {
+          "default": "1.0",
+          "doc": "multiplier on target_faces for surface-nets resolution (0.1..=64.0)",
+          "name": "oversample",
+          "ty": "f64"
+        },
+        {
+          "default": "null",
+          "doc": "explicit voxel cell size in mesh units (> 0)",
+          "name": "cell",
+          "ty": "Option<f64>"
+        },
+        {
+          "default": "false",
+          "doc": "enable QEF sharp-feature placement before projection",
+          "name": "sharp",
+          "ty": "bool"
+        },
+        {
+          "default": "true",
+          "doc": "project vertices onto visible input surface",
+          "name": "project",
+          "ty": "bool"
+        },
+        {
+          "default": "1.5",
+          "doc": "maximum projection distance in cells (>= 0)",
+          "name": "project_max_cells",
+          "ty": "f64"
+        },
+        {
+          "default": "0.3",
+          "doc": "minimum normal cosine for projection (-1.0..=1.0)",
+          "name": "project_normal_min",
+          "ty": "f64"
+        },
+        {
+          "default": "2",
+          "doc": "guarded projection passes (0..=1000)",
+          "name": "project_rounds",
+          "ty": "usize"
+        },
+        {
+          "default": "true",
+          "doc": "fill enclosed cavities and inner shells",
+          "name": "fill_cavities",
+          "ty": "bool"
+        },
+        {
+          "default": "false",
+          "doc": "the input is a solid body: close the hollow of a shell thinner than a cell (needs fill_cavities)",
+          "name": "solid",
+          "ty": "bool"
+        },
+        {
+          "default": "true",
+          "doc": "restrict distance/projection to visible input faces",
+          "name": "visibility",
+          "ty": "bool"
+        },
+        {
+          "default": "16",
+          "doc": "visibility directions (even, 2..=4096)",
+          "name": "vis_dirs",
+          "ty": "usize"
+        },
+        {
+          "default": "0.0025",
+          "doc": "minimum cell / longest box side (1e-4..=0.5)",
+          "name": "min_cell_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "0.02",
+          "doc": "maximum cell / longest box side (min_cell_rel..=0.5)",
+          "name": "max_cell_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "2.0",
+          "doc": "narrow-band distance clamp in cells (1.0..=16.0)",
+          "name": "band",
+          "ty": "f64"
+        }
+      ],
+      "provides": [],
+      "summary": "Outer-shell surface-nets voxel remesh with cavity fill, guarded projection and optional QEF sharp",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    },
+    {
+      "bytes_per_tri": 160.0,
+      "catalogue": [
+        "RP3"
+      ],
+      "classes": [
+        "double-shell-generated",
+        "raw-soup"
+      ],
+      "connectivity": "Neighbourhood",
+      "cost": "Light",
+      "determinism": "Exact",
+      "id": "weld.components",
+      "inputs": [],
+      "kind": "Transform",
+      "licence": "Permissive",
+      "params": [
+        {
+          "default": "0.5",
+          "doc": "weld tolerance as a share of the shortest boundary edge at the vertex (0..=2)",
+          "name": "edge_ratio",
+          "ty": "f64"
+        },
+        {
+          "default": "0.01",
+          "doc": "cap of a snap distance as a share of the bbox diagonal (0..=0.1)",
+          "name": "max_gap_rel",
+          "ty": "f64"
+        },
+        {
+          "default": "4",
+          "doc": "zip rounds; stops early when a round changes nothing (1..=64)",
+          "name": "rounds",
+          "ty": "usize"
+        },
+        {
+          "default": "true",
+          "doc": "split boundary edges at T-junctions before welding",
+          "name": "t_split",
+          "ty": "bool"
+        },
+        {
+          "default": "true",
+          "doc": "Turk-Levoy clip first: peel the overlap band of a patch lying just behind another patch (FYM-GM1b)",
+          "name": "clip",
+          "ty": "bool"
+        }
+      ],
+      "provides": [],
+      "summary": "Zip coincident / near borders of split patches (Turk-Levoy 1994 zippering: snap + T-junction split); only boundary vertices move",
+      "timeout_s": null,
+      "version": 1,
+      "weights": null
+    }
+  ],
+  "writers": [
+    {
+      "extensions": [
+        "obj"
+      ],
+      "id": "obj"
+    },
+    {
+      "extensions": [
+        "glb"
+      ],
+      "id": "glb"
+    },
+    {
+      "extensions": [
+        "glb"
+      ],
+      "id": "glb.visibility"
+    },
+    {
+      "extensions": [],
+      "id": "quad.lod_dir"
+    },
+    {
+      "extensions": [],
+      "id": "bake.dir"
+    }
+  ]
+}

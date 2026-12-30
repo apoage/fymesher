@@ -1,0 +1,45 @@
+{
+  "recipe": 1,
+  "id": "spec-r03-screen-size-ladder-from-lod0",
+  "doc": "[R03] Screen-size ladder (600/300/100 px, each LOD reduced from LOD0): decimate.qem -> metric.dist. Missing: screen-px deviation stop condition (diam/px) in decimate.qem.",
+  "budget": {
+    "tris": 5000,
+    "screen": {
+      "height_px": 1080,
+      "fov_deg": 60.0,
+      "distance": 2.0,
+      "max_error_px": 1.0
+    }
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 30.0,
+        "crease_weight": 100.0,
+        "max_normal_turn_deg": 45.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.dist",
+      "params": {
+        "samples": 50000
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "recipe": 1,
+  "id": "l20-iso-qem-sandwich",
+  "doc": "L20: FEAT(30 deg) -> ISO remesh at ~0.5x target edge (4x budget) -> QEM to budget",
+  "budget": { "tris": 5000, "tolerance": 1.02 },
+  "load": { "weld": { "mode": "exact" }, "provenance": "unknown" },
+  "steps": [
+    {
+      "do": "run",
+      "id": "feat",
+      "module": "features.dihedral",
+      "params": { "angle_deg": 30.0 }
+    },
+    {
+      "do": "run",
+      "id": "iso",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": 20000,
+        "feature_angle": 30.0,
+        "iterations": 5,
+        "budget_iterations": 2,
+        "predecimate": 0
+      },
+      "inputs": { "features": "feat" }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 30.0
+      }
+    },
+    { "do": "save", "id": "out", "path": "out.glb", "what": "surface" }
+  ]
+}

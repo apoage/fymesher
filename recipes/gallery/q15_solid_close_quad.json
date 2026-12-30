@@ -1,0 +1,65 @@
+{
+  "recipe": 1,
+  "id": "q15-solid-close-quad",
+  "doc": "Solid-shell handle closing for multi-part / high-genus props: clean -> route A with close=always (cell_rel=0.005), zero-curv field, 6 relax passes",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "ref": "high"
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "high_ref": "high",
+        "predecimate": 80000,
+        "work_faces_min": 24000,
+        "work_faces_per_budget": 3.0,
+        "close": {
+          "mode": "always",
+          "cell_rel": 0.005,
+          "max_cells_axis": 320,
+          "min_close": 1,
+          "max_close": 2
+        },
+        "field": {
+          "w_curv": 0.0,
+          "proxy_smooth": 2
+        },
+        "ridge_angle": 0.0,
+        "scale_ladder": [
+          1.0,
+          0.94,
+          0.88
+        ],
+        "extract": {
+          "pair_min_quality": 0.15,
+          "pair_fold_deg": 55.0
+        },
+        "relax_iters": 6
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

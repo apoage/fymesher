@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "score",
+  "doc": "Vertex/centroid Hausdorff + mean distance and candidate quality (legacy `fymesher score`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "score", "module": "metric.quality" }
+  ]
+}

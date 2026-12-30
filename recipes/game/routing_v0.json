@@ -1,0 +1,489 @@
+{
+  "schema_version": "fymesher.routing.v0",
+  "note": "Declarative seed routing table from FYM-B1 (30 model x budget cells). First matching rule wins; executor does not evaluate predicates yet.",
+  "default_recipe": {
+    "recipe_id": "game:qem_zero_crease",
+    "recipe_path": "recipes/game/qem_zero_crease.json",
+    "rationale": "Low-crease non-stalling QEM (crease_deg=60, crease_weight=0.5, min_angle_deg=0, max_normal_turn_deg=90): 26/30 usable and 13W/3T/14L alone (vs 5W/1T/24L for builtin:decimate)."
+  },
+  "best_single_alternative": {
+    "recipe_id": "game:qem_open_boundary",
+    "recipe_path": "recipes/game/qem_open_boundary.json",
+    "rationale": "Best single-recipe win count (15W/3T/12L, 25/30 usable), but pins open-scan rim noise at 25% budgets; best routed explicitly for open/thin sheets."
+  },
+  "measurable_properties_used": {
+    "already_computed_by_modules": [
+      {
+        "name": "tris",
+        "source": "mesh.info / inspect"
+      },
+      {
+        "name": "components",
+        "source": "mesh.info / inspect"
+      },
+      {
+        "name": "boundary_edge_share",
+        "source": "inspect.boundary_edges / (1.5 * tris)"
+      },
+      {
+        "name": "closed_manifold",
+        "source": "inspect (boundary_edges == 0 && nonmanifold_edges == 0)"
+      },
+      {
+        "name": "genus",
+        "source": "inspect (Euler characteristic when closed_manifold)"
+      },
+      {
+        "name": "hidden_area_share",
+        "source": "analyze.visibility (area share with visibility == 0)"
+      },
+      {
+        "name": "budget_ratio",
+        "source": "budget / tris"
+      },
+      {
+        "name": "tris_per_component",
+        "source": "budget / max(components, 1)"
+      }
+    ],
+    "needed_but_not_yet_computed_by_any_module": [
+      {
+        "name": "crease_dihedral_35_share",
+        "definition": "fraction of manifold interior edges with dihedral angle > 35 deg (currently computed in Python script; analyze.creases only emits counts/bins without a normalized share or voting metric)",
+        "why_needed": "separates sharp architectural/CAD meshes from smooth organics and rough photoscans"
+      },
+      {
+        "name": "coplanar_double_sided_share",
+        "definition": "fraction of faces with a coincident opposite-normal twin within 1e-4*diag",
+        "why_needed": "detects double-sided architectural walls like crane-sdcc-building (self normal_dev 44.7 deg) so normal-turn guards and culling can adapt"
+      },
+      {
+        "name": "thin_shell_thickness_ratio",
+        "definition": "median inner-to-outer ray thickness / bbox_diag for double-shell meshes (e.g., cloth lining)",
+        "why_needed": "distinguishes thin double-walled cloth (sweatshirt) from deep occluded assemblies (helmet, generator)"
+      },
+      {
+        "name": "per_component_visibility_histogram",
+        "definition": "distribution of mean visibility per connected component",
+        "why_needed": "enables dropping wholly interior engine/lining components without punching holes in partially visible exterior shells"
+      },
+      {
+        "name": "component_size_gini_or_p10_tris",
+        "definition": "per-component triangle distribution (small-part tail)",
+        "why_needed": "predicts when QEM will stall on tiny closed bolts/rivets before hitting budget, triggering per-part culling or voxel merge"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "R1_starved_open_arch_voxel",
+      "description": "Multi-part open high-crease assembly under budget starvation (<12 tris/comp) -> fine outer-shell voxel + QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "tris_per_component",
+            "op": "<",
+            "value": 12.0
+          },
+          {
+            "prop": "boundary_edge_share",
+            "op": ">=",
+            "value": 0.1
+          },
+          {
+            "prop": "crease_dihedral_35_share",
+            "op": ">=",
+            "value": 0.25
+          }
+        ]
+      },
+      "recipe_id": "game:voxel_hi_decimate",
+      "recipe_path": "recipes/game/voxel_hi_decimate.json"
+    },
+    {
+      "id": "R2_starved_hidden_voxel",
+      "description": "Multi-part assembly with hidden interior under severe budget starvation -> non-stalling outer-shell voxel + QEM",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "prop": "tris_per_component",
+                "op": "<",
+                "value": 5.0
+              },
+              {
+                "prop": "hidden_area_share",
+                "op": ">=",
+                "value": 0.1
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "prop": "tris_per_component",
+                "op": "<",
+                "value": 12.0
+              },
+              {
+                "prop": "hidden_area_share",
+                "op": ">=",
+                "value": 0.2
+              },
+              {
+                "prop": "boundary_edge_share",
+                "op": "<",
+                "value": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      "recipe_id": "game:voxel_nostall_decimate",
+      "recipe_path": "recipes/game/voxel_nostall_decimate.json"
+    },
+    {
+      "id": "R3_open_sheet_coarse_mid",
+      "description": "Open / thin-sheet surface (boundary_edge_share >= 3%) at <=10% budget -> boundary-preserving QEM (crease_deg=179, weight=50)",
+      "when": {
+        "all": [
+          {
+            "prop": "boundary_edge_share",
+            "op": ">=",
+            "value": 0.03
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.1
+          }
+        ]
+      },
+      "recipe_id": "game:qem_open_boundary",
+      "recipe_path": "recipes/game/qem_open_boundary.json"
+    },
+    {
+      "id": "R4_open_sheet_high_low_hidden",
+      "description": "Open / thin-sheet foliage at >10% budget with negligible hidden interior -> balanced QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "boundary_edge_share",
+            "op": ">=",
+            "value": 0.03
+          },
+          {
+            "prop": "budget_ratio",
+            "op": ">",
+            "value": 0.1
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": "<",
+            "value": 0.05
+          }
+        ]
+      },
+      "recipe_id": "game:qem_balanced",
+      "recipe_path": "recipes/game/qem_balanced.json"
+    },
+    {
+      "id": "R5_double_shell_coarse",
+      "description": "Low-component double-shell mesh (hidden >= 15%) at <=2% budget -> mild visibility-weighted QEM (w_floor=0.125)",
+      "when": {
+        "all": [
+          {
+            "prop": "components",
+            "op": "<=",
+            "value": 4
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": ">=",
+            "value": 0.15
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.02
+          }
+        ]
+      },
+      "recipe_id": "game:vis_qem_mild",
+      "recipe_path": "recipes/game/vis_qem_mild.json"
+    },
+    {
+      "id": "R6_double_shell_mid_high",
+      "description": "Low-component double-shell mesh (hidden >= 15%) at >2% budget -> balanced QEM (avoids vis-QEM Hausdorff spikes)",
+      "when": {
+        "all": [
+          {
+            "prop": "components",
+            "op": "<=",
+            "value": 4
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": ">=",
+            "value": 0.15
+          },
+          {
+            "prop": "budget_ratio",
+            "op": ">",
+            "value": 0.02
+          }
+        ]
+      },
+      "recipe_id": "game:qem_balanced",
+      "recipe_path": "recipes/game/qem_balanced.json"
+    },
+    {
+      "id": "R7_closed_multipart_coarse_quad",
+      "description": "Closed multi-part high-genus prop with hidden interior at <=2% budget -> quad-dominant outer remesh",
+      "when": {
+        "all": [
+          {
+            "prop": "closed_manifold",
+            "op": "==",
+            "value": true
+          },
+          {
+            "prop": "components",
+            "op": ">",
+            "value": 1
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": ">=",
+            "value": 0.05
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.02
+          }
+        ]
+      },
+      "recipe_id": "builtin:remesh-quad-dominant",
+      "recipe_path": null
+    },
+    {
+      "id": "R8_closed_multipart_mid_vis",
+      "description": "Closed multi-part prop with hidden interior at 2-8% budget -> balanced visibility-weighted QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "closed_manifold",
+            "op": "==",
+            "value": true
+          },
+          {
+            "prop": "components",
+            "op": ">",
+            "value": 1
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": ">=",
+            "value": 0.05
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.08
+          }
+        ]
+      },
+      "recipe_id": "game:vis_qem_balanced",
+      "recipe_path": "recipes/game/vis_qem_balanced.json"
+    },
+    {
+      "id": "R9_closed_cad_mid",
+      "description": "Closed manifold genus>0 CAD solid (low hidden) at 3-10% budget -> sharp crease-preserving non-stalling QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "closed_manifold",
+            "op": "==",
+            "value": true
+          },
+          {
+            "prop": "genus",
+            "op": ">",
+            "value": 0
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": "<",
+            "value": 0.05
+          },
+          {
+            "prop": "budget_ratio",
+            "op": ">",
+            "value": 0.02
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.1
+          }
+        ]
+      },
+      "recipe_id": "game:qem_hard_nostall",
+      "recipe_path": "recipes/game/qem_hard_nostall.json"
+    },
+    {
+      "id": "R10_closed_cad_coarse",
+      "description": "Closed manifold genus>0 CAD solid at <=2% budget -> balanced QEM (preserves bolt/slot silhouette without stalling)",
+      "when": {
+        "all": [
+          {
+            "prop": "closed_manifold",
+            "op": "==",
+            "value": true
+          },
+          {
+            "prop": "genus",
+            "op": ">",
+            "value": 0
+          },
+          {
+            "prop": "hidden_area_share",
+            "op": "<",
+            "value": 0.05
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.02
+          }
+        ]
+      },
+      "recipe_id": "game:qem_balanced",
+      "recipe_path": "recipes/game/qem_balanced.json"
+    },
+    {
+      "id": "R11_open_rim_scan_coarse",
+      "description": "Slightly open-rim scan (0.1% < bnd < 3%) at <=2% budget -> boundary-preserving QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "boundary_edge_share",
+            "op": ">",
+            "value": 0.001
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.02
+          }
+        ]
+      },
+      "recipe_id": "game:qem_open_boundary",
+      "recipe_path": "recipes/game/qem_open_boundary.json"
+    },
+    {
+      "id": "R12_smooth_organic_coarse",
+      "description": "Smooth closed organic (crease < 1%) at <=2.5% budget -> balanced drop-hidden + QEM",
+      "when": {
+        "all": [
+          {
+            "prop": "closed_manifold",
+            "op": "==",
+            "value": true
+          },
+          {
+            "prop": "crease_dihedral_35_share",
+            "op": "<",
+            "value": 0.01
+          },
+          {
+            "prop": "budget_ratio",
+            "op": "<=",
+            "value": 0.025
+          }
+        ]
+      },
+      "recipe_id": "game:vis_drop_balanced",
+      "recipe_path": "recipes/game/vis_drop_balanced.json"
+    }
+  ],
+  "evaluation_on_b1_30_cells": {
+    "oracle_best_of_ours": {
+      "win": 20,
+      "tie": 2,
+      "lose": 8
+    },
+    "routing_v0": {
+      "usable": 30,
+      "within_5pct_of_oracle": 27,
+      "within_10pct_of_oracle": 27,
+      "win": 21,
+      "tie": 3,
+      "lose": 6,
+      "by_class": {
+        "cad": {
+          "WIN": 3
+        },
+        "hard-surface": {
+          "WIN": 4,
+          "LOSE": 5
+        },
+        "multi-part-hidden": {
+          "WIN": 3
+        },
+        "organic": {
+          "TIE": 2,
+          "WIN": 4
+        },
+        "photoscan": {
+          "WIN": 4,
+          "TIE": 1,
+          "LOSE": 1
+        },
+        "thin-sheet": {
+          "WIN": 3
+        }
+      }
+    },
+    "single_recipe_baselines": {
+      "qem_zero_crease": {
+        "arm": "game:qem_zero_crease",
+        "usable": 26,
+        "within_5pct_of_oracle": 13,
+        "within_10pct_of_oracle": 15,
+        "win": 13,
+        "tie": 3,
+        "lose": 14
+      },
+      "qem_open_boundary": {
+        "arm": "game:qem_open_boundary",
+        "usable": 25,
+        "within_5pct_of_oracle": 12,
+        "within_10pct_of_oracle": 13,
+        "win": 14,
+        "tie": 3,
+        "lose": 13
+      },
+      "qem_balanced": {
+        "arm": "game:qem_balanced",
+        "usable": 26,
+        "within_5pct_of_oracle": 10,
+        "within_10pct_of_oracle": 15,
+        "win": 10,
+        "tie": 2,
+        "lose": 18
+      },
+      "builtin_decimate": {
+        "arm": "builtin:decimate",
+        "usable": 25,
+        "within_5pct_of_oracle": 1,
+        "within_10pct_of_oracle": 3,
+        "win": 5,
+        "tie": 1,
+        "lose": 24
+      }
+    }
+  }
+}

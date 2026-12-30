@@ -1,0 +1,44 @@
+fymesher: feature-preserving remeshing (isotropic triangles, quad-dominant) for AI-generated meshes.
+
+Inputs: .obj, .glb, .gltf, .ply. Every command prints one JSON object on stdout; human notes and errors go to stderr (errors exit with code 2; exit 3 = watertight rule or orientation check failed, output written; exit 4 = budget missed, output written; 3 wins over 4).
+
+Usage: fymesher [OPTIONS] <COMMAND>
+
+Commands:
+  info             Topology report + quality metrics of a mesh
+  diagnose         Read-only defect report: components (all, classified), non-manifold edges (faces per edge, clusters), boundary loops, duplicate / degenerate faces, T-junctions, orientation, double walls, self-intersections (opt-in), attributes and a verdict with the cleanup commands that address each finding
+  features         Sharp-feature detection summary
+  field            S4 cross-field (M2): [pre-decimate] -> features -> 4-RoSy field solve; writes <out>/field_report.json, <out>/features.json, <out>/field_dirs.f32 (per face x,y,z of one cross direction), <out>/singularities.json and, when pre-decimated, <out>/work.glb
+  decimate         S1b working copy: pinch-vertex split + crease-aware QEM decimation to N faces
+  remesh           Remesh to one output: feature-preserving isotropic triangles (--mode tri, the default) or one quad LOD (--mode quad|quad-dominant)
+  quad             M3 quads: working copy -> cross-field -> backend extraction -> cleanup -> ring-collapse LODs at the budgets -> Hoppe refit to the input (the cleaned HIGH). Writes lod<k>_v01.glb (triangulated), lod<k>_quads_v01.obj (the quads) and quad_report.json into --out
+  guide-check      M4 gate check of one output against a guide file: exact loops exist, flow-stroke alignment, poles, mirror identity
+  dist             Dense distance between two surfaces (area samples of both + their vertices): Hausdorff, mean, p99 both ways
+  score            Compare two meshes: Hausdorff / mean distance + quality of the second
+  clean            S1 clean of a raw double-shell HIGH (T210 method): visibility drop, strip, repairs, manifold fix, seal, passes. Writes the cleaned mesh (.glb / .obj) and, with --report, the full JSON report
+  visibility       Per-face visibility score (ray escapes towards a set of view directions) and the mesh's hidden share. Prints the hidden-share report; --scores / --glb / -o write the per-face scores, a coloured GLB and the analysed mesh
+  validate-guides  Validate a guide file
+  mirror-asym      Mirror asymmetry of a surface at a plane: dense two-way distance between the mesh and its mirror image
+  voxel            Voxel remesh of the outer visible shell (closed, manifold), or the voxel + QEM ladder (--budgets)
+  uv               Automatic UV unwrap (charts + LSCM / ARAP + bitmap packing): 0 flipped and 0 overlapping UV triangles, every UV in [0, 1]; positions, other UV sets, normals and materials pass through. Prints the report
+  bake             Native high-to-low surface baker (MikkTSpace tangents, uniform or surveyed BVH cage, CPU + vendor-neutral WebGPU stage): writes PNG maps (8 / 16 bit), low_baked.glb and bake_report.json into --out
+  bench-score      Benchmark metrics of a candidate against a reference (ROUTER_v02 5.3): visible-weighted two-sided distances, normal deviation, 32-view silhouettes, a bake proxy, topology. A broken candidate gives a row with a status
+  bench            M6 bench: run a benchmark spec JSON across props and arms (tri_iso, tri_qem, quad_a, quad_guides, route_b_lod0), writing resumable per-arm outputs and dense distances
+  modules          List registered router modules, their contracts, inputs, outputs and parameter docs
+  recipes          List embedded builtin router recipes (`builtin:<NAME>`)
+  run              Execute a linear router recipe JSON file or `builtin:<NAME>` on an input mesh, writing `run.json` and saved outputs to `--out`
+  help             Print this message or the help of the given subcommand(s)
+
+Options:
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Example:
+  fymesher info model.glb
+  fymesher remesh model.glb -o out.obj --target-faces 5000

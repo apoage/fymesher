@@ -1,0 +1,1884 @@
+{
+ "schema": "fymesher.search_tree/1",
+ "lane": "GLM-C1",
+ "source_doc": "review FYM-R3a-recipes-budgets-lods + FYM-R3b-recipes-tool-pipelines.md + FYM-R3c-recipes-topology-rules.md (3,826 lines, 140+143+173 archived source URLs)",
+ "recipe_dir": "recipes/crowd/",
+ "budgets_file": "recipes/tree/budgets_crowd.json",
+ "status_note": "cards are UNTESTED (written + smoke-validated exit 0 only; no benchmark: GLM-C1 does not benchmark) or BLOCKED; benchmarked siblings live in spec_tree.json (R-cards), longshot_tree.json (L-cards) and search_tree.json (found recipes)",
+ "counts": {
+  "cards_total": 174,
+  "cards_from_R3a": 52,
+  "cards_from_R3b": 71,
+  "cards_from_R3c": 51,
+  "placed_in_tree": 23,
+  "runnable_with_params_recipes": 7,
+  "runnable_now": 2,
+  "blocked": 14,
+  "budget_entries": 15,
+  "rules": 38,
+  "dropped_duplicates": 98
+ },
+ "measurable_properties": {
+  "computed_today": [
+   {
+    "property": "tris/components/boundary_edge_share/nonmanifold/euler/bbox_diag",
+    "module": "metric.info"
+   },
+   {
+    "property": "hidden_area_share",
+    "module": "analysis.visibility"
+   },
+   {
+    "property": "sliver shares (bench columns; not a router metric)",
+    "module": "metric.quality / bench-score (partial)"
+   },
+   {
+    "property": "crease_share",
+    "module": "features.dihedral / features.voting"
+   },
+   {
+    "property": "mirror_asym",
+    "module": "metric.mirror_asym"
+   }
+  ],
+  "missing_today": [
+   "sliver_tri_share as a router property",
+   "planarity_share",
+   "scan_noise",
+   "thin_feature_share",
+   "genus gate in-recipe",
+   "UVs/seams/hard-edge attributes",
+   "skin weights / vertex colors / material ids",
+   "camera pose input (views are directions, not positioned cameras)",
+   "screen px / max-deviation stop"
+  ]
+ },
+ "root": {
+  "id": "root",
+  "question": "source_type (scan | sculpt | CAD | kitbash-multipart | thin-sheet | authored | any cross-cutting)",
+  "computed_by": [
+   "metric.info",
+   "analysis.visibility",
+   "asset provenance (not computed; router input)"
+  ],
+  "branches": [
+   {
+    "when": "source_type == 'scan'",
+    "node": {
+     "id": "scan",
+     "question": "size / noise regime",
+     "branches": [
+      {
+       "when": "clean authored or sculpt <= 2M tris",
+       "node": {
+        "id": "scan.regime",
+        "question": null,
+        "computed_by": "metric.info.faces",
+        "candidates": [
+         {
+          "recipe_id": "crowd-b69",
+          "file": null,
+          "status": "untested",
+          "evidence": {
+           "claim": "Single-shot global QEM is optimal for clean <=2M-tri assets, but step raw 50M-500M noisy photogrammetry down in ~50% increments (100M -> 16M bake high -> 1M -> target) to avoid collapse jumps across scan noise and OOM - 4K normal maps cap useful bake source near 16M polys anyway.",
+           "sources": [
+            "https://raw.githubusercontent.com/zeux/meshoptimizer/master/README.md",
+            "https://help.maxon.net/zbr/en-us/Content/html/user-guide/zbrush-plugins/decimation-master/decimation-master.html",
+            "https://rshelp.capturingreality.com/en-US/tools/simplify.htm",
+            "https://80.lv/articles/tutorial-realitycapture-to-ue5-workflow",
+            "https://80.lv/articles/full-photogrammetry-guide-for-3d-artists"
+           ],
+           "independent_sources": 5,
+           "card_id": "B69",
+           "asset_class": "generic (clean sculpts) vs organic (raw scans)",
+           "source_type": "any",
+           "numbers": [
+            {
+             "value": 2000000.0,
+             "unit": "tris",
+             "what": "single-shot regime ceiling for clean assets"
+            },
+            {
+             "value": 50.0,
+             "unit": "percent",
+             "what": "staged step size for raw scans"
+            },
+            {
+             "value": 16000000.0,
+             "unit": "tris",
+             "what": "4K normal-map bake-source ceiling"
+            }
+           ],
+           "contradictions": "This card RESOLVES the single-shot (meshoptimizer, Decimation Master, Simplygon) vs staged-50% (RealityCapture docs) disagreement recorded in Section 6.5; see B01.",
+           "runnable": "RUNNABLE-NOW: builtin:decimate (single-shot arm); staged 50% arm == spec R20 (tested)",
+           "extends": "R20"
+          },
+          "source_card_id": "B69",
+          "source_url": "https://raw.githubusercontent.com/zeux/meshoptimizer/master/README.md"
+         }
+        ]
+       }
+      },
+      {
+       "when": "decimation folds / overlapping faces on scan LODs",
+       "node": {
+        "id": "scan.rebuild",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c36",
+          "file": null,
+          "status": "blocked(needs poisson_reconstruction)",
+          "evidence": {
+           "claim": "When Metashape's built-in mesh decimation produces overlapping/folded faces, rebuild each LOD instead: export the dense point cloud, subsample at multiple point spacings in CloudCompare, run Poisson surface reconstruction per LOD, and bake dense point colors to textures via MeshLab attribute transfer.",
+           "sources": [
+            "https://www.agisoft.com/forum/index.php?topic=13627.0"
+           ],
+           "independent_sources": 1,
+           "card_id": "C36",
+           "asset_class": "photogrammetry urban / prop / architectural scans (Metashape)",
+           "source_type": "scan",
+           "numbers": [
+            {
+             "value": 150000.0,
+             "unit": "count",
+             "what": "Metashape example LOD: 150k faces + 4096 texture"
+            }
+           ],
+           "contradictions": ""
+          },
+          "source_card_id": "C36",
+          "source_url": "https://www.agisoft.com/forum/index.php?topic=13627.0",
+          "missing": [
+           "poisson_reconstruction",
+           "point_cloud_io"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "when": "target_topology == quad on a huge uniform-triangle input",
+       "node": {
+        "id": "scan.quad_prep",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-b17",
+          "file": "recipes/crowd/B17.json",
+          "status": "untested",
+          "evidence": {
+           "claim": "Before Instant Meshes, close holes and pre-decimate huge uniform-triangle inputs to ~100k-500k verts (ideally 8x the target budget) - direct 4M-tri-to-1k runs punch holes - then run InstantMeshes -c 30-45 -s 0-2 -b -D -d and post-clean poles/holes.",
+           "sources": [
+            "https://raw.githubusercontent.com/wjakob/instant-meshes/master/README.md",
+            "https://github.com/wjakob/instant-meshes/issues/78",
+            "https://github.com/wjakob/instant-meshes/issues/158",
+            "https://80.lv/articles/building-archviz-projects-with-ue4-3ds-max",
+            "https://www.sidefx.com/docs/houdini/nodes/sop/labs--instant_meshes.html"
+           ],
+           "independent_sources": 5,
+           "card_id": "B17",
+           "asset_class": "organic/hard-surface (sim soup, sculpt, closed scan)",
+           "source_type": "any",
+           "numbers": [
+            {
+             "value": 500000.0,
+             "unit": "vertices",
+             "what": "max pre-decimated input verts (~100k-500k)"
+            },
+            {
+             "value": 8.0,
+             "unit": "ratio",
+             "what": "pre-decimation headroom vs target budget (8x)"
+            },
+            {
+             "value": 35.0,
+             "unit": "degrees",
+             "what": "crease angle flag -c (30-45 range)"
+            }
+           ],
+           "contradictions": "",
+           "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)",
+           "extends": "R28-adjacent"
+          },
+          "source_card_id": "B17",
+          "source_url": "https://raw.githubusercontent.com/wjakob/instant-meshes/master/README.md"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "source_type == 'sculpt'",
+    "node": {
+     "id": "sculpt",
+     "question": "smooth-shaded hard-surface vs craggy vs deforming",
+     "branches": [
+      {
+       "when": "smooth-shaded sculpted hard-surface (fences, beams, concrete)",
+       "node": {
+        "id": "sculpt.cage",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c09",
+          "file": "recipes/crowd/C09.json",
+          "status": "untested",
+          "evidence": {
+           "claim": "Do not heavy-collapse smooth-shaded sculpted hard-surface props (fences, beams, concrete): instead rebuild a clean low-poly cage ~1 mm larger than the sculpt (bevel 1-2, Subdivision 1-2), Shrinkwrap it to the sculpt, and bake scratches/dents into a tangent-space normal map.",
+           "sources": [
+            "https://blenderartists.org/t/how-to-do-decimate-correctly/1527585",
+            "https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/shrinkwrap.html"
+           ],
+           "independent_sources": 2,
+           "card_id": "C09",
+           "asset_class": "sculpted / damaged hard-surface props",
+           "source_type": "sculpt",
+           "numbers": [
+            {
+             "value": 1.0,
+             "unit": "mm",
+             "what": "cage offset ~1 mm larger than the sculpt"
+            },
+            {
+             "value": 2.0,
+             "unit": "count",
+             "what": "bevel 1-2 segments; subdivision level 1-2"
+            }
+           ],
+           "contradictions": "",
+           "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0); manual cage authoring + bake stay blocked"
+          },
+          "source_card_id": "C09",
+          "source_url": "https://blenderartists.org/t/how-to-do-decimate-correctly/1527585"
+         }
+        ]
+       }
+      },
+      {
+       "when": "craggy rocks / cliffs / statues",
+       "node": {
+        "id": "sculpt.rocks",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c32",
+          "file": null,
+          "status": "untested",
+          "evidence": {
+           "claim": "For craggy rocks/cliffs/statues prefer crease-preserving decimation (ZBrush Decimation Master) over quad remeshing (ZRemesher softens sharp stone planes), then immediately repair the decimated mesh (weld coincident vertices, delete orphans, STL Check / non-manifold fix) before UV unwrapping and baking.",
+           "sources": [
+            "https://80.lv/articles/gothic-temple-environment-breakdown",
+            "https://help.maxon.net/zbr/en-us/Content/html/user-guide/zbrush-plugins/decimation-master/decimation-master.html"
+           ],
+           "independent_sources": 2,
+           "card_id": "C32",
+           "asset_class": "craggy rocks, cliffs, statues, ruined stone blocks",
+           "source_type": "sculpt",
+           "numbers": [],
+           "contradictions": "Section 6 myth 9: ZRemesher / quad remeshing is NOT always better -- it rounds off sharp geological planes on rocks (this card) and quad reduction loses below ~20% ratio (C17).",
+           "runnable": "RUNNABLE-NOW: builtin:decimate (crease_deg 60, crease_weight 100) + clean.t210 repair pass"
+          },
+          "source_card_id": "C32",
+          "source_url": "https://80.lv/articles/gothic-temple-environment-breakdown"
+         }
+        ]
+       }
+      },
+      {
+       "when": "skinned / deforming character",
+       "node": {
+        "id": "sculpt.deforming",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c17",
+          "file": null,
+          "status": "blocked(needs skin_weight_io)",
+          "evidence": {
+           "claim": "For skinned character LOD chains, use Quad (quad-strip) reduction for LOD0-port/LOD1/LOD2 down to ~50-74% (OnScreenSize 800/500 px, skinning + joint loops preserved), switch to Triangle reduction at <=20% ratio where quad-strip removal hits a structural ceiling, and switch to a remesher + vertex-color casting for extreme distant crowd LODs.",
+           "sources": [
+            "https://www.simplygon.com/blog/4090c455-7b69-413f-973a-520ed751a03c"
+           ],
+           "independent_sources": 1,
+           "card_id": "C17",
+           "asset_class": "skinned characters (PC/console hero & porting)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 20.0,
+             "unit": "percent",
+             "what": "cutover: switch Quad Reducer -> Triangle Reducer at <= 20% ratio"
+            },
+            {
+             "value": 800.0,
+             "unit": "px",
+             "what": "OnScreenSize 800 px (38k -> 32k, ~84%) and 500 px (38k -> 28k, ~74%)"
+            }
+           ],
+           "contradictions": "Section 6 myth 9 (second half): quad reduction is NOT always better -- it collapses catastrophically below ~20% ratio where Triangle Reduction wins.",
+           "note": "the quad-LOD-chain half is runnable today (builtin:quad-all budgets); the skinning/joint-loop preservation half is not"
+          },
+          "source_card_id": "C17",
+          "source_url": "https://www.simplygon.com/blog/4090c455-7b69-413f-973a-520ed751a03c",
+          "missing": [
+           "skin_weight_io"
+          ]
+         },
+         {
+          "recipe_id": "crowd-c18",
+          "file": null,
+          "status": "blocked(needs skin_weight_io)",
+          "evidence": {
+           "claim": "Bias character reduction toward head/jaw/eyelids/fingers using vertex importance weights derived from the skinning bone hierarchy (UE5 Weight Of Prioritization = 5000 on Head/Jaw/Eyelids/Hands; Simplygon importance > 1.0 propagated recursively from Head/eye/eyelid bones multiplies QEM collapse error), and enable Lock Mesh Edges if open borders/seams tear.",
+           "sources": [
+            "https://dev.epicgames.com/documentation/unreal-engine/skeletal-mesh-lods-in-unreal-engine",
+            "https://www.simplygon.com/blog/f587153f-698b-4f61-860b-ead3bfaf841b"
+           ],
+           "independent_sources": 2,
+           "card_id": "C18",
+           "asset_class": "skinned characters (face/hands must survive body decimation)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 5000.0,
+             "unit": "ratio",
+             "what": "UE5 Weight Of Prioritization 5000 on critical bones"
+            },
+            {
+             "value": 50.0,
+             "unit": "percent",
+             "what": "validate at LOD1 50% / LOD2 25%; a weight of 1 = neutral, higher multiplies collapse error"
+            }
+           ],
+           "contradictions": ""
+          },
+          "source_card_id": "C18",
+          "source_url": "https://dev.epicgames.com/documentation/unreal-engine/skeletal-mesh-lods-in-unreal-engine",
+          "missing": [
+           "skin_weight_io",
+           "bone_hierarchy_io"
+          ]
+         },
+         {
+          "recipe_id": "crowd-c19",
+          "file": null,
+          "status": "blocked(needs vertex_color_io)",
+          "evidence": {
+           "claim": "Protect features with vertex-color-derived reduction weights (Simplygon SetWeightsFromColorMultiplier=10 max) and hard-lock vertices whose mask red > 0.8; never paint >50% of a model white under a 50% ratio target, and on distant LODs cap bone influences 4 -> 2 -> 1, prune leaf bones by weld distance, and renormalize remaining weights.",
+           "sources": [
+            "https://www.simplygon.com/blog/e3f94115-a1fc-4ec5-ba79-e1fb98121ddc",
+            "https://docs.instalod.io/Products/InstaLOD_Studio/Mesh_Operations/Optimize",
+            "https://www.simplygon.com/blog/912bdf1f-fb6f-4898-8b85-eb160feded8a",
+            "https://www.simplygon.com/blog/2f2ae287-a1e0-4529-a05d-670daa80d30d"
+           ],
+           "independent_sources": 2,
+           "card_id": "C19",
+           "asset_class": "hero & crowd animated characters (150-400 bones)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 10.0,
+             "unit": "ratio",
+             "what": "SetWeightsFromColorMultiplier 10 (maximum)"
+            },
+            {
+             "value": 0.8,
+             "unit": "ratio",
+             "what": "hard vertex lock threshold: red > 0.8"
+            },
+            {
+             "value": 4.0,
+             "unit": "count",
+             "what": "max bone influences per vertex: 4 (LOD0/1) -> 2 (LOD2) -> 1 (LOD3)"
+            },
+            {
+             "value": 50.0,
+             "unit": "percent",
+             "what": "never paint >50% of vertices white under a 50% ratio target (equivalent to deleting the other half)"
+            }
+           ],
+           "contradictions": ""
+          },
+          "source_card_id": "C19",
+          "source_url": "https://www.simplygon.com/blog/e3f94115-a1fc-4ec5-ba79-e1fb98121ddc",
+          "missing": [
+           "vertex_color_io"
+          ]
+         },
+         {
+          "recipe_id": "crowd-c20",
+          "file": null,
+          "status": "blocked(needs multi_asset_co_reduction)",
+          "evidence": {
+           "claim": "Never reduce interchangeable modular character parts (heads/torsos/hands) independently: co-reduce with deterministic consistent heuristics across the shared seam (Simplygon Modular Seam Analyzer, EReductionHeuristics_Consistent) at the same ratio (e.g. 50% each part), and synchronize component LOD switching (Face/Hair 8 LODs step 2:1 with Body 4 LODs via LODSync).",
+           "sources": [
+            "https://www.simplygon.com/blog/44180d50-2257-416c-bec7-facb1e3eeb02",
+            "https://documentation.simplygon.com/SimplygonSDK_10.2.400.0/api/tools/modularseams.html",
+            "https://dev.epicgames.com/documentation/metahuman/controlling-metahuman-levels-of-detail-lods-in-unreal-engine"
+           ],
+           "independent_sources": 2,
+           "card_id": "C20",
+           "asset_class": "modular/customizable multi-part characters (MetaHumans)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 50.0,
+             "unit": "percent",
+             "what": "reduce each part 50% with Consistent seam heuristics so borders collapse identically"
+            },
+            {
+             "value": 8.0,
+             "unit": "count",
+             "what": "Face/Hair grooms 8 LODs vs Body 4 LODs, synced 2:1"
+            }
+           ],
+           "contradictions": "",
+           "extends": "R10(partial)"
+          },
+          "source_card_id": "C20",
+          "source_url": "https://www.simplygon.com/blog/44180d50-2257-416c-bec7-facb1e3eeb02",
+          "missing": [
+           "cross_mesh_locks",
+           "per_part_segmentation"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "source_type == 'CAD'",
+    "node": {
+     "id": "cad",
+     "question": "planar panels vs NURBS ingress vs slivers",
+     "branches": [
+      {
+       "when": "planarity_share >= 0.50 (CAD / architecture panels)",
+       "node": {
+        "id": "cad.planar",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c11",
+          "file": null,
+          "status": "blocked(needs ngon_planar_dissolve)",
+          "evidence": {
+           "claim": "For CAD/planar-panel tessellations: Merge by Distance 0.00001, then Planar Decimate at Angle Limit 1 deg (up to 5 deg on rough panels) with Material/Seam/Sharp delimits, then Weighted Normal (Face Area, Keep Sharp), then Triangulate (Min Vertices 5, Beauty) -- never raw Limited Dissolve on panels with boolean cutouts (it eats hole support loops).",
+           "sources": [
+            "https://blenderartists.org/t/cad-model-cleanup-technique/1239709",
+            "https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/decimate.html"
+           ],
+           "independent_sources": 2,
+           "card_id": "C11",
+           "asset_class": "hard-surface planar panels / CAD mechanical housings / facades",
+           "source_type": "CAD",
+           "numbers": [
+            {
+             "value": 1.0,
+             "unit": "degrees",
+             "what": "planar decimate angle limit (up to 5 deg on rough panels)"
+            },
+            {
+             "value": 1e-05,
+             "unit": "ratio",
+             "what": "Merge by Distance weld distance"
+            },
+            {
+             "value": 5.0,
+             "unit": "count",
+             "what": "Triangulate Minimum Vertices 5 (n-gons only, quads kept)"
+            }
+           ],
+           "contradictions": "",
+           "extends": "R16"
+          },
+          "source_card_id": "C11",
+          "source_url": "https://blenderartists.org/t/cad-model-cleanup-technique/1239709",
+          "missing": [
+           "ngon_planar_dissolve"
+          ]
+         },
+         {
+          "recipe_id": "crowd-b26",
+          "file": null,
+          "status": "blocked(needs planar_quadric_weight)",
+          "evidence": {
+           "claim": "On flat CAD faces run MeshLab QEM with planarquadric=True (planarweight=0.001; lower collapses planar regions harder), qualitythr 0.3-0.5, preservenormal/preservetopology/preserveboundary (boundaryweight 1.0-10.0), and optimalplacement=False whenever flat-plane spikes shoot off; weld micro-cracks at 0.01% bbox diagonal.",
+           "sources": [
+            "https://pymeshlab.readthedocs.io/en/latest/filter_list.html",
+            "https://github.com/cnr-isti-vclab/meshlab/issues/1147"
+           ],
+           "independent_sources": 2,
+           "card_id": "B26",
+           "asset_class": "building / hard-surface (architectural/mechanical planar)",
+           "source_type": "CAD",
+           "numbers": [
+            {
+             "value": 0.001,
+             "unit": "ratio",
+             "what": "planarweight default"
+            },
+            {
+             "value": 0.5,
+             "unit": "ratio",
+             "what": "qualitythr upper bound (0.3-0.5)"
+            },
+            {
+             "value": 0.01,
+             "unit": "percent",
+             "what": "merge-close-vertices weld threshold (1/10000 bbox diag)"
+            }
+           ],
+           "contradictions": "",
+           "extends": "R16-adjacent"
+          },
+          "source_card_id": "B26",
+          "source_url": "https://pymeshlab.readthedocs.io/en/latest/filter_list.html",
+          "missing": [
+           "planar_quadric_weight"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "when": "NURBS / B-Rep source (pre-tessellation)",
+       "node": {
+        "id": "cad.tessellate",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c38",
+          "file": null,
+          "status": "blocked(needs nurbs_tessellation)",
+          "evidence": {
+           "claim": "Tessellate CAD per part by deviation, not a global angle: sag = min(Max Sag, bbox_diagonal * Sag Ratio) with production presets (hero 0.01 mm / 0.0001; high 0.1 mm / 0.0002 + Max Angle 20 deg on fillets; medium 0.2 mm / 0.0003; LOD 1-3 mm / 0.001-0.01 with Normal tol 15-20 deg), leave Max Length OFF except long hulls, set Texture Importance Off on broken UVs, and Lock Boundaries on unstitched B-Rep patches -- a single global Max Angle can generate 50k+ polys for one screw.",
+           "sources": [
+            "https://www.pixyz-software.com/documentations/archives/sdk/2024.2/doc/functions/tessellate.html",
+            "https://www.pixyz-software.com/documentations/archives/studio/2022.1/AboutTessellation.html",
+            "https://docs.unity3d.com/Packages/com.unity.industry.toolkit@3.0/manual/mesh-quality-parameters.html",
+            "https://docs.instalod.io/Products/InstaLOD_Studio/Workflows/Selectively_Tessellate_CAD_Data",
+            "https://docs.instalod.io/Products/InstaLOD_Studio/Workflows/Best_Practices_for_Optimizing_CAD_Data"
+           ],
+           "independent_sources": 3,
+           "card_id": "C38",
+           "asset_class": "engineering CAD / NURBS assemblies (vehicles, machinery, weapons)",
+           "source_type": "CAD",
+           "numbers": [
+            {
+             "value": 0.1,
+             "unit": "mm",
+             "what": "hero-prop preset Max Sag 0.1 mm / Sag Ratio 0.0002 (Very High: 0.01 mm / 0.0001; Medium 0.2 mm / 0.0003; LOD 1-3 mm / 0.001-0.01)"
+            },
+            {
+             "value": 20.0,
+             "unit": "degrees",
+             "what": "Max Angle 20 deg adds one fillet row on small-radius rounds without bloating flats"
+            },
+            {
+             "value": 50000.0,
+             "unit": "count",
+             "what": "global Max Angle can generate 50k+ polygons for a single screw (85k -> 7k when fixed)"
+            },
+            {
+             "value": 5.0,
+             "unit": "mm",
+             "what": "5 mm Max Sag turns circular bolt holes into squares"
+            }
+           ],
+           "contradictions": "",
+           "extends": "R33(partial)"
+          },
+          "source_card_id": "C38",
+          "source_url": "https://www.pixyz-software.com/documentations/archives/sdk/2024.2/doc/functions/tessellate.html",
+          "missing": [
+           "nurbs_tessellation"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "source_type == 'kitbash-multipart'",
+    "node": {
+     "id": "kitbash",
+     "question": "hidden interior vs component imbalance",
+     "branches": [
+      {
+       "when": "components >= 2 and hidden_area_share > 0 (multi-part / intersecting assemblies)",
+       "node": {
+        "id": "kitbash.hidden_lod0",
+        "question": null,
+        "computed_by": "analysis.visibility (hidden_area_share), metric.info.components",
+        "candidates": [
+         {
+          "recipe_id": "crowd-c39",
+          "file": "recipes/crowd/C39.json",
+          "status": "untested",
+          "evidence": {
+           "claim": "Strip 100% of permanently occluded/interior triangles on LOD0 itself using camera-probe visibility with ConservativeMode=True and an Adjacency Depth of 1-2 safety ring (shipped case: ~85k -> ~36k vertices, -58%, zero visual change); raise SphereFidelity/ray count and feed visibility as soft QEM weights when grazing-angle holes appear.",
+           "sources": [
+            "https://www.simplygon.com/blog/374e4a83-d54c-4a51-b753-6166ce0d579e",
+            "https://www.simplygon.com/blog/9445b41c-7e2b-42a5-9b71-28b0d3959a50",
+            "https://docs.instalod.io/Products/InstaLOD_Studio/Mesh_Operations/Occlusion_Cull"
+           ],
+           "independent_sources": 3,
+           "card_id": "C39",
+           "asset_class": "kitbashed props, cabinets, multi-part vehicles & buildings with hidden interiors",
+           "source_type": "kitbash",
+           "numbers": [
+            {
+             "value": 58.0,
+             "unit": "percent",
+             "what": "shipped LOD0 vertex cut ~85k -> ~36k vertices (-58%) with no perceptible change"
+            },
+            {
+             "value": 2.0,
+             "unit": "count",
+             "what": "Adjacency Depth 1-2 safety ring around visible faces"
+            }
+           ],
+           "contradictions": "Tension with C40: hard interior culling is wrong for top-down/fixed-camera assets whose undersides are still hit by shadow/reflection passes -- there use visibility as QEM weights with CullOccludedGeometry=False.",
+           "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)",
+           "extends": "L24"
+          },
+          "source_card_id": "C39",
+          "source_url": "https://www.simplygon.com/blog/374e4a83-d54c-4a51-b753-6166ce0d579e"
+         },
+         {
+          "recipe_id": "crowd-b49",
+          "file": "recipes/crowd/B49.json",
+          "status": "untested",
+          "evidence": {
+           "claim": "Do not run unweighted global QEM down to <=10% on multi-component meshes whose component sizes vary >10x (buildings + streetlamps): QEM starves the big shapes to feed tiny high-curvature parts - split by part/scale or weight quadrics by component significance/area.",
+           "sources": [
+            "https://arxiv.org/html/2409.15458v1"
+           ],
+           "independent_sources": 1,
+           "card_id": "B49",
+           "asset_class": "building / generic (multi-component scenes)",
+           "source_type": "any",
+           "numbers": [
+            {
+             "value": 10.0,
+             "unit": "ratio",
+             "what": "component size variance threshold"
+            },
+            {
+             "value": 10.0,
+             "unit": "percent",
+             "what": "budget below which imbalance dominates"
+            }
+           ],
+           "contradictions": "",
+           "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)",
+           "extends": "L16-adjacent"
+          },
+          "source_card_id": "B49",
+          "source_url": "https://arxiv.org/html/2409.15458v1"
+         }
+        ]
+       }
+      },
+      {
+       "when": "budget_ratio <= 0.02 (far LOD / HLOD proxy)",
+       "node": {
+        "id": "kitbash.far",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c05",
+          "file": null,
+          "status": "blocked(needs primitive_fitting_and_bake)",
+          "evidence": {
+           "claim": "At distant LODs, replace several distinct cylindrical props with ONE shared 8-12-sided cylinder proxy and bake each source asset's albedo + tangent-space normal onto it (Simplygon SurfaceMapper, SearchOffset=2, SearchDistance=4, export Tangent Space explicitly).",
+           "sources": [
+            "https://www.simplygon.com/blog/10e92823-b893-473f-9081-c086f0fa186c"
+           ],
+           "independent_sources": 1,
+           "card_id": "C05",
+           "asset_class": "repeated cylindrical props (barrels, canisters, columns, bottles)",
+           "source_type": "any",
+           "numbers": [
+            {
+             "value": 10.0,
+             "unit": "count",
+             "what": "shared proxy: 8-12-sided cylinder"
+            },
+            {
+             "value": 2.0,
+             "unit": "count",
+             "what": "SurfaceMapper SearchOffset"
+            },
+            {
+             "value": 4.0,
+             "unit": "count",
+             "what": "SurfaceMapper SearchDistance (bound tightly to max geometric delta)"
+            }
+           ],
+           "contradictions": "",
+           "extends": "R42(partial)"
+          },
+          "source_card_id": "C05",
+          "source_url": "https://www.simplygon.com/blog/10e92823-b893-473f-9081-c086f0fa186c",
+          "missing": [
+           "primitive_fitting",
+           "uv_bake"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "source_type == 'thin-sheet'",
+    "node": {
+     "id": "thin",
+     "question": "foliage-card shading data",
+     "branches": [
+      {
+       "when": "foliage cards / open sheets with painted shading",
+       "node": {
+        "id": "thin.foliage_normals",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-b66",
+          "file": null,
+          "status": "blocked(needs normal_attribute_io)",
+          "evidence": {
+           "claim": "Transfer foliage-card vertex normals from an encompassing dome/sphere (Normal Thief / Maya Transfer Attributes) and explicitly author backface polygons - engine-generated double-sided backfaces recalculate normals and wipe all custom bent normals.",
+           "sources": [
+            "http://wiki.polycount.com/wiki/Foliage"
+           ],
+           "independent_sources": 1,
+           "card_id": "B66",
+           "asset_class": "foliage (leaf/grass cards)",
+           "source_type": "authored",
+           "numbers": [],
+           "contradictions": ""
+          },
+          "source_card_id": "B66",
+          "source_url": "http://wiki.polycount.com/wiki/Foliage",
+          "missing": [
+           "normal_attribute_io"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "source_type == 'authored'",
+    "node": {
+     "id": "authored",
+     "question": "hard-surface details vs modular seams vs extreme budgets",
+     "branches": [
+      {
+       "when": "bent-cylinder / pipe parts (crease-heavy hard surface)",
+       "node": {
+        "id": "authored.hard_surface",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c01",
+          "file": null,
+          "status": "blocked(needs edge_loop_selection)",
+          "evidence": {
+           "claim": "On bent cylinders/pipes, weld only the inner-bend edge rings and leave the outer-bend silhouette rings intact to cut ~35-40% tris without faceting the bend; lock the outer silhouette (high silhouette/crease weight) during QEM.",
+           "sources": [
+            "https://cgtyphoon.com/topology/optimize-low-poly-cylinders/"
+           ],
+           "independent_sources": 1,
+           "card_id": "C01",
+           "asset_class": "hard-surface (pipes, bent tubes, curved cylinders)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 37.0,
+             "unit": "percent",
+             "what": "triangle reduction 336 -> 232 tris by inner-bend-only welding"
+            },
+            {
+             "value": 45.0,
+             "unit": "degrees",
+             "what": "crease/dihedral threshold used to protect outer-bend silhouette in the QEM mapping"
+            }
+           ],
+           "contradictions": ""
+          },
+          "source_card_id": "C01",
+          "source_url": "https://cgtyphoon.com/topology/optimize-low-poly-cylinders/",
+          "missing": [
+           "edge_loop_analysis",
+           "hard_edge_attribute_io"
+          ]
+         },
+         {
+          "recipe_id": "crowd-c08",
+          "file": null,
+          "status": "blocked(needs uv_seam_io)",
+          "evidence": {
+           "claim": "Before baking/exporting hard-surface assets: place a UV seam at every hard edge (> ~45-90 deg), straighten curved/angled UV island borders to 90 degrees, triangulate the low-poly BEFORE baking and export, exaggerate high-poly chamfers so highlights span >= 2-4 texels after mip/compression, and bake MikkTSpace at 2x resolution with 4-32 px dilation.",
+           "sources": [
+            "https://80.lv/articles/best-practices-for-hard-surface-normal-map-baking",
+            "https://80.lv/articles/tutorial-types-of-normal-maps-common-problems",
+            "https://80.lv/articles/breakdown-creating-a-game-ready-retro-futuristic-anomaly-detector"
+           ],
+           "independent_sources": 3,
+           "card_id": "C08",
+           "asset_class": "hard-surface hero props & weapons (baked)",
+           "source_type": "authored",
+           "numbers": [
+            {
+             "value": 45.0,
+             "unit": "degrees",
+             "what": "hard-edge / UV-seam sync threshold (~45-90 deg)"
+            },
+            {
+             "value": 90.0,
+             "unit": "degrees",
+             "what": "straighten UV island borders to 90 degrees"
+            },
+            {
+             "value": 2.0,
+             "unit": "ratio",
+             "what": "bake at 2x resolution and downscale"
+            },
+            {
+             "value": 8.0,
+             "unit": "px",
+             "what": "dilation padding: 4-8 @1024, 8-16 @2048, 16-32 @4096"
+            },
+            {
+             "value": 4.0,
+             "unit": "count",
+             "what": "chamfer highlight width >= 2-4 texels at target resolution"
+            }
+           ],
+           "contradictions": "Tension with C06 (FWN single smoothing group, no bake): C08 applies when a high-to-low normal bake is used."
+          },
+          "source_card_id": "C08",
+          "source_url": "https://80.lv/articles/best-practices-for-hard-surface-normal-map-baking",
+          "missing": [
+           "uv_attribute_io",
+           "normal_attribute_io"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "when": "modular / tiling borders shared between assets",
+       "node": {
+        "id": "authored.modular",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-b65",
+          "file": null,
+          "status": "blocked(needs normal_attribute_io)",
+          "evidence": {
+           "claim": "Average or transfer vertex normals across shared open borders (Vertex Normals Stitcher, Maya Transfer Attributes, Blender Data Transfer) BEFORE splitting modular tiles, so two smooth curved modular pieces meeting at a seam do not show shading discontinuities.",
+           "sources": [
+            "http://wiki.polycount.com/wiki/VertexNormal"
+           ],
+           "independent_sources": 1,
+           "card_id": "B65",
+           "asset_class": "building (modular kits / tiled chunks)",
+           "source_type": "authored",
+           "numbers": [],
+           "contradictions": "",
+           "extends": "R10(border lock is tested; the NORMAL stitch across open borders is not)"
+          },
+          "source_card_id": "B65",
+          "source_url": "http://wiki.polycount.com/wiki/VertexNormal",
+          "missing": [
+           "normal_attribute_io"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "when": "budget_ratio <= 0.02 (extreme far LOD, ~70:1)",
+       "node": {
+        "id": "authored.extreme",
+        "question": null,
+        "candidates": [
+         {
+          "recipe_id": "crowd-c26",
+          "file": "recipes/crowd/C26.json",
+          "status": "untested",
+          "evidence": {
+           "claim": "For extreme reduction (e.g. 35k -> 500 tris) do NOT use default balanced feature weights: pre-weld floating parts (WeldDist 0.02), raise Geometry Importance to 10 (silhouette over UV/normals), pass meshopt_SimplifyPreserveFolds for thin opposite-facing sheets, and thicken sub-pixel thin geometry (cables/fences) on far LODs or swap to a Billboard Cloud (PixelError 20).",
+           "sources": [
+            "https://www.simplygon.com/blog/b6ed75c9-eaaf-4669-bee8-eeb16c1987e9",
+            "https://techartaid.com/posts/cheatsheet/",
+            "https://www.simplygon.com/blog/dd10914d-b7a4-4a78-9b3c-35eec441495d",
+            "https://raw.githubusercontent.com/zeux/meshoptimizer/master/README.md"
+           ],
+           "independent_sources": 3,
+           "card_id": "C26",
+           "asset_class": "thin structural geometry (cables, wires, fences, railings) & extreme low-poly LODs",
+           "source_type": "any",
+           "numbers": [
+            {
+             "value": 500.0,
+             "unit": "tris",
+             "what": "extreme target: 35k -> 500 tris"
+            },
+            {
+             "value": 0.02,
+             "unit": "ratio",
+             "what": "WeldDist 0.02 pre-weld"
+            },
+            {
+             "value": 10.0,
+             "unit": "ratio",
+             "what": "Geometry Importance 10"
+            },
+            {
+             "value": 20.0,
+             "unit": "px",
+             "what": "Billboard Cloud PixelError 20 for fence assets"
+            },
+            {
+             "value": 1.0,
+             "unit": "px",
+             "what": "sub-pixel thickness aliasing threshold"
+            }
+           ],
+           "contradictions": "",
+           "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)"
+          },
+          "source_card_id": "C26",
+          "source_url": "https://www.simplygon.com/blog/b6ed75c9-eaaf-4669-bee8-eeb16c1987e9"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "when": "any source: input-quality gates",
+    "node": {
+     "id": "gates",
+     "question": null,
+     "computed_by": "metric.quality (min angle) / sliver shares (bench columns)",
+     "candidates": [
+      {
+       "recipe_id": "crowd-b71",
+       "file": "recipes/crowd/B71.json",
+       "status": "untested",
+       "evidence": {
+        "claim": "If the input mesh has slivers (min triangle angle <5 degrees or base/height >40) and the target is baking/remesh/retopo, run isotropic triangle remesh first (Houdini Remesh 2.0 iterations 3-4, or MeshLab targetlen 1% / featuredeg 30 / checksurfdist on) or Remove T-Vertices edge-flip at ratio 10-20 before decimation.",
+        "sources": [
+         "https://www.sidefx.com/docs/houdini/nodes/sop/remesh.html",
+         "https://pymeshlab.readthedocs.io/en/latest/filter_list.html",
+         "https://80.lv/articles/full-photogrammetry-guide-for-3d-artists"
+        ],
+        "independent_sources": 3,
+        "card_id": "B71",
+        "asset_class": "generic (sliver-heavy input)",
+        "source_type": "any",
+        "numbers": [
+         {
+          "value": 5.0,
+          "unit": "degrees",
+          "what": "min-angle sliver gate"
+         },
+         {
+          "value": 40.0,
+          "unit": "ratio",
+          "what": "aspect-ratio sliver gate"
+         },
+         {
+          "value": 20.0,
+          "unit": "ratio",
+          "what": "Remove T-Vertices edge-flip ratio (10-20)"
+         },
+         {
+          "value": 4.0,
+          "unit": "count",
+          "what": "remesh iterations cap (3-4)"
+         },
+         {
+          "value": 1.0,
+          "unit": "percent",
+          "what": "MeshLab targetlen (percent bbox diag)"
+         },
+         {
+          "value": 30.0,
+          "unit": "degrees",
+          "what": "featuredeg crease threshold"
+         }
+        ],
+        "contradictions": "",
+        "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)",
+        "extends": "R27-adjacent"
+       },
+       "source_card_id": "B71",
+       "source_url": "https://www.sidefx.com/docs/houdini/nodes/sop/remesh.html"
+      },
+      {
+       "recipe_id": "crowd-c14",
+       "file": null,
+       "status": "blocked(needs topology_preserving_qem)",
+       "evidence": {
+        "claim": "When decimating props with handles/through-holes (genus > 0), enable topology-preserving QEM: preservetopology=True (locks Euler genus), preservenormal=True, preserveboundary=True with boundaryweight 1-5, qualitythr 0.3-0.5, planarquadric=True; disable optimalplacement if flat-area spikes appear.",
+        "sources": [
+         "https://pymeshlab.readthedocs.io/en/0.1.9/filter_list.html"
+        ],
+        "independent_sources": 1,
+        "card_id": "C14",
+        "asset_class": "high-genus props (handles, rings, railings, grates, perforated frames)",
+        "source_type": "any",
+        "numbers": [
+         {
+          "value": 0.4,
+          "unit": "ratio",
+          "what": "qualitythr 0.3-0.5 sliver-quality penalty"
+         },
+         {
+          "value": 3.0,
+          "unit": "ratio",
+          "what": "boundaryweight 1.0-5.0 for open boundaries"
+         },
+         {
+          "value": 0.001,
+          "unit": "ratio",
+          "what": "planarquadric planarweight default 0.001 (lower simplifies flat regions more)"
+         }
+        ],
+        "contradictions": ""
+       },
+       "source_card_id": "C14",
+       "source_url": "https://pymeshlab.readthedocs.io/en/0.1.9/filter_list.html",
+       "missing": [
+        "topology_preserving_qem"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "when": "any source: locked camera (top-down / isometric / tilt <= 45 deg)",
+    "node": {
+     "id": "camera_locked",
+     "question": null,
+     "candidates": [
+      {
+       "recipe_id": "crowd-c40",
+       "file": "recipes/crowd/C40.json",
+       "status": "untested",
+       "evidence": {
+        "claim": "For top-down/isometric/fixed-camera assets, drive QEM with hemisphere visibility WEIGHTS (HemisphereCoverageAngle=90 deg for <=45 deg camera tilt) and CullOccludedGeometry=False -- never hard-cull undersides that shadows and reflections still see -- and bucket view-specific proxies by camera distance with MaxDeviation-driven reduction.",
+        "sources": [
+         "https://www.simplygon.com/blog/9445b41c-7e2b-42a5-9b71-28b0d3959a50",
+         "https://www.simplygon.com/blog/13781576-0306-4ffc-9849-5781cb032ecb"
+        ],
+        "independent_sources": 1,
+        "card_id": "C40",
+        "asset_class": "top-down / isometric / fixed-camera assets (RTS, ARPG, tactical sims)",
+        "source_type": "any",
+        "numbers": [
+         {
+          "value": 90.0,
+          "unit": "degrees",
+          "what": "HemisphereCoverageAngle 90 deg (camera tilt <= 45 deg in any direction)"
+         },
+         {
+          "value": 50.0,
+          "unit": "percent",
+          "what": "reduction target ratio driven by visibility weights"
+         },
+         {
+          "value": 2000.0,
+          "unit": "cm",
+          "what": "distance buckets: <=2000 cm aggregate; <=5000 / <=30000 cm / infinity reduce by MaxDeviation"
+         }
+        ],
+        "contradictions": "Tension with C39 (hard occlusion culling on LOD0): C40 keeps culling OFF for top-down assets because dynamic shadow maps and reflection captures hit culled backs from oblique angles.",
+        "runnable": "RUNNABLE-WITH-PARAMS (validated exit 0)",
+        "extends": "L24(partial)"
+       },
+       "source_card_id": "C40",
+       "source_url": "https://www.simplygon.com/blog/9445b41c-7e2b-42a5-9b71-28b0d3959a50"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "dropped_duplicates": [
+  {
+   "id": "A01",
+   "dup_of": "R02",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A02",
+   "dup_of": "R02",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A03",
+   "dup_of": "R01",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A04",
+   "dup_of": "R03",
+   "goes_to": "budgets_crowd.json entry uefn_2026_per_class"
+  },
+  {
+   "id": "A05",
+   "dup_of": "R15",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A06",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A07",
+   "dup_of": "R30",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A08",
+   "dup_of": "C18",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A09",
+   "dup_of": "R13",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A10",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A11",
+   "dup_of": "R04",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A12",
+   "dup_of": "C26",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A13",
+   "dup_of": "R17",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A14",
+   "dup_of": "L24",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A15",
+   "dup_of": "R32",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A16",
+   "dup_of": "R39",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A17",
+   "dup_of": "R39",
+   "goes_to": "budgets_crowd.json entry vegetation_billboard_ladder"
+  },
+  {
+   "id": "A18",
+   "dup_of": "L13",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A19",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A20",
+   "dup_of": "R20",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A21",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A22",
+   "dup_of": "R02",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A23",
+   "dup_of": "R01",
+   "goes_to": "budgets_crowd.json entry cad_assembly_ladder"
+  },
+  {
+   "id": "A24",
+   "dup_of": "R33",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A25",
+   "dup_of": "R30",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A26",
+   "dup_of": "R34",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A27",
+   "dup_of": "R07",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A28",
+   "dup_of": "R08",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A29",
+   "dup_of": "R11",
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A30",
+   "dup_of": "L19",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A31",
+   "dup_of": "R44",
+   "goes_to": "budgets_crowd.json entry msfs_aviation_7tier"
+  },
+  {
+   "id": "A32",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry gltf_msft_lod_tiers"
+  },
+  {
+   "id": "A33",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry vrchat_2026_avatars"
+  },
+  {
+   "id": "A34",
+   "dup_of": "L24",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A35",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A36",
+   "dup_of": "B69(staged arm, dup R20)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A37",
+   "dup_of": "R23",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A38",
+   "dup_of": "R31",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A39",
+   "dup_of": "R16",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A40",
+   "dup_of": "R26",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A41",
+   "dup_of": "R27",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A42",
+   "dup_of": "R30",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A43",
+   "dup_of": "R19",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A44",
+   "dup_of": "R34",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A45",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A46",
+   "dup_of": "R43",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "A47",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry fortnite_per_class_lod0"
+  },
+  {
+   "id": "A48",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry roblox_meshpart_cap"
+  },
+  {
+   "id": "A49",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry texel_density_tiers"
+  },
+  {
+   "id": "A50",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry terrain_vdpm"
+  },
+  {
+   "id": "A51",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "A52",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry aaa_character_range"
+  },
+  {
+   "id": "B01",
+   "dup_of": "R20 (stepped-50% QECD scan pre-pass) - same staged idea; card adds RealityCapture-specific settings (Density Equalization, Border Decimation, singleton merging, gutter px).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B02",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B03",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry bake_source_ceiling"
+  },
+  {
+   "id": "B04",
+   "dup_of": "R01 (UE manual ratio ladder) - same 50%/step ladder; card adds the ~250k ZBrush proxy and LOD4/5 shared-texture memory rule.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B05",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B06",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B07",
+   "dup_of": "R10 (chunked border lock) - same locked-border tiling idea.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B08",
+   "dup_of": "R10 (chunked border lock) - adds 3-5% overlap and per-tile Absolute (not relative) targets.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B09",
+   "dup_of": "R19 (MeshLab QECD scans) - same tool and settings family.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B10",
+   "dup_of": "C36",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B11",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B12",
+   "dup_of": "R23 (ZRemesher sculpt adaptive) - same tool/settings.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B13",
+   "dup_of": "R46 (deforming character retopo with joint loops); hair-card budgets overlap R40/R41.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B14",
+   "dup_of": "R31 (kitbash Blender voxel->quad) - adds the Shrinkwrap Target-Normal-Project refit step.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B15",
+   "dup_of": "R17 (Blender collapse organic) - adds vertex-group protection and the Triangulate=On ratio rule.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B16",
+   "dup_of": "R18 (Blender un-subdivide; blocked stub) - identical idea.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B18",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B19",
+   "dup_of": "R27 (Houdini remesh isotropic) - same SOP; card adds adaptive sizing, gradation clamps, UV seam resampling.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B20",
+   "dup_of": "R27-adjacent (isotropic remesh idea; MeshLab variant with per-move Hausdorff guard).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B21",
+   "dup_of": "R33-adjacent (CAD post-tessellation cleanup).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B22",
+   "dup_of": "R33-adjacent (CAD ingress).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B23",
+   "dup_of": "R16 (Blender planar dissolve 5deg) - same idea; card adds the 1-degree lower bound, full Delimit set, and mandatory post-triangulation.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B24",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B25",
+   "dup_of": "R23/R24-adjacent (ZRemesher); the v3 Detect-Edge CAD mode is the delta.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B27",
+   "dup_of": "C45->R10 family",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B28",
+   "dup_of": "R34 (Maya polyreduce seam-safe) - same node/settings.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B29",
+   "dup_of": "R26 (Houdini polyreduce equalize) - same SOP/settings.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B30",
+   "dup_of": "L24 (delete hidden then reduce) - this is the production-tool version with soft occlusion weights.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B31",
+   "dup_of": "R30 (kitbash VDB wrap) - same wrap idea; adds the flood-fill vs GWN switch and unsigned-field mode for open sheets.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B32",
+   "dup_of": "R29 (Houdini Labs GameRes) - identical tool.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B33",
+   "dup_of": "L24 (delete hidden then reduce) - closed-shell production variant that preserves UVs/bevels.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B34",
+   "dup_of": "L24 (delete hidden then reduce) - Sphere-mode production implementation.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B35",
+   "dup_of": "R32 (Simplygon remesh proxy) - identical.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B36",
+   "dup_of": "C40",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B37",
+   "dup_of": "R15 (HLOD merged proxy) - identical tool flow.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B38",
+   "dup_of": "R31 (kitbash Blender voxel quad) - decimate + data-transfer variant of the voxel-wrap flow.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B39",
+   "dup_of": "R30/L04 (voxel wrap / offset iso-surface) - MeshLab unsigned-offset offset-shell variant.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B40",
+   "dup_of": "L03-adjacent (visual hull from multi-view capture, but point-cloud+Poisson rather than silhouette carving).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B41",
+   "dup_of": "R39 (Simplygon billboard cloud) - identical.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B42",
+   "dup_of": "R39 (billboard cloud) - OuterShell mode variant for fences/cages.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B43",
+   "dup_of": "R37 (SpeedTree mesh LODs) - same tool; card adds Grow Scale/Jumble/spine-shrink dynamic-LOD specifics.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B44",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B45",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B46",
+   "dup_of": "R02 (UE LODGroup presets) + R12 (Nanite static fallback).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B47",
+   "dup_of": "R45-adjacent (character LOD halving); bone prioritization + volumetric correction are the delta.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B48",
+   "dup_of": "R07 + R08 + R09 (meshopt error-bounded / attribute QEM / faceted weld-permissive) - this is the full practitioner pipeline behind those cards.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B50",
+   "dup_of": "A49(texel entry)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B51",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B52",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B53",
+   "dup_of": "R43-adjacent (hard edges at UV seams); the numeric thresholds are the delta.",
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B54",
+   "dup_of": "R43 (hard edges at UV seams) - identical.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B55",
+   "dup_of": "R42 (cylinder side-count sizing) - identical rule.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B56",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B57",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B58",
+   "dup_of": "R46-adjacent (deforming character retopo with joint loops).",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B59",
+   "dup_of": "R46-adjacent.",
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B60",
+   "dup_of": "R46-adjacent.",
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B61",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B62",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B63",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B64",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "B67",
+   "dup_of": "R40/R41 (hair-card ladder) - adds the never-QEM, drop-layers reduction rule.",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "B68",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry mobile_hero_2026"
+  },
+  {
+   "id": "B70",
+   "dup_of": "R43 partial (covers one of the three routes).",
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C02",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C03",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C04",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C06",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C07",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C10",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C12",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C13",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C15",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C16",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C21",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C22",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C23",
+   "dup_of": "B57(rule)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C24",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C25",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C27",
+   "dup_of": "R10 (per-material split + locked borders)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C28",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C29",
+   "dup_of": "R38/R39 (impostor/billboard far LODs)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C30",
+   "dup_of": "R38/R39 (impostor/billboard far LODs)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C31",
+   "dup_of": "R40/R41 (hair-card ladder)",
+   "goes_to": "budgets_crowd.json entry hair_card_ladder"
+  },
+  {
+   "id": "C33",
+   "dup_of": "R30/R31 (voxel wrap for hidden parts)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C34",
+   "dup_of": "R10 (partial: terrain tile border locking) + L27 (geo-mipmap morph bands)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C35",
+   "dup_of": "B69(staged arm)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C37",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C41",
+   "dup_of": "R04 (error-targeted QEM)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C42",
+   "dup_of": "R30/R31 (partial: GWN hole-preserving voxel wrap)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C43",
+   "dup_of": "R04 (partial: error-driven stopping; adds attribute-aware flags + the screen-error switch formula)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C44",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C45",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C46",
+   "dup_of": "R30/R31 (partial: watertight hidden-interior proxy remesh)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C47",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json entry fps_viewmodel"
+  },
+  {
+   "id": "C48",
+   "dup_of": null,
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  },
+  {
+   "id": "C49",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C50",
+   "dup_of": null,
+   "goes_to": "budgets_crowd.json rules[] (rule of thumb / engine knob, no tool recipe)"
+  },
+  {
+   "id": "C51",
+   "dup_of": "B56(rule)",
+   "goes_to": "dropped: duplicate of an existing spec_tree (R) / longshot_tree (L) card or a cross-file duplicate"
+  }
+ ]
+}

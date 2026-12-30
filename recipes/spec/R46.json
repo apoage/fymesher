@@ -1,0 +1,15 @@
+{
+  "recipe": 1,
+  "id": "spec-r46-deforming-character-retopo",
+  "status": "blocked",
+  "card": "R46",
+  "title": "Deforming character retopo (joint loops)",
+  "doc": "[R46] Blocked: requires anatomical joint/face guide curves (3 loops elbow/knee, 4 shoulder, 2 knuckle, eye/mouth loops), edge-loop-aware reduction, and symmetry; spec forbids auto-decimating LOD0.",
+  "missing": [
+    "anatomical_guide_detector",
+    "edge_loop_unsubdivide",
+    "symmetry_collapse"
+  ],
+  "source_url": "https://quickpoly.com/blog/retopology-in-blender-turn-a-dense-sculpt-into-a-game-ready-mesh",
+  "steps": []
+}

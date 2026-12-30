@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "guide-check",
+  "doc": "Gate check of an output mesh against guide loops, strokes, poles and symmetry (legacy `fymesher guide-check`)",
+  "load": { "weld": { "mode": "raw" } },
+  "steps": [
+    { "do": "run", "id": "check", "module": "metric.guide_check" }
+  ]
+}

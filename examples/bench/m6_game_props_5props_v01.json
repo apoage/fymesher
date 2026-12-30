@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "out_dir": "out/m6_v01/geo",
+  "dist_samples": 200000,
+  "arms": ["tri_iso", "tri_qem", "quad_a", "quad_guides", "route_b_lod0"],
+  "props": [
+    {
+      "id": "oil_barrel",
+      "short": "barrel",
+      "class": "moulded",
+      "clean_high": "out/m1_v02/barrel/clean_v01.glb",
+      "budgets": [508, 380, 124],
+      "guides": "examples/guides/barrel_hoops_v05.json"
+    },
+    {
+      "id": "wooden_crate",
+      "short": "crate",
+      "class": "hard",
+      "clean_high": "out/m1_v02/crate/clean_v01.glb",
+      "budgets": [264, 188, 96],
+      "guides": null,
+      "guide_note": "skipped: M5 VLM painter not built; no hand-made guides.json for wooden_crate"
+    },
+    {
+      "id": "cooler_box",
+      "short": "cooler",
+      "class": "moulded",
+      "clean_high": "out/m1_v02/cooler/clean_v01.glb",
+      "budgets": [598, 390, 180],
+      "guides": null,
+      "guide_note": "skipped: M5 VLM painter not built; no hand-made guides.json for cooler_box"
+    },
+    {
+      "id": "wpn_boat_shotgun_pump",
+      "short": "shotgun",
+      "class": "weapon",
+      "clean_high": "out/m1_v02/shotgun/clean_v01.glb",
+      "budgets": [3200, 1600, 500],
+      "guides": null,
+      "guide_note": "skipped: M5 VLM painter not built; no hand-made guides.json for wpn_boat_shotgun_pump"
+    },
+    {
+      "id": "shambler",
+      "short": "shambler",
+      "class": "character",
+      "clean_high": "out/m4_v01/shambler_clean_light/clean_v01.glb",
+      "budgets": [5000, 2000, 1000],
+      "guides": "examples/guides/shambler_v02.json"
+    }
+  ]
+}

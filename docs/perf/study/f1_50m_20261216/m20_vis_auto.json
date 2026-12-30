@@ -1,0 +1,137 @@
+{
+  "directions": 64,
+  "faces": 3788496,
+  "glb": null,
+  "hidden_share": {
+    "component_rows": [
+      {
+        "area": 6.4767288613139655,
+        "faces": 3788496,
+        "fully_hidden": false,
+        "hidden_area": [
+          0.0703114666188728,
+          0.07486290526395549,
+          0.15259663767575216
+        ],
+        "hidden_faces": [
+          337986,
+          364560,
+          690619
+        ],
+        "id": 0,
+        "inner_only_area": 0.023676384958658807,
+        "mean_score": 0.7521367207710223
+      }
+    ],
+    "components": 1,
+    "components_fully_hidden": 0,
+    "degenerate_faces": 0,
+    "faces": 3788496,
+    "fully_hidden_area": 0.0,
+    "ground_faces": 0,
+    "hidden": [
+      {
+        "area": 0.0703114666188728,
+        "area_share": 0.010856015146604172,
+        "count_share": 0.0892137671519252,
+        "faces": 337986,
+        "rule": "score == 0",
+        "threshold": 0.0
+      },
+      {
+        "area": 0.07486290526395549,
+        "area_share": 0.01155875239908803,
+        "count_share": 0.09622816019866459,
+        "faces": 364560,
+        "rule": "score < 0.05",
+        "threshold": 0.05
+      },
+      {
+        "area": 0.15259663767575216,
+        "area_share": 0.023560757435319615,
+        "count_share": 0.18229371233333755,
+        "faces": 690619,
+        "rule": "score < 0.25",
+        "threshold": 0.25
+      }
+    ],
+    "inner_only": {
+      "area": 0.023676384958658807,
+      "area_share": 0.0036556084816333446,
+      "count_share": 0.025059812653886925,
+      "faces": 94939,
+      "rule": "inner > 0 && outer == 0",
+      "threshold": 0.0
+    },
+    "mean_score": 0.7521367207710223,
+    "total_area": 6.4767288613139655
+  },
+  "input": "organic_20m.glb",
+  "input_fnv1a64": null,
+  "output": null,
+  "params": {
+    "dirs": 64,
+    "eps": 0.0002591807339060928,
+    "eps_relative": true,
+    "ground_tol": 0.01,
+    "ground_z": null,
+    "seed": 20261201,
+    "views": {
+      "kind": "sphere"
+    }
+  },
+  "peak_rss_mb": 1737.51171875,
+  "prepass": {
+    "attributes": "positions only (the pre-pass carries no UVs, normals or materials)",
+    "clamp_cells": 1.5,
+    "crease_deg": 30.0,
+    "error_bound": 0.008723849728943786,
+    "faces_in": 19699584,
+    "faces_out": 3788496,
+    "meaning": "visibility ran on the pre-pass result: faces, the per-face scores (--scores, --glb, -o) and the hidden share refer to the REDUCED mesh (face_order prepass_output), not to the input faces",
+    "mode": "auto",
+    "ran": true,
+    "report": {
+      "bad_edges_first": 197644,
+      "bad_edges_last": 0,
+      "cell_size": 0.0033578113262503592,
+      "collapsed_faces": 15329434,
+      "crease_deg": 30.0,
+      "duplicate_faces": 581654,
+      "error_bound": 0.008723849728943786,
+      "faces_in": 19699584,
+      "faces_out": 3788496,
+      "input_boundary_edges": 0,
+      "input_nonmanifold_edges": 0,
+      "max_vertex_shift": 0.005267020813776438,
+      "method": "grid_cluster_qem (Lindstrom 2000)",
+      "passes": 1,
+      "refined_vertices": 2559808,
+      "repair_rounds": 16,
+      "seconds": 57.395110884,
+      "split_cells": 86173,
+      "target_faces": 1500000,
+      "unclustered_vertices": 71149,
+      "vertices_in": 9849794,
+      "vertices_out": 1894232,
+      "weld_bad_first": 0,
+      "weld_check": true,
+      "weld_rounds": 0
+    },
+    "target_faces": 1500000,
+    "threshold": 4000000
+  },
+  "scores": null,
+  "seconds": {
+    "load": 1.447,
+    "report": 0.725,
+    "total": 139.241,
+    "visibility": 134.749,
+    "weld": 2.319,
+    "write": 0.0
+  },
+  "vertices": 1894232,
+  "views_per_side_max": 32,
+  "weld": 0.0,
+  "work_bytes_per_face": 38
+}

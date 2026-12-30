@@ -1,0 +1,9 @@
+{
+  "recipe": 1,
+  "id": "features-voting",
+  "doc": "Multi-ring normal-voting sharp-feature detection (legacy `fymesher features --mode voting`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    { "do": "run", "id": "features", "module": "features.voting" }
+  ]
+}

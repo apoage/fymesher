@@ -1,0 +1,125 @@
+# FYM-B0 census of the public benchmark set (scripts/bench/models.json), 2026-12-06, devbox
+# binary: fymesher 0.0.1 release built from B0 (crates = main 4862e58), sha256 prefix 3b2fb46c9e564432
+# command: python3 scripts/bench/census.py --bin <fymesher> --out <csv>  (info + visibility, each under timeout 600 prlimit --as=12000000000; sequential)
+# hidden0 = visibility rule 'score == 0' (64 directions); peak RSS / wall from /usr/bin/time; path relative to the bench dir
+id,class,tris,faces,vertices,components,boundary_edges,nonmanifold_edges,degenerate_faces,inconsistent_edges,closed_manifold,hidden0_faces,hidden0_count_share,hidden0_area_share,inner_only_area_share,load_ok,error,info_rc,info_wall_s,info_peak_rss_mb,vis_rc,vis_wall_s,vis_peak_rss_mb,flags,path
+t10k-53090-sopa-coin,raw-soup,3180,3180,532,1,0,1590,0,0,False,12,0.0038,0.0000,0.0000,yes,,0,0.21,8,0,0.07,8,,converted/t10k-53090-sopa-coin.obj
+t10k-49038-cube-in-sphere,raw-soup,3508,3508,1944,2,1007,67,0,0,False,172,0.0491,0.0212,0.3245,yes,,0,0.03,8,0,0.11,8,,converted/t10k-49038-cube-in-sphere.obj
+t10k-50738-counter-part,raw-soup,1094,1094,620,1,208,0,0,0,False,0,0.0000,0.0000,0.0000,yes,,0,0.05,8,0,0.02,8,,converted/t10k-50738-counter-part.obj
+t10k-45811-moon-shot,raw-soup,1037876,1037876,517712,1,0,78,0,720,False,4920,0.0047,0.0011,0.0103,yes,,0,2.43,165,0,7.59,166,,converted/t10k-45811-moon-shot.obj
+t10k-37415-sotc-cleanup-test,raw-soup,13340,13340,7853,209,2112,78,0,11,False,3945,0.2957,0.5796,0.0092,yes,,0,0.02,8,0,0.06,8,,converted/t10k-37415-sotc-cleanup-test.obj
+t10k-67709-nyc-manhole,raw-soup,12291,12291,8176,460,3855,672,0,120,False,851,0.0692,0.2031,0.1242,yes,,0,0.02,8,0,0.04,8,,converted/t10k-67709-nyc-manhole.obj
+t10k-498460-dragonfly-wings,raw-soup,175562,175562,95588,4238,88,576,0,1714,False,35819,0.2041,0.1743,0.0301,yes,,0,0.19,31,0,0.63,33,,converted/t10k-498460-dragonfly-wings.obj
+t10k-116060-croco-bike,raw-soup,34312,34312,16716,24,130,959,0,338,False,6325,0.1843,0.3041,0.0029,yes,,0,0.04,10,0,0.16,11,,converted/t10k-116060-croco-bike.obj
+t10k-79093-northern-warrior,raw-soup;organic,247429,247428,123762,4,303,44,0,0,False,21389,0.0867,0.0019,0.0000,yes,,0,0.28,44,0,1.44,44,faces 247428 != manifest tris 247429 | visibility faces 247429 != info faces 247428,converted/t10k-79093-northern-warrior.obj
+t10k-87674-mccormick-tractor,raw-soup;mixed-assembly,858054,857992,427968,67,474,763,0,0,False,166927,0.1946,0.2890,0.0038,yes,,0,0.98,128,0,6.78,128,faces 857992 != manifest tris 858054 | visibility faces 858054 != info faces 857992,converted/t10k-87674-mccormick-tractor.obj
+t10k-134705-napier-deltic-engine,raw-soup;mixed-assembly,131548,131548,66045,33,1860,175,0,0,False,44332,0.3370,0.3973,0.0000,yes,,0,0.15,25,0,1.01,25,,converted/t10k-134705-napier-deltic-engine.obj
+t10k-444166-poseable-hand,raw-soup;organic,335456,335455,171429,78,9169,50,0,1,False,217,0.0006,0.0054,0.0004,yes,,0,0.42,50,0,2.57,55,faces 335455 != manifest tris 335456 | visibility faces 335456 != info faces 335455,raw/t10k-444166-poseable-hand/444166.obj
+t10k-40583-caliper-roller-hook,cad-sharp-features,8216,8216,4108,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.06,8,,converted/t10k-40583-caliper-roller-hook.obj
+t10k-70922-atari-cartridge-housing,cad-sharp-features;planar-hard-surface,3270,3270,1637,1,0,0,0,0,True,4,0.0012,0.0002,0.0000,yes,,0,0.01,8,0,0.03,8,,converted/t10k-70922-atari-cartridge-housing.obj
+t10k-136023-violin-bracket,cad-sharp-features,9970,9970,4985,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.02,8,0,0.06,8,,converted/t10k-136023-violin-bracket.obj
+t10k-1483721-gopro-longboard-clamp,cad-sharp-features,47432,47432,23708,1,0,0,0,0,True,82,0.0017,0.0054,0.0000,yes,,0,0.06,12,0,0.29,13,,converted/t10k-1483721-gopro-longboard-clamp.obj
+t10k-44950-mk7-extruder-part,cad-sharp-features,5280,5280,2628,1,0,0,0,0,True,47,0.0089,0.0114,0.0000,yes,,0,0.01,8,0,0.04,8,,converted/t10k-44950-mk7-extruder-part.obj
+t10k-86593-coverslip-holder,cad-sharp-features;planar-hard-surface,3992,3992,1896,1,0,0,0,0,True,4,0.0010,0.0022,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-86593-coverslip-holder.obj
+t10k-34785-spiral-bevel-gear,cad-sharp-features,11652,11652,5826,1,0,0,0,0,True,45,0.0039,0.0076,0.0000,yes,,0,0.01,8,0,0.05,8,,converted/t10k-34785-spiral-bevel-gear.obj
+t10k-110203-reduction-gear,extrusion,2772,2772,1364,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-110203-reduction-gear.obj
+t10k-55352-planetary-gears,extrusion,2920,2920,1460,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-55352-planetary-gears.obj
+t10k-81221-nautilus-gear,extrusion,6948,6948,3428,1,0,0,0,0,True,18,0.0026,0.0010,0.0000,yes,,0,0.02,8,0,0.03,8,,converted/t10k-81221-nautilus-gear.obj
+t10k-70561-tiny-planetary-gears,extrusion,1052,1052,526,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.00,8,0,0.01,8,,converted/t10k-70561-tiny-planetary-gears.obj
+t10k-45562-gingerbread-cookie-cutter,extrusion,2048,2048,1024,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-45562-gingerbread-cookie-cutter.obj
+t10k-49378-sesame-street-sign,extrusion,34012,34012,17006,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.04,10,0,0.21,11,,converted/t10k-49378-sesame-street-sign.obj
+t10k-53858-vase,revolution-round,3344,3344,1674,1,0,0,0,0,True,811,0.2425,0.2504,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-53858-vase.obj
+t10k-42035-cord-spool,revolution-round,3890,3890,1935,1,0,0,0,0,True,493,0.1267,0.1821,0.0000,yes,,0,0.01,8,0,0.02,8,,converted/t10k-42035-cord-spool.obj
+stanford-bunny,scan;organic,69451,69451,34834,1,223,0,0,0,False,0,0.0000,0.0000,0.0000,yes,,0,0.08,15,0,0.41,16,,converted/stanford-bunny.obj
+stanford-dragon,scan;organic,871414,871306,435545,1,0,0,0,0,True,11009,0.0126,0.0049,0.0000,yes,,0,1.30,130,0,6.89,130,faces 871306 != manifest tris 871414 | visibility faces 871414 != info faces 871306,converted/stanford-dragon.obj
+stanford-happy-buddha,scan;organic,1087716,1087474,543524,1,0,32,0,0,False,6258,0.0058,0.0011,0.0000,yes,,0,2.50,171,0,8.44,172,faces 1087474 != manifest tris 1087716 | visibility faces 1087716 != info faces 1087474,converted/stanford-happy-buddha.obj
+stanford-armadillo,scan;organic,345944,345944,172974,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.71,55,0,2.36,56,,converted/stanford-armadillo.obj
+crane-spot,organic,5856,5856,2930,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.03,8,,raw/crane-spot/spot_triangulated.obj
+crane-blub,organic,14208,14208,7106,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.02,8,0,0.08,9,,raw/crane-blub/blub_triangulated.obj
+crane-inigo-dragon,organic,500000,500000,250030,15,0,0,0,0,True,112,0.0002,0.0000,0.0000,yes,,0,0.57,94,0,3.51,95,,raw/crane-inigo-dragon/dragon-meshed.obj
+crane-chiba-city,planar-hard-surface;mixed-assembly,7740,7740,4306,219,0,0,0,0,True,89,0.0115,0.0170,0.0010,yes,,0,0.01,8,0,0.04,8,,raw/crane-chiba-city/city_triangulated.obj
+crane-sdcc-building,planar-hard-surface;mixed-assembly,39498,39498,24302,210,9090,0,0,0,False,8818,0.2237,0.2487,0.0253,yes,,0,0.08,17,0,0.21,18,,raw/crane-sdcc-building/building.obj
+crane-snakeboard,mixed-assembly,23680,23680,12018,15,320,0,0,0,False,2533,0.1070,0.0946,0.0006,yes,,0,0.03,10,0,0.11,10,,raw/crane-snakeboard/snakeboard_triangulated.obj
+fandisk,cad-sharp-features,12946,12946,6475,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.05,8,,raw/fandisk/fandisk.obj
+rocker-arm,cad-sharp-features,20088,20088,10044,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.02,9,0,0.11,9,,raw/rocker-arm/rocker-arm.obj
+utah-teapot,revolution-round;thin-shell,6320,6320,3241,4,160,0,0,0,False,59,0.0093,0.0238,0.0066,yes,,0,0.01,8,0,0.03,8,,raw/utah-teapot/teapot.obj
+abc-00000050,cad-sharp-features,44694,44694,22332,2,0,2,0,0,False,16607,0.3716,0.3639,0.0000,yes,,0,0.06,13,0,0.20,14,,raw/abc-00000050/00000050_80d90bfdd2e74e709956122a_trimesh_000.obj
+f360-45907-bfac5634-0000-0002e,extrusion,1952,1952,932,1,0,47,0,0,False,276,0.1414,0.0136,0.0000,yes,,0,0.01,8,0,0.01,8,,raw/f360-45907-bfac5634-0000-0002e/45907_bfac5634_0000_0002e.obj
+f360-49896-6387ac02-0000-0032e,extrusion,3196,3196,1518,1,0,0,0,0,True,2,0.0006,0.0004,0.0000,yes,,0,0.01,8,0,0.02,8,,raw/f360-49896-6387ac02-0000-0032e/49896_6387ac02_0000_0032e.obj
+f360-50784-bb6b362c-0001-0087e,extrusion,2040,2040,1050,15,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.01,8,0,0.01,8,,raw/f360-50784-bb6b362c-0001-0087e/50784_bb6b362c_0001_0087e.obj
+quadwild300-bracketinches,cad-sharp-features,16656,16656,8318,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.03,8,0,0.07,9,,raw/quadwild300-bracketinches/BracketInches.obj
+quadwild300-lowercontrolarm,cad-sharp-features,18642,18642,9317,1,0,0,0,0,True,1404,0.0753,0.0617,0.0000,yes,,0,0.02,8,0,0.08,9,,raw/quadwild300-lowercontrolarm/LowerControlArm.obj
+quadwild300-impeller,cad-sharp-features;revolution-round,26126,26126,13063,1,0,0,0,0,True,116,0.0044,0.0035,0.0000,yes,,0,0.03,9,0,0.13,10,,raw/quadwild300-impeller/impeller.obj
+quadwild300-hub,cad-sharp-features;revolution-round,12980,12980,6450,1,0,0,0,0,True,23,0.0018,0.0005,0.0000,yes,,0,0.02,8,0,0.06,8,,raw/quadwild300-hub/Hub.obj
+quadwild300-pinion,cad-sharp-features;extrusion,42878,42878,21439,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.05,13,0,0.24,14,,raw/quadwild300-pinion/pinion.obj
+quadwild300-gearbox,cad-sharp-features,128606,128606,64149,1,0,0,0,0,True,2279,0.0177,0.0197,0.0000,yes,,0,0.16,25,0,0.67,25,,raw/quadwild300-gearbox/gearbox.obj
+khr-boombox,planar-hard-surface;reference-game-topology,6036,6036,3133,14,194,0,0,0,False,463,0.0767,0.0138,0.0000,yes,,0,0.11,64,0,0.12,64,,raw/khr-boombox/BoomBox.glb
+khr-lantern,reference-game-topology;mixed-assembly;revolution-round,5394,5394,2737,17,48,0,0,0,False,244,0.0452,0.2270,0.0000,yes,,0,0.12,66,0,0.14,67,,raw/khr-lantern/Lantern.glb
+khr-water-bottle,revolution-round;reference-game-topology,4510,4510,2385,3,264,0,0,0,False,304,0.0674,0.1411,0.0000,yes,,0,0.14,62,0,0.12,63,,raw/khr-water-bottle/WaterBottle.glb
+khr-toy-car,mixed-assembly;revolution-round,108936,108936,56394,50,3842,0,0,0,False,21290,0.1954,0.0437,0.0024,yes,,0,0.15,31,0,0.60,32,,raw/khr-toy-car/ToyCar.glb
+khr-glass-vase-flowers,thin-shell;revolution-round,14036,14036,8164,72,2132,0,0,0,False,1359,0.0968,0.0679,0.0089,yes,,0,0.06,20,0,0.10,21,,raw/khr-glass-vase-flowers/GlassVaseFlowers.glb
+khr-potted-plant,thin-shell;organic;mixed-assembly,68409,68409,35677,514,1715,8,0,0,False,41460,0.6061,0.4025,0.0000,yes,,0,0.16,33,0,0.44,34,,raw/khr-potted-plant/DiffuseTransmissionPlant.glb
+khr-a-beautiful-game,mixed-assembly;revolution-round,1499072,1499072,749180,111,0,1664,0,596,False,434194,0.2896,0.1608,0.0000,yes,,0,3.35,493,0,10.89,494,,raw/khr-a-beautiful-game/ABeautifulGame.glb
+khr-chair-damask,mixed-assembly;reference-game-topology,9984,9984,5334,49,606,0,0,0,False,2625,0.2629,0.1137,0.0000,yes,,0,0.07,17,0,0.10,17,,raw/khr-chair-damask/ChairDamaskPurplegold.glb
+khr-traffic-cone,revolution-round;planar-hard-surface,17224,17224,8705,5,184,0,0,0,False,3240,0.1881,0.0934,0.0491,yes,,0,0.05,17,0,0.08,18,,raw/khr-traffic-cone/TrafficCone.glb
+khr-cesium-milk-truck,reference-game-topology;mixed-assembly;revolution-round,3624,3624,1840,14,8,0,0,0,False,167,0.0461,0.0688,0.0000,yes,,0,0.05,42,0,0.06,42,,raw/khr-cesium-milk-truck/CesiumMilkTruck.glb
+khr-sunglasses,thin-shell;mixed-assembly,13396,13396,6920,26,384,0,0,0,False,1115,0.0832,0.0176,0.0000,yes,,0,0.02,8,0,0.05,9,,raw/khr-sunglasses/SunglassesKhronos.glb
+khr-barn-lamp,revolution-round;thin-shell;mixed-assembly,10203,10203,5200,26,113,0,0,0,False,2451,0.2402,0.0153,0.0000,yes,,0,0.11,61,0,0.15,62,,raw/khr-barn-lamp/AnisotropyBarnLamp.glb
+khr-flight-helmet,mixed-assembly;thin-shell;reference-game-topology,94722,94722,47561,85,296,0,0,0,False,26060,0.2751,0.3068,0.0000,yes,,0,0.06,18,0,0.46,20,,raw/khr-flight-helmet/FlightHelmet.gltf
+ph-barrel-03,revolution-round;reference-game-topology,1473,1473,749,2,21,0,0,0,False,2,0.0014,0.0039,0.0000,yes,,0,0.01,8,0,0.01,8,,raw/ph-barrel-03/barrel_03_1k.gltf
+ph-wine-barrel-01,revolution-round;reference-game-topology;mixed-assembly,10820,10820,5966,87,864,0,0,0,False,4364,0.4033,0.5546,0.0000,yes,,0,0.01,8,0,0.04,8,,raw/ph-wine-barrel-01/wine_barrel_01_1k.gltf
+ph-rusted-wheel-rim-01,revolution-round;thin-shell;cad-sharp-features,16440,16440,8180,3,0,0,0,0,True,387,0.0235,0.0878,0.0000,yes,,0,0.01,8,0,0.08,9,,raw/ph-rusted-wheel-rim-01/rusted_wheel_rim_01_1k.gltf
+ph-metal-office-desk,planar-hard-surface;thin-shell,6898,6898,3599,25,236,0,0,0,False,929,0.1347,0.5707,0.0000,yes,,0,0.01,8,0,0.03,8,,raw/ph-metal-office-desk/metal_office_desk_1k.gltf
+ph-steel-frame-shelves-01,planar-hard-surface;extrusion;thin-shell,4348,4348,2360,41,288,0,0,0,False,459,0.1056,0.0308,0.0000,yes,,0,0.01,8,0,0.01,8,,raw/ph-steel-frame-shelves-01/steel_frame_shelves_01_1k.gltf
+ph-wooden-crate-01,planar-hard-surface;reference-game-topology,6576,6576,3348,14,92,0,0,0,False,1759,0.2675,0.4381,0.0000,yes,,0,0.01,8,0,0.03,8,,raw/ph-wooden-crate-01/wooden_crate_01_1k.gltf
+ph-cashregister-01,planar-hard-surface;mixed-assembly,9927,9927,6228,202,2253,0,0,0,False,1285,0.1294,0.2931,0.0965,yes,,0,0.01,8,0,0.04,8,,raw/ph-cashregister-01/CashRegister_01_1k.gltf
+ph-camera-01,mixed-assembly,26987,26987,14099,60,1087,0,0,0,False,11831,0.4384,0.3976,0.0000,yes,,0,0.02,10,0,0.11,11,,raw/ph-camera-01/Camera_01_1k.gltf
+ph-portable-generator,mixed-assembly;planar-hard-surface,26419,26419,14845,207,3081,22,0,0,False,3820,0.1446,0.1345,0.0001,yes,,0,0.02,10,0,0.10,11,,raw/ph-portable-generator/portable_generator_1k.gltf
+ph-drill-press-01,mixed-assembly;cad-sharp-features;revolution-round,58526,58511,31044,190,3716,13,0,0,False,8206,0.1403,0.1384,0.0000,yes,,0,0.03,13,0,0.30,15,faces 58511 != manifest tris 58526 | visibility faces 58526 != info faces 58511,raw/ph-drill-press-01/drill_press_01_1k.gltf
+ph-anthurium-botany-01,thin-shell;organic,67152,67152,36491,43,5744,0,0,0,False,113,0.0017,0.0001,0.0004,yes,,0,0.04,14,0,0.31,16,,raw/ph-anthurium-botany-01/anthurium_botany_01_1k.gltf
+ph-modular-metal-gutter,thin-shell;extrusion,16490,16490,8611,33,672,0,0,0,False,1508,0.0914,0.0859,0.0005,yes,,0,0.06,9,0,0.07,9,,raw/ph-modular-metal-gutter/modular_metal_gutter_1k.gltf
+ph-dead-tree-trunk,scan;organic,101802,101802,50900,1,0,0,0,0,True,6,0.0001,0.0000,0.0000,yes,,0,0.10,19,0,0.48,21,,raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf
+ph-coast-rocks-01,scan,679936,679936,340583,1,1228,0,0,0,False,2,0.0000,0.0000,0.0000,yes,,0,0.70,94,0,2.60,107,,raw/ph-coast-rocks-01/coast_rocks_01_1k.gltf
+kenney-kart-oobi,reference-game-topology;mixed-assembly,3464,3464,1544,28,136,870,0,0,False,715,0.2066,0.3243,0.0000,yes,,0,0.01,8,0,0.01,8,,raw/kenney-kart-oobi/kart-oobi.obj
+kenney-garbage-truck,reference-game-topology;planar-hard-surface,3124,3124,1836,24,528,0,0,0,False,504,0.1622,0.1798,0.0000,yes,,0,0.14,8,0,0.01,8,,raw/kenney-garbage-truck/garbage-truck.obj
+kenney-firetruck,reference-game-topology;planar-hard-surface,2767,2767,1668,23,545,0,0,0,False,407,0.1485,0.1445,0.0000,yes,,0,0.13,8,0,0.02,8,,raw/kenney-firetruck/firetruck.obj
+kenney-washer-dryer,reference-game-topology;planar-hard-surface,992,992,351,3,1,401,0,0,False,453,0.4594,0.3091,0.0252,yes,,0,0.05,8,0,0.01,8,,raw/kenney-washer-dryer/washerDryerStacked.obj
+kenney-spacecraft6,reference-game-topology;planar-hard-surface,518,518,239,1,0,50,0,1,False,38,0.0774,0.0720,0.0000,yes,,0,0.07,8,0,0.00,8,,raw/kenney-spacecraft6/spaceCraft6.obj
+gso-schleich-lion-action-figure,scan;organic,15058,15058,7531,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.18,9,0,0.08,9,,raw/gso-schleich-lion-action-figure/model.obj
+gso-squirrel,scan;organic,67434,67434,33523,1,0,0,0,0,True,1403,0.0208,0.0031,0.0000,yes,,0,1.13,22,0,0.36,22,,raw/gso-squirrel/model.obj
+gso-threshold-porcelain-teapot-white,scan;revolution-round,8324,8322,4161,1,0,1,0,0,False,0,0.0000,0.0000,0.0000,yes,,0,0.20,8,0,0.05,8,faces 8322 != manifest tris 8324 | visibility faces 8324 != info faces 8322,raw/gso-threshold-porcelain-teapot-white/model.obj
+gso-razer-blackwidow-ultimate-2014-mechanica,scan;planar-hard-surface,24792,24792,12360,1,0,0,0,0,True,35,0.0014,0.0001,0.0000,yes,,0,0.11,11,0,0.13,12,,raw/gso-razer-blackwidow-ultimate-2014-mechanica/model.obj
+gso-tag-dishtowel-green,scan;thin-shell,20896,20896,10450,1,0,0,0,0,True,104,0.0050,0.0002,0.0000,yes,,0,0.15,10,0,0.11,10,,raw/gso-tag-dishtowel-green/model.obj
+gso-reef-star-cushion-flipflops-size-8-black,scan;thin-shell,13916,13916,6956,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.18,8,0,0.07,9,,raw/gso-reef-star-cushion-flipflops-size-8-black/model.obj
+si-wright-flyer-1903-fullres,scan;thin-shell;mixed-assembly,1708140,1703110,850876,373,3912,794,0,0,False,207552,0.1219,0.0318,0.0098,yes,,0,6.04,453,0,30.31,454,faces 1703110 != manifest tris 1708140 | visibility faces 1708140 != info faces 1703110,raw/si-wright-flyer-1903-fullres/wrightflyer_joined_fullRes.obj
+si-apollo11-cm-exterior,scan;revolution-round;mixed-assembly,241166,241166,123796,585,6060,731,0,17,False,42496,0.1762,0.1721,0.0008,yes,,0,0.52,255,0,1.87,256,,raw/si-apollo11-cm-exterior/apollo_exterior-150k-4096.glb
+si-shuttle-discovery,scan;planar-hard-surface,150000,150000,71352,23,4,93,0,0,False,23131,0.1542,0.0599,0.0003,yes,,0,0.40,137,0,1.10,138,,raw/si-shuttle-discovery/Orbiter_Space_Shuttle_OV-103_Discovery-150k-4096.glb
+si-helen-keller-bust,scan;organic,149999,149999,75237,1,529,0,0,0,False,48,0.0003,0.0001,0.0000,yes,,0,0.18,81,0,0.90,82,,raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb
+si-lincoln-life-mask,scan;organic,150000,150000,75002,1,0,0,0,0,True,244,0.0016,0.0008,0.0000,yes,,0,0.29,131,0,1.19,131,,raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb
+obja-desert-pillar-terrain-raw-867910,scan;raw-soup,816572,816572,409263,14,1900,0,0,0,False,20,0.0000,0.0000,0.0002,yes,,0,1.19,110,0,2.86,127,,raw/obja-desert-pillar-terrain-raw-867910/867910e78d674d608909aa5001b0064f.glb
+obja-abandoned-washed-up-boat-a806f2,scan;thin-shell,200000,200000,99956,12,0,0,0,0,True,796,0.0040,0.0034,0.0001,yes,,0,0.21,31,0,1.13,38,,raw/obja-abandoned-washed-up-boat-a806f2/a806f2016fd34f80be69dca8956da0f7.glb
+obja-bull-sculpin-head-enophrys-7b56f2,scan;organic,1074221,1074221,535716,2,8771,64,0,945,False,179888,0.1675,0.1408,0.0044,yes,,0,1.40,127,0,7.30,155,,raw/obja-bull-sculpin-head-enophrys-7b56f2/7b56f2bdfd2845588f6bde0c5362fd0d.glb
+obja-diane-iv-louvre-museum-84dbfc,scan;organic,31026,31026,15559,1,134,0,0,0,False,53,0.0017,0.0006,0.0001,yes,,0,0.20,10,0,0.16,12,,raw/obja-diane-iv-louvre-museum-84dbfc/84dbfc59f41a4ceaa71be6cce3bc3899.glb
+obja-electrical-box-free-383a23,reference-game-topology;planar-hard-surface,1475,1475,758,10,3,1,0,0,False,644,0.4366,0.1507,0.0000,yes,,0,0.22,16,0,0.03,17,,raw/obja-electrical-box-free-383a23/383a234d6d80421fbe67080048cbbc70.glb
+obja-gas-stove-056ccf,reference-game-topology;planar-hard-surface;mixed-assembly,2530,2530,1380,39,144,0,0,0,False,206,0.0814,0.3645,0.0000,yes,,0,0.58,20,0,0.05,20,,raw/obja-gas-stove-056ccf/056ccf898f9e49acb6e3e370deabf184.glb
+obja-modular-pipes-f43677,reference-game-topology;revolution-round;extrusion,8536,8536,4478,34,392,0,0,0,False,546,0.0640,0.1636,0.0000,yes,,0,0.61,20,0,0.08,21,,raw/obja-modular-pipes-f43677/f43677d2d1014669b7c7a9f220d46eb3.glb
+obja-curtain-024b7a,thin-shell,230400,230400,115921,1,1440,0,0,0,False,0,0.0000,0.0000,0.0027,yes,,0,0.39,35,0,1.05,40,,raw/obja-curtain-024b7a/024b7af4893a438abeafa86bf13d09ab.glb
+obja-hangers-w-clothes-6df08e,thin-shell;mixed-assembly,251176,251176,126280,21,1378,0,0,0,False,36973,0.1472,0.1530,0.0258,yes,,0,0.19,33,0,1.54,43,,raw/obja-hangers-w-clothes-6df08e/6df08ef8a8504504911ef520cd870aa8.glb
+obja-autumn-maple-fe8ce4,thin-shell;organic,120648,120648,61934,807,0,0,0,0,True,5256,0.0436,0.0123,0.0003,yes,,0,0.12,20,0,0.81,25,,raw/obja-autumn-maple-fe8ce4/fe8ce41c430140c1bf125ea830fe5907.glb
+arena-trellis-sweatshirt,double-shell-generated;organic,50802,50802,25352,1,0,1,0,0,False,16315,0.3211,0.2462,0.0000,yes,,0,0.06,13,0,0.30,15,,raw/arena-trellis-sweatshirt/a_sweatshirt.glb
+arena-trellis-bowl,double-shell-generated,13758,13758,6881,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.02,10,0,0.08,10,,raw/arena-trellis-bowl/a_bowl.glb
+arena-trellis2-baseball-hat,double-shell-generated,281232,,,,,,,,,,,,,no,"fymesher: cannot read '<bench>/raw/arena-trellis2-baseball-hat/a_black_baseball_hat.glb': gltf: invalid glTF: textures[0].source: Missing data; textures[1].source: Missing data; extensionsRequired[0] = ""EXT_texture_webp"": Unsupported extension;",2,0.03,25,,,,info:clean-error,raw/arena-trellis2-baseball-hat/a_black_baseball_hat.glb
+arena-trellis2-bowl,double-shell-generated,290218,,,,,,,,,,,,,no,"fymesher: cannot read '<bench>/raw/arena-trellis2-bowl/a_bowl.glb': gltf: invalid glTF: textures[0].source: Missing data; textures[1].source: Missing data; extensionsRequired[0] = ""EXT_texture_webp"": Unsupported extension;",2,0.03,23,,,,info:clean-error,raw/arena-trellis2-bowl/a_bowl.glb
+arena-triposg-fox,double-shell-generated;organic,1525648,1525648,762842,11,0,0,0,0,True,5974,0.0039,0.0037,0.0000,yes,,0,1.60,185,0,13.31,236,,raw/arena-triposg-fox/a_fox.glb
+arena-triposg-monarch-butterfly,double-shell-generated;organic,353194,353190,176794,12,466,0,0,0,False,3972,0.0112,0.0088,0.0000,yes,,0,0.33,50,0,1.59,60,faces 353190 != manifest tris 353194 | visibility faces 353194 != info faces 353190,raw/arena-triposg-monarch-butterfly/a_monarch_butterfly.glb
+arena-triposr-baby-penguin,double-shell-generated;organic,72193,72193,36139,2,165,0,0,0,False,18,0.0002,0.0000,0.0000,yes,,0,0.06,14,0,0.36,17,,raw/arena-triposr-baby-penguin/a_baby_penguin.glb
+arena-instantmesh-nerdy-bear,double-shell-generated;organic,79516,79516,39790,19,0,0,0,0,True,471,0.0059,0.0018,0.0000,yes,,0,0.06,18,0,0.47,18,,raw/arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb
+arena-unique3d-cat,double-shell-generated;organic,597462,597462,298737,3,12,0,0,0,False,0,0.0000,0.0000,0.0000,yes,,0,1.66,61,0,6.58,96,,raw/arena-unique3d-cat/a_cat.glb
+arena-hi3dgen-ornate-harp,double-shell-generated,325386,325386,162636,8,4,0,0,0,False,66445,0.2042,0.2291,0.0000,yes,,0,0.26,50,0,1.61,55,,raw/arena-hi3dgen-ornate-harp/an_ornate_gold_harp.glb
+arena-hi3dgen-bowl,double-shell-generated,635400,635400,317700,1,0,0,0,0,True,4136,0.0065,0.0068,0.0000,yes,,0,0.59,93,0,5.48,100,,raw/arena-hi3dgen-bowl/a_bowl.glb
+arena-3dtopia-xl-sweatshirt,double-shell-generated;organic,68518,68518,34257,1,0,0,0,0,True,1,0.0000,0.0000,0.0000,yes,,0,0.09,17,0,0.46,18,,raw/arena-3dtopia-xl-sweatshirt/a_sweatshirt.glb
+arena-unilat3d-tshirt,double-shell-generated;organic,14394,14394,7373,1,400,2,0,0,False,247,0.0172,0.0065,0.0002,yes,,0,0.04,10,0,0.11,11,,raw/arena-unilat3d-tshirt/a_blue_t-shirt_with_a_dinosaur_on_it.glb
+arena-sf3d-tshirt,double-shell-generated;organic,29504,29504,14754,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.06,13,0,0.30,14,,raw/arena-sf3d-tshirt/a_black_t-shirt_with_the_peace_sign_on_it.glb
+arena-spar3d-fox,double-shell-generated;organic,24356,24356,12180,1,0,0,0,0,True,0,0.0000,0.0000,0.0000,yes,,0,0.10,13,0,0.20,13,,raw/arena-spar3d-fox/a_fox.glb
+unirig-tripo-carrot,double-shell-generated;organic,289924,289924,144960,1,0,0,0,0,True,1113,0.0038,0.0025,0.0000,yes,,0,0.52,168,0,2.12,168,,raw/unirig-tripo-carrot/tripo_carrot.glb
+step1x3d-texture-example-000,double-shell-generated,200000,200000,99974,2,0,0,0,0,True,1488,0.0074,0.0060,0.0000,yes,,0,0.18,30,0,1.16,34,,raw/step1x3d-texture-example-000/000.glb

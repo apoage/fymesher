@@ -1,0 +1,209 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-QF1",
+  "source_doc": "docs/research/QUADRIFLOW_PATH_v01.md",
+  "results_json": "out/quadriflow_v01/benchmark.json",
+  "experiment_json": "out/quadriflow_v01/sec_c_experiment.json",
+  "sheets_dir": "out/quadriflow_v01",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "manifold & orientation consistency",
+        "module": "metric.info",
+        "field": "topology.{nonmanifold_edges,inconsistent_edges,boundary_edges,components}",
+        "purpose": "Pre-check before QuadriFlow; route non-manifold/inconsistent meshes through clean.t210 or clean::repair_manifold"
+      },
+      {
+        "property": "crease_edges_60deg & curvature anisotropy",
+        "module": "features.dihedral / field.cross",
+        "field": "feature_edges / singularities",
+        "purpose": "Decide preserve_sharp (CAD vs smooth organic) and optionally inject our field.cross orientation field into QuadriFlow"
+      },
+      {
+        "property": "visibility_weighted_fidelity",
+        "module": "metric.bench_score",
+        "field": "metrics.{mean_vis,haus_vis,sil_iou_min,normal_dev_vis_deg}",
+        "purpose": "Verify post-extraction Hoppe refit gain (2.0x-4.1x lower mean_vis)"
+      },
+      {
+        "property": "quad.quadriflow (optional crate fymesher-quadriflow, CLI feature quadriflow; built in FYM-QF2)",
+        "module": "quad.quadriflow",
+        "field": "counts.{quads,solves,budget_hit}, quality.budget_ratio, detail.solves",
+        "purpose": "Upstream QuadriFlow 810b7a0 run as an external executable (not vendored: owner decision FYM-OQ-13); 18/18 identical to standalone upstream on identical input; recipe recipes/gallery/quad_quadriflow.json; bench arms ours_quadriflow / ours_quadriflow_bl (scripts/quads_bench/qb.py)"
+      }
+    ],
+    "missing_today": [
+      {
+        "property": "quad_route_a_integer_upgrade (subdivide_edgeDiff + FixFlipHierarchy + faer L2-pos + BuildTriangleManifold/FixValence)",
+        "note": "Route 4 (FYM-QF3): pure-Rust MIT/Apache replacement for the 4 missing downstream stages of Route A, validated against Route 2 oracle"
+      },
+      {
+        "property": "per_component_budget_split & arbitrary_plane_symmetry_bisect",
+        "note": "Prevent tiny disconnected parts from leaving boundary holes (nerdy_bear) and enforce bilateral symmetry on off-axis scans"
+      }
+    ]
+  },
+  "root": {
+    "id": "quadriflow.root",
+    "question": "Does the target request pure/regular quad remeshing (100% quads, {3,4,5} valences, <5% irregular verts) without requiring fixed semantic template or anatomical landmark rings?",
+    "computed_by": "target_spec + metric.info + template_gate + rings_gate",
+    "branches": [
+      {
+        "when": "target_topology == 'static_tri' OR input_is_flat_terrain_or_open_soup_unrepaired",
+        "node": {
+          "id": "quadriflow.skip_to_tri_or_repair",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "fymesher:decimate-vis",
+              "recipe_id": "builtin:decimate-vis",
+              "status": "tested-best-static",
+              "evidence": {
+                "summary": "Static triangle budgets do not benefit from quadrangulation; QEM/decimate-vis stays faster and lower error."
+              }
+            },
+            {
+              "arm_id": "fymesher:clean_then_quad",
+              "recipe_id": "recipes/gallery/quad_default.json",
+              "status": "available-repair-front-end",
+              "evidence": {
+                "models": ["armadillo", "spot", "nerdy_bear", "lincoln_mask", "spar3d_fox", "bracket_inches"],
+                "summary": "clean.t210 + remesh.tri + field.cross + quad.route_a + Hoppe refit succeeds 18/18 (0 boundary holes even on 19-part nerdy_bear) and achieves 2.2x lower mean_vis (0.00066 vs 0.00144) than standalone QuadriFlow — 18-cell means at unequal face counts: ours has +9.6% tri-equivalent faces on average (17 of 18 cells, up to +31.5%); at equal face counts 1.96x (scaled) and 2.15x (geometric mean, 6 models at T=2500, measured); coarse tier armadillo 3.14 -> 2.38, fox 2.29 -> 1.44, bracket 0.90 -> 0.86; re-measured, review R2 — at the cost of 94.9% quads, 16.2% irregular verts, 304 neg-SJ quads, and 36.7s wall."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "target_topology == 'regular_all_quad' AND manifold_clean_or_repaired",
+        "node": {
+          "id": "quadriflow.backend_select",
+          "question": "Is the mesh smooth organic (preserve_sharp=false, w_curv=0) or hard-surface CAD (preserve_sharp=true, w_curv=0.35)?",
+          "computed_by": "features.dihedral (60 deg crease share) + planar_area_share",
+          "branches": [
+            {
+              "when": "smooth_organic (low 60-deg crease share)",
+              "node": {
+                "id": "quadriflow.organic_arm",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "quadriflow:standalone_plus_field_and_refit",
+                    "recipe_id": "proposed:FYM-QF2 (field.cross[w_curv=0] -> quad.quadriflow -> refit.hoppe)",
+                    "status": "recommended-next-lane",
+                    "evidence": {
+                      "models": ["armadillo", "spot", "nerdy_bear", "lincoln_mask", "spar3d_fox"],
+                      "metrics": {
+                        "standalone_18cell_mean": {
+                          "quad_share": 1.0,
+                          "sj_mean": 0.943,
+                          "sj_neg_total": 51,
+                          "irr_share": 0.0484,
+                          "mean_vis": 0.00144,
+                          "haus_vis": 0.0443,
+                          "wall_s": 4.53
+                        },
+                        "reproduction_1to1": "17/18 full matches in the stored flags, and only for Blender's extern build on f32-rounded input (up==bl_std 17/18; bl_std_f32==Blender5.3 17/18, bracket_inches@750 same V/F but bijection false; upstream f64 vs Blender 5.3 8/18; -sharp bijection false; MPL2 SparseLU == SimplicialLLT 0.0 diff; OMP == 1-thread 0.0 diff; re-measured, review R2)",
+                        "reproducibility": "out/quadriflow_v01/benchmark.json stores no input paths, hashes or commands; re-run from scratch at T=2500, 2 of 6 nominal cells do not reproduce (mean_vis ratio ours/QF, re-run vs stored: spot 1.94 vs 2.29, bracket_inches 3.05 vs 4.31; bracket error moves 32% when the budget moves 1%); re-measured, review R2",
+                        "our_field_smooth0_into_qf_2500": {
+                          "lincoln_mask": {"SJ": 0.961, "neg": 0, "irr": 0.021, "mv": 0.00085, "hv": 0.0207},
+                          "spot": {"SJ": 0.960, "neg": 1, "irr": 0.029, "mv": 0.00055, "hv": 0.0086},
+                          "armadillo": {"SJ": 0.917, "neg": 0, "irr": 0.068, "mv": 0.00163, "hv": 0.0503}
+                        }
+                      },
+                      "summary": "Standalone QuadriFlow (MIT Boykov-Kolmogorov + EIGEN_MPL2_ONLY, zero Boost/LEMON/GPL) reproduces Blender 5.3 1:1 on 17/18 cells, only after f32 input rounding (re-measured, review R2), while succeeding on spar3d_fox and nerdy_bear where raw Blender cancels (its <1e-4 short-edge check on mesh vertex positions, object space; the same meshes run in Blender once the mesh data is scaled x1000). Injecting our field.cross (w_curv=0) beats pure QuadriFlow on 1/3 organic tests on all five metrics (lincoln_mask; spot: SJ 0.960 vs 0.977, neg 1 vs 0, irr 2.9% vs 2.5%; armadillo: irr 6.8% vs 5.9%; re-measured, review R2), and adding our Hoppe refit cuts mean_vis another 2x-4x.",
+                      "sheets": [
+                        "out/quadriflow_v01/armadillo_sheet.jpg",
+                        "out/quadriflow_v01/spot_sheet.jpg",
+                        "out/quadriflow_v01/nerdy_bear_sheet.jpg",
+                        "out/quadriflow_v01/lincoln_mask_sheet.jpg",
+                        "out/quadriflow_v01/spar3d_fox_sheet.jpg"
+                      ]
+                    }
+                  },
+                  {
+                    "arm_id": "quadriflow:rust_route4_followup",
+                    "recipe_id": "proposed:FYM-QF3 (quad.route_a with subdivide_edgeDiff + FixFlip + faer L2 + BuildTriangleManifold)",
+                    "status": "planned-pure-rust-followup",
+                    "evidence": {
+                      "summary": "Pure-Rust MIT/Apache port of the 4 missing downstream stages (~1,350 LOC) validated against FYM-QF2 oracle; enables native landmark-ring edge-count integer constraints (K3) with zero C++ toolchain."
+                    }
+                  },
+                  {
+                    "arm_id": "blender:quadriflow",
+                    "recipe_id": "external:blender_quadriflow",
+                    "status": "superseded-baseline",
+                    "evidence": {
+                      "models": ["armadillo", "spot", "lincoln_mask", "nerdy_bear", "spar3d_fox"],
+                      "summary": "External GPL Blender subprocess; falsely cancels raw spar3d_fox (134 edges <1e-4) and nerdy_bear (29 edges <1e-4) in <1ms; identical to standalone when pre-scaled x1000 on f32 input."
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": "hard_surface_cad (high 60-deg crease share)",
+              "node": {
+                "id": "quadriflow.hardsurface_arm",
+                "question": null,
+                "candidates": [
+                  {
+                    "arm_id": "quadriflow:sharp_plus_field_and_refit",
+                    "recipe_id": "proposed:FYM-QF2 (field.cross[w_curv=0.35] -> quad.quadriflow[preserve_sharp=true] -> refit.hoppe)",
+                    "status": "recommended-next-lane",
+                    "evidence": {
+                      "models": ["bracket_inches"],
+                      "metrics": {
+                        "bracket_2500_qf_plain": {"Q": 2349, "SJ": 0.969, "neg": 7, "irr": 0.036, "mv": 0.00066, "hv": 0.0346},
+                        "bracket_2500_qf_sharp": {"Q": 2257, "SJ": 0.960, "neg": 13, "irr": 0.035, "mv": 0.00030, "hv": 0.0240},
+                        "bracket_2500_our_field_curv035_into_qf": {"Q": 2495, "SJ": 0.980, "neg": 1, "irr": 0.031, "mv": 0.00036, "hv": 0.0158},
+                        "bracket_2500_quad_default": {"Q": 2422, "T": 60, "SJ": 0.942, "neg": 21, "irr": 0.074, "mv": 0.00015, "hv": 0.0154}
+                      },
+                      "summary": "On CAD bracket_inches, -sharp halves QuadriFlow mean_vis (0.00066->0.00030) and injecting our curvature-aligned field.cross (w_curv=0.35) strictly dominates pure QuadriFlow (100% Q, SJ 0.980, 1 neg, irr 3.1%, hv 0.0158). Combine with Hoppe refit for sub-0.00015 mean_vis.",
+                      "sheets": [
+                        "out/quadriflow_v01/bracket_inches_sheet.jpg"
+                      ]
+                    }
+                  },
+                  {
+                    "arm_id": "fymesher:quad_hardsurface",
+                    "recipe_id": "recipes/gallery/quad_hardsurface.json",
+                    "status": "available-fallback",
+                    "evidence": {
+                      "summary": "Existing pure-Rust Route A CAD recipe; achieves lowest mean_vis today via Hoppe refit, with 2-3% leftover triangles."
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "target_topology == 'riggable_quad' AND (template_accept OR rings_landmarks >= 2)",
+        "node": {
+          "id": "quadriflow.defer_to_semantic_or_rings",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "template:head_or_body",
+              "recipe_id": "recipes/tree/template_tree.json",
+              "status": "preferred-for-human-closed-features",
+              "evidence": {
+                "summary": "QuadriFlow has zero semantic eye/mouth/joint loop awareness; defer calibrated human heads/bodies/hands to FYM-T2 templates."
+              }
+            },
+            {
+              "arm_id": "rings:landmark_guides_into_quadriflow",
+              "recipe_id": "recipes/tree/rings_tree.json",
+              "status": "recommended-synergy-K3",
+              "evidence": {
+                "summary": "Feed FYM-K1/K3 concentric eye/mouth/ear rings + detected bilateral symmetry plane as hard field/position constraints into QuadriFlow (or Route 4) to get anatomical loops without Reeb-tree waist bunching."
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

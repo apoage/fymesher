@@ -1,0 +1,60 @@
+{
+  "input": "organic_20m.glb",
+  "output": "out/d20a.glb",
+  "peak_rss_mb": 3608.65234375,
+  "pinch_vertices_split": 0,
+  "prepass": {
+    "attributes": "positions only (the pre-pass carries no UVs, normals or materials)",
+    "clamp_cells": 1.5,
+    "crease_deg": 30.0,
+    "error_bound": null,
+    "faces_in": null,
+    "faces_out": null,
+    "meaning": "the QEM ran on the pre-pass result; watertight_check compares the output with the ORIGINAL input",
+    "mode": "off",
+    "ran": false,
+    "report": null,
+    "seconds_load": 3.738664621,
+    "seconds_qem": 293.543711165,
+    "target_faces": 1500000,
+    "threshold": 4000000
+  },
+  "seconds": 304.016068988,
+  "stats": {
+    "boundary_edges": 0,
+    "collapses": 9799792,
+    "crease_edges": 14685616,
+    "faces_in": 19699584,
+    "faces_out": 100000,
+    "max_error": 1.9213964747751e-6,
+    "refused": 284637,
+    "seconds": 290.203416183,
+    "short_collapses": 0
+  },
+  "topology": {
+    "boundary_edges": 0,
+    "closed_manifold": true,
+    "components": 1,
+    "degenerate_faces": 0,
+    "edges": 150000,
+    "euler": 2,
+    "faces": 100000,
+    "inconsistent_edges": 0,
+    "isolated_vertices": 0,
+    "nonmanifold_edges": 0,
+    "vertices": 50002
+  },
+  "watertight_check": {
+    "allow_open": false,
+    "boundary_edges": 0,
+    "inconsistent_edges": 0,
+    "input_watertight": true,
+    "meshes_checked": 1,
+    "nonmanifold_edges": 0,
+    "nonpositive_volume_components": 0,
+    "open_by_design": false,
+    "opened": false,
+    "volume": 0.7182475634360306,
+    "watertight": true
+  }
+}

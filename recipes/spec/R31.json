@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "id": "spec-r31-kitbash-blender-voxel-quad",
+  "doc": "[R31] Kitbash wrap (Blender Voxel Remesh -> QUAD); closest router chain uses quad.route_a S1c voxel closing (close.mode=always, cell_rel=0.008). Missing: standalone voxel.remesh router module with explicit voxel size & adaptivity.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "close": {
+          "mode": "always",
+          "cell_rel": 0.008,
+          "max_cells_axis": 256,
+          "min_close": 1,
+          "max_close": 2
+        },
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

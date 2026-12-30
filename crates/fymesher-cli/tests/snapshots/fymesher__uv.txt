@@ -1,0 +1,48 @@
+Automatic UV unwrap (charts + LSCM / ARAP + bitmap packing): 0 flipped and 0 overlapping UV triangles, every UV in [0, 1]; positions, other UV sets, normals and materials pass through. Prints the report
+
+Usage: fymesher uv [OPTIONS] --output <OUTPUT> <INPUT>
+
+Arguments:
+  <INPUT>  Input mesh (.obj, .glb, .gltf, .ply)
+
+Options:
+  -o, --output <OUTPUT>
+          Output mesh (.obj / .glb); one UV set of it holds the new UVs (see --set)
+      --progress <T>
+          Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --set <SET>
+          Target UV set: 0 = TEXCOORD_0 / OBJ vt (replaced), 1 = TEXCOORD_1 (set 0 kept untouched; .glb only). Default: 0, except when a material samples a texture through set 0 and the output is .glb: then the first set that does not exist yet, so set 0 and the textures stay valid. An OBJ file holds one UV set: there set 0 is replaced
+      --texture-size <TEXTURE_SIZE>
+          Atlas side in texels (16..=16384) [default: 1024]
+      --margin-px <MARGIN_PX>
+          Gap between charts in texels (0..=64) [default: 4]
+      --max-stretch <MAX_STRETCH>
+          Split a chart whose Sander L2 stretch exceeds this (>= 1) [default: 1.1]
+      --max-stretch-linf <MAX_STRETCH_LINF>
+          Split a chart whose worst-triangle stretch (Sander Linf) exceeds this, and refuse merges above it (>= 1; 0 = off; default: the --params value, else the built-in default)
+      --max-charts <MAX_CHARTS>
+          Soft cap on the chart count: past it, neighbouring charts merge up to --max-stretch (0 = off) [default: 0]
+      --params <PARAMS>
+          All unwrapper parameters as JSON (UvParams: merge_stretch, arap_iters, merge_passes, seg{...}); the flags above override their fields
+      --developable
+          Developable charts first (FYM-UV4): regions bounded by feature edges whose inside is flat in the Gaussian sense (planes, cylinders, cones) are unrolled exactly (stretch 1; tubes cut along one ruling); the rest as before. Opt-in
+      --quad-loops
+          On quad or quad-dominant inputs (FYM-UV4): charts follow the edge loops (motorcycle-graph patches) and every loop is a straight, axis-aligned line in UV; texel density by 3D edge length. Opt-in
+      --upright
+          Turn every chart (quarter turns, axes stay snapped to 0 / 90 degrees) so the world up axis points to +V, and pack without turning charts (FYM-UV4). Opt-in
+      --up-axis <UP_AXIS>
+          World up axis for --upright: x, y, z, -x, -y or -z (default: the --params value, else y)
+      --stack-symmetric
+          Stack mirror-symmetric halves on the same UV region (FYM-UV4). BREAKS UNIQUE BAKING: a bake writes both halves into the same texels, and the mirrored copies are wound the other way in UV. Opt-in
+      --wrap
+          Proper wrap (FYM-UV6): few large islands; regions bounded by closed crease loops are cut only where the stretch bound (wrap.max_stretch, wrap.max_stretch_linf in --params) demands it, seams routed through hidden and creased edges; what cannot be wrapped goes through the default charts. Opt-in
+      --link-images
+          With a .glb output: keep external image file URIs of the input as relative links instead of embedding them into the GLB (default: embed; refused when the link would need '..')
+      --allow-open
+          Exit 0 even when a closed input would give an open output (`uv` moves no positions, so this does not happen; the flag exists for the same post-condition every mesh-writing command has)
+  -h, --help
+          Print help
+
+Example:
+  fymesher uv model.glb -o unwrapped.glb
+  fymesher uv model.glb -o lightmap.glb --set 1 --texture-size 512 --margin-px 2

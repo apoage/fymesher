@@ -1,0 +1,287 @@
+{
+ "schema": "fymesher.router_models_v3/1",
+ "note": "FYM-INT301 third held-out set: 20 public bench-cache models in neither set v1 nor v2, 5 per group; never fitted on; no mesh bytes",
+ "models": [
+  {
+   "id": "khr-boombox",
+   "group": "hard-surface",
+   "classes": [
+    "planar-hard-surface",
+    "reference-game-topology"
+   ],
+   "cache_path": "raw/khr-boombox/BoomBox.glb",
+   "licence": "CC0-1.0",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/BoomBox/glTF-Binary/BoomBox.glb",
+   "attribution": "BoomBox, by Microsoft, from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox)"
+  },
+  {
+   "id": "ph-wooden-crate-01",
+   "group": "hard-surface",
+   "classes": [
+    "planar-hard-surface",
+    "reference-game-topology"
+   ],
+   "cache_path": "raw/ph-wooden-crate-01/wooden_crate_01_1k.gltf",
+   "licence": "CC0-1.0",
+   "licence_class": "open",
+   "source": "Poly Haven",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf",
+   "attribution": "Wooden Crate 01 by James Ray Cock, Poly Haven (https://polyhaven.com/a/wooden_crate_01)"
+  },
+  {
+   "id": "abc-00000050",
+   "group": "hard-surface",
+   "classes": [
+    "cad-sharp-features"
+   ],
+   "cache_path": "raw/abc-00000050/00000050_80d90bfdd2e74e709956122a_trimesh_000.obj",
+   "licence": "MIT License (dataset release per NYU archive); CAD model copyright retained by creator (Onshape Terms of Use 1.g.ii)",
+   "licence_class": "open",
+   "source": "ABC dataset (example model on project site)",
+   "url": "https://deep-geometry.github.io/abc-dataset/data/00000050_80d90bfdd2e74e709956122a_trimesh_000.obj",
+   "attribution": "ABC dataset model 00000050 (Koch et al., CVPR 2019), creator via Onshape"
+  },
+  {
+   "id": "t10k-44950-mk7-extruder-part",
+   "group": "hard-surface",
+   "classes": [
+    "cad-sharp-features"
+   ],
+   "cache_path": "converted/t10k-44950-mk7-extruder-part.obj",
+   "licence": "Public Domain (Thingiverse \"Public Domain\")",
+   "licence_class": "open",
+   "source": "Thingi10K",
+   "url": "https://huggingface.co/datasets/Thingi10K/Thingi10K/resolve/2d5d3b2f3cd3711028ad75b12788c13b25559ec6/raw_meshes/44950.stl",
+   "attribution": "\"mk7 ball bearing extruder drive\" by jag (Thingiverse thing:13727), file 44950 via Thingi10K (Zhou & Jacobson 2016), licensed Public Domain"
+  },
+  {
+   "id": "khr-traffic-cone",
+   "group": "hard-surface",
+   "classes": [
+    "revolution-round",
+    "planar-hard-surface"
+   ],
+   "cache_path": "raw/khr-traffic-cone/TrafficCone.glb",
+   "licence": "CC-BY-4.0 (model: hinndia); CC0-1.0 (asphalt textures, Rob Tuytel / Poly Haven)",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/TrafficCone/glTF-Binary/TrafficCone.glb",
+   "attribution": "TrafficCone, by hinndia; Rob Tuytel, from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/TrafficCone)"
+  },
+  {
+   "id": "crane-spot",
+   "group": "organic",
+   "classes": [
+    "organic"
+   ],
+   "cache_path": "raw/crane-spot/spot_triangulated.obj",
+   "licence": "CC0 1.0 Universal",
+   "licence_class": "open",
+   "source": "Keenan Crane's 3D Model Repository",
+   "url": "https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/spot.zip",
+   "attribution": "spot by Keenan Crane (CMU), CC0"
+  },
+  {
+   "id": "gso-squirrel",
+   "group": "organic",
+   "classes": [
+    "scan",
+    "organic"
+   ],
+   "cache_path": "raw/gso-squirrel/model.obj",
+   "licence": "CC-BY-4.0",
+   "licence_class": "open",
+   "source": "Google Scanned Objects (Gazebo Fuel)",
+   "url": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Squirrel/1/files/meshes/model.obj",
+   "attribution": "Squirrel, Google Scanned Objects by Google Research (Copyright 2020 Google LLC), https://app.gazebosim.org/GoogleResearch/fuel/models/Squirrel"
+  },
+  {
+   "id": "si-lincoln-life-mask",
+   "group": "organic",
+   "classes": [
+    "scan",
+    "organic"
+   ],
+   "cache_path": "raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb",
+   "licence": "CC0-1.0 (Smithsonian Open Access)",
+   "licence_class": "open",
+   "source": "Smithsonian Open Access 3D",
+   "url": "https://3d-api.si.edu/content/document/3d_package:c02c239d-5ebf-4a7a-a368-e2288bbf4b31/resources/abraham-lincoln-mills-life-mask-150k-4096.glb",
+   "attribution": "Abraham Lincoln (Mills life mask, NPG.71.26), National Portrait Gallery, Smithsonian Institution. CC0, Smithsonian Open Access (https://npg.si.edu/object/npg_NPG.71.26)"
+  },
+  {
+   "id": "obja-diane-iv-louvre-museum-84dbfc",
+   "group": "organic",
+   "classes": [
+    "scan",
+    "organic"
+   ],
+   "cache_path": "raw/obja-diane-iv-louvre-museum-84dbfc/84dbfc59f41a4ceaa71be6cce3bc3899.glb",
+   "licence": "CC-BY-4.0 (per-object Sketchfab licence from Objaverse metadata)",
+   "licence_class": "open",
+   "source": "Objaverse 1.0 (HuggingFace allenai/objaverse)",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-002/84dbfc59f41a4ceaa71be6cce3bc3899.glb",
+   "attribution": "\"Diane IV - Louvre Museum (Low Definition)\" by Benjamin Bardou (Sketchfab user meryon), https://sketchfab.com/3d-models/84dbfc59f41a4ceaa71be6cce3bc3899, licensed CC-BY-4.0; via Objaverse 1.0 uid 84dbfc59f41a4ceaa71be6cce3bc3899"
+  },
+  {
+   "id": "khr-potted-plant",
+   "group": "organic",
+   "classes": [
+    "thin-shell",
+    "organic",
+    "mixed-assembly"
+   ],
+   "cache_path": "raw/khr-potted-plant/DiffuseTransmissionPlant.glb",
+   "licence": "CC-BY-4.0 (materials/animation: Eric Chadwick, Darmstadt Graphics Group); original asset CC0-1.0 Rico Cilliers",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/DiffuseTransmissionPlant/glTF-Binary/DiffuseTransmissionPlant.glb",
+   "attribution": "DiffuseTransmissionPlant, by Eric Chadwick (DGG); Rico Cilliers, from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionPlant)"
+  },
+  {
+   "id": "khr-cesium-milk-truck",
+   "group": "authored-multipart",
+   "classes": [
+    "reference-game-topology",
+    "mixed-assembly",
+    "revolution-round"
+   ],
+   "cache_path": "raw/khr-cesium-milk-truck/CesiumMilkTruck.glb",
+   "licence": "CC-BY-4.0",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb",
+   "attribution": "CesiumMilkTruck, by Cesium, from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMilkTruck)"
+  },
+  {
+   "id": "khr-lantern",
+   "group": "authored-multipart",
+   "classes": [
+    "reference-game-topology",
+    "mixed-assembly",
+    "revolution-round"
+   ],
+   "cache_path": "raw/khr-lantern/Lantern.glb",
+   "licence": "CC0-1.0",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Lantern/glTF-Binary/Lantern.glb",
+   "attribution": "Lantern, by sbtron (Microsoft), from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern)"
+  },
+  {
+   "id": "obja-gas-stove-056ccf",
+   "group": "authored-multipart",
+   "classes": [
+    "reference-game-topology",
+    "planar-hard-surface",
+    "mixed-assembly"
+   ],
+   "cache_path": "raw/obja-gas-stove-056ccf/056ccf898f9e49acb6e3e370deabf184.glb",
+   "licence": "CC-BY-4.0 (per-object Sketchfab licence from Objaverse metadata)",
+   "licence_class": "open",
+   "source": "Objaverse 1.0 (HuggingFace allenai/objaverse)",
+   "url": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-000/056ccf898f9e49acb6e3e370deabf184.glb",
+   "attribution": "\"Gas Stove\" by Lyskilde (Sketchfab user longtail), https://sketchfab.com/3d-models/056ccf898f9e49acb6e3e370deabf184, licensed CC-BY-4.0; via Objaverse 1.0 uid 056ccf898f9e49acb6e3e370deabf184"
+  },
+  {
+   "id": "crane-chiba-city",
+   "group": "authored-multipart",
+   "classes": [
+    "planar-hard-surface",
+    "mixed-assembly"
+   ],
+   "cache_path": "raw/crane-chiba-city/city_triangulated.obj",
+   "licence": "CC0 1.0 Universal",
+   "licence_class": "open",
+   "source": "Keenan Crane's 3D Model Repository",
+   "url": "https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/city.zip",
+   "attribution": "chiba-city by Keenan Crane (CMU), CC0"
+  },
+  {
+   "id": "khr-barn-lamp",
+   "group": "authored-multipart",
+   "classes": [
+    "revolution-round",
+    "thin-shell",
+    "mixed-assembly"
+   ],
+   "cache_path": "raw/khr-barn-lamp/AnisotropyBarnLamp.glb",
+   "licence": "CC-BY-4.0",
+   "licence_class": "open",
+   "source": "Khronos glTF-Sample-Assets",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/AnisotropyBarnLamp/glTF-Binary/AnisotropyBarnLamp.glb",
+   "attribution": "AnisotropyBarnLamp, by Eric Chadwick (Wayfair LLC), from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyBarnLamp)"
+  },
+  {
+   "id": "arena-trellis-bowl",
+   "group": "generated",
+   "classes": [
+    "double-shell-generated"
+   ],
+   "cache_path": "raw/arena-trellis-bowl/a_bowl.glb",
+   "licence": "MIT (dataset card of 3d-arena/3d-arena) ; generator code+weights MIT, so no upstream output restriction",
+   "licence_class": "open",
+   "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)",
+   "url": "https://huggingface.co/datasets/3d-arena/3d-arena/resolve/0ef5ce9cd6851b0e27bfb4498f84a847c7810719/outputs/TRELLIS/a_bowl.glb",
+   "attribution": "3D Arena dataset (Dylan Ebert / Hugging Face, huggingface.co/datasets/3d-arena/3d-arena); mesh generated by TRELLIS (image-large)"
+  },
+  {
+   "id": "arena-spar3d-fox",
+   "group": "generated",
+   "classes": [
+    "double-shell-generated",
+    "organic"
+   ],
+   "cache_path": "raw/arena-spar3d-fox/a_fox.glb",
+   "licence": "MIT (dataset card of 3d-arena/3d-arena) ; CAVEAT: generator is under the Stability AI Community License, which says 'As between You and Stability AI, You own any outputs generated from the Models' and excludes outputs from 'Derivative Works'; outputs must still follow Stability's AUP (Use Restrictions clause covers 'any output or results'). Redistribution of the output under MIT by the arena uploader is therefore plausible, but not as clean as MIT generators.",
+   "licence_class": "open",
+   "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)",
+   "url": "https://huggingface.co/datasets/3d-arena/3d-arena/resolve/0ef5ce9cd6851b0e27bfb4498f84a847c7810719/outputs/SPAR3D/a_fox.glb",
+   "attribution": "3D Arena dataset (Dylan Ebert / Hugging Face, huggingface.co/datasets/3d-arena/3d-arena); mesh generated by SPAR3D"
+  },
+  {
+   "id": "arena-sf3d-tshirt",
+   "group": "generated",
+   "classes": [
+    "double-shell-generated",
+    "organic"
+   ],
+   "cache_path": "raw/arena-sf3d-tshirt/a_black_t-shirt_with_the_peace_sign_on_it.glb",
+   "licence": "MIT (dataset card of 3d-arena/3d-arena) ; CAVEAT: generator is under the Stability AI Community License, which says 'As between You and Stability AI, You own any outputs generated from the Models' and excludes outputs from 'Derivative Works'; outputs must still follow Stability's AUP (Use Restrictions clause covers 'any output or results'). Redistribution of the output under MIT by the arena uploader is therefore plausible, but not as clean as MIT generators.",
+   "licence_class": "open",
+   "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)",
+   "url": "https://huggingface.co/datasets/3d-arena/3d-arena/resolve/0ef5ce9cd6851b0e27bfb4498f84a847c7810719/outputs/SF3D/a_black_t-shirt_with_the_peace_sign_on_it.glb",
+   "attribution": "3D Arena dataset (Dylan Ebert / Hugging Face, huggingface.co/datasets/3d-arena/3d-arena); mesh generated by SF3D (Stable Fast 3D)"
+  },
+  {
+   "id": "arena-triposr-baby-penguin",
+   "group": "generated",
+   "classes": [
+    "double-shell-generated",
+    "organic"
+   ],
+   "cache_path": "raw/arena-triposr-baby-penguin/a_baby_penguin.glb",
+   "licence": "MIT (dataset card of 3d-arena/3d-arena) ; generator code+weights MIT, so no upstream output restriction",
+   "licence_class": "open",
+   "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)",
+   "url": "https://huggingface.co/datasets/3d-arena/3d-arena/resolve/0ef5ce9cd6851b0e27bfb4498f84a847c7810719/outputs/TripoSR/a_baby_penguin.glb",
+   "attribution": "3D Arena dataset (Dylan Ebert / Hugging Face, huggingface.co/datasets/3d-arena/3d-arena); mesh generated by TripoSR"
+  },
+  {
+   "id": "arena-instantmesh-nerdy-bear",
+   "group": "generated",
+   "classes": [
+    "double-shell-generated",
+    "organic"
+   ],
+   "cache_path": "raw/arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb",
+   "licence": "MIT (dataset card of 3d-arena/3d-arena) ; generator code+weights Apache-2.0, no upstream output restriction",
+   "licence_class": "open",
+   "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)",
+   "url": "https://huggingface.co/datasets/3d-arena/3d-arena/resolve/0ef5ce9cd6851b0e27bfb4498f84a847c7810719/outputs/InstantMesh/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb",
+   "attribution": "3D Arena dataset (Dylan Ebert / Hugging Face, huggingface.co/datasets/3d-arena/3d-arena); mesh generated by InstantMesh"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "recipe": 1,
+  "id": "quad-quadriflow-blender-equivalent",
+  "doc": "Bench arm only (FYM-QF2): quad.quadriflow with exactly the settings of the stored Blender arm bl_qf_default (seed 0, no -sharp, no -boundary), no clean, no extras: the literal floor Load weld exact (like the Blender arm's merge-doubles prep: weld raw kept glTF seam splits and gave SJ 0.41-0.60 on helen_bust / flight_helmet, FYM-QF2).",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.quadriflow",
+      "params": {
+        "target_tris": "$budget.tris",
+        "seed": 0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quadriflow_dir",
+      "writer": "quad.quadriflow_dir"
+    }
+  ]
+}

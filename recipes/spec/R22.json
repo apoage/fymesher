@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "id": "spec-r22-unity-scan-rotating-quad",
+  "doc": "[R22] Unity scan guide (clean -> QEM <=20M -> ZRemesher quad): clean.t210(passes=1, seal=true) -> quad.route_a(quad-dominant, feature_angle=40, close=auto). Missing: UV unwrap, normal/height/AO bake.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 1,
+        "seal": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "feature_angle": 40.0,
+        "close": {
+          "mode": "auto"
+        },
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+# FYM-BK3v 50 M CPU s1_all@2048 (bunny bigmesh_gen 50,000,000 0.002 1; low = 4000-face bunny, fymesher uv)
+# command: orch-res run heavy -- timeout -s KILL 2400 prlimit --as=18000000000 /usr/bin/time -v fymesher bake --high bunny_50M.ply --low low_uv.glb -o out_50M --maps normal,height,color,position,id --size 2048 --tile-size 512 --margin-px 8 --supersample 2 --rays 64 --no-glb --backend cpu (MALLOC_ARENA_MAX=2, RAYON_NUM_THREADS=4)
+== 50M gen load: 5.97 10.65 12.42
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:17.50
+	Maximum resident set size (kbytes): 3274248
+-rw-rw-r-- 1 user group 962015459 Dec 16 22:42 bunny_50M.ply
+== 50M bake load: 5.92 10.33 12.27
+bake rc=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:48.45
+	Maximum resident set size (kbytes): 5408944
+high_faces 50629779 seconds 47.898221233 stages {'bvh': 26.900301516, 'cage': 0.103516978, 'load': 5.931991456, 'tiles': 8.924229857, 'write': 6.027578713} backend cpu
+## stdout (bake JSON)
+{
+  "adapter_name": null,
+  "auto_unwrapped_low": false,
+  "backend_requested": "cpu",
+  "backend_used": "cpu",
+  "bvh_bytes_per_tri": 85.20966563966238,
+  "bvh_heap_bytes": 4314146540,
+  "cage": {
+    "high_bbox_diagonal": 0.2504060805919286,
+    "low_bbox_diagonal": 0.25058803211741953,
+    "max_distance": 0.03756091208878929,
+    "mode": "survey",
+    "offset_max": 0.03756091208878929,
+    "offset_min": 0.0001252030402959643,
+    "offset_p95": 0.0009244225284526874
+  },
+  "glb": null,
+  "high": "bunny_50M.ply",
+  "high_bytes_per_tri": 85.20966563966238,
+  "high_faces": 50629779,
+  "high_heap_bytes": 4314146540,
+  "low": "low_uv.glb",
+  "low_faces": 4000,
+  "maps": {
+    "color": {
+      "bit_depth": 8,
+      "channels": 3,
+      "color_space": "sRGB",
+      "coverage_pct": 100.0,
+      "gutter_texels_added": 541040,
+      "hit_share": 1.0,
+      "hit_texels": 2755203,
+      "missed_texels": 0,
+      "png": "color.png",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "ray_miss_pct": 0.0,
+      "seconds": 2.9141420154,
+      "uv_texels": 2755203
+    },
+    "height": {
+      "bit_depth": 16,
+      "channels": 1,
+      "color_space": "Non-Color",
+      "coverage_pct": 100.0,
+      "gutter_texels_added": 541040,
+      "hit_share": 1.0,
+      "hit_texels": 2755203,
+      "midlevel": 0.5,
+      "missed_texels": 0,
+      "observed_range": [
+        -0.037421535700559616,
+        0.006099895108491182
+      ],
+      "png": "height.png",
+      "range": [
+        -0.037421535700559616,
+        0.037421535700559616
+      ],
+      "ray_miss_pct": 0.0,
+      "scale": 0.07484307140111923,
+      "seconds": 2.9701328894000003,
+      "uv_texels": 2755203
+    },
+    "id": {
+      "bit_depth": 8,
+      "channels": 3,
+      "color_space": "Non-Color",
+      "coverage_pct": 100.0,
+      "gutter_texels_added": 541040,
+      "hit_share": 1.0,
+      "hit_texels": 2755203,
+      "missed_texels": 0,
+      "png": "id.png",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "ray_miss_pct": 0.0,
+      "seconds": 2.7581308514,
+      "uv_texels": 2755203
+    },
+    "normal": {
+      "bit_depth": 8,
+      "channels": 3,
+      "color_space": "Non-Color",
+      "coverage_pct": 100.0,
+      "gutter_texels_added": 541040,
+      "hit_share": 1.0,
+      "hit_texels": 2755203,
+      "missed_texels": 0,
+      "png": "normal.png",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "ray_miss_pct": 0.0,
+      "seconds": 3.2129672284,
+      "uv_texels": 2755203
+    },
+    "position": {
+      "bbox_max": [
+        0.06093383952975273,
+        0.187405526638031,
+        0.05887346342206001
+      ],
+      "bbox_min": [
+        -0.09479520469903946,
+        0.03309967741370201,
+        -0.062128085643053055
+      ],
+      "bit_depth": 16,
+      "channels": 3,
+      "color_space": "Non-Color",
+      "coverage_pct": 100.0,
+      "gutter_texels_added": 541040,
+      "hit_share": 1.0,
+      "hit_texels": 2755203,
+      "missed_texels": 0,
+      "png": "position.png",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "ray_miss_pct": 0.0,
+      "seconds": 3.0713999304,
+      "uv_texels": 2755203
+    }
+  },
+  "margin_px": 8,
+  "material": {
+    "alpha_cutoff": null,
+    "alpha_mode": "OPAQUE",
+    "emissive_factor": null,
+    "emissive_strength": null,
+    "emissive_texture": null,
+    "metallic_factor": null,
+    "metallic_roughness_texture": null,
+    "occlusion_texture": null,
+    "roughness_factor": null
+  },
+  "normal_y": "opengl",
+  "out_dir": "out_50M",
+  "peak_rss_mb": 5282.171875,
+  "rays": 64,
+  "schema": "fymesher.bake.report.v1",
+  "seconds": 47.898221233,
+  "size": 2048,
+  "stage_seconds": {
+    "bvh": 26.900301516,
+    "cage": 0.103516978,
+    "load": 5.931991456,
+    "tiles": 8.924229857,
+    "write": 6.027578713
+  },
+  "supersample": 2,
+  "tile_size": 512,
+  "uv_overlap_pct": 0.0,
+  "uv_overlap_texels": 0,
+  "warnings": []
+}
+## stderr (/usr/bin/time -v)
+	Command being timed: "~/.cache/orch-tmp/fymesher/FYM-BK3v-validate-internal-baker.2/bin/fym_gpu bake --high bunny_50M.ply --low low_uv.glb -o out_50M --maps normal,height,color,position,id --size 2048 --tile-size 512 --margin-px 8 --supersample 2 --rays 64 --no-glb --backend cpu"
+	User time (seconds): 54.81
+	System time (seconds): 8.69
+	Percent of CPU this job got: 131%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:48.45
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5408944
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3
+	Minor (reclaiming a frame) page faults: 3576435
+	Voluntary context switches: 1206
+	Involuntary context switches: 4819
+	Swaps: 0
+	File system inputs: 592
+	File system outputs: 75192
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

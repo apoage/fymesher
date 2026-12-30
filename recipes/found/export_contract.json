@@ -1,0 +1,787 @@
+{
+  "schema": "fymesher.search_export/1",
+  "reference_budget": 2000,
+  "doc": "Per exported recipe: the intermediate stages and the cells it won. Instantiate with scripts/search/export_contract.py; the recipe files hold the reference instance only.",
+  "recipes": [
+    {
+      "recipe_id": "found-01-multi-dihedral-qem",
+      "file": "recipes/found/found_01_multi_dihedral_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "features.dihedral",
+            "params": {
+              "angle_deg": 179.0
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_weight": 100.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "intermediate_4x"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s1",
+          "param": "target_faces",
+          "mode": "intermediate_4x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "blub_1pct",
+          "model_id": "crane-blub",
+          "budget_tris": 300,
+          "input_tris": 14208,
+          "tris_out": 300,
+          "reward": 0.6970331128252336
+        },
+        {
+          "cell_id": "tree_trunk_1pct",
+          "model_id": "ph-dead-tree-trunk",
+          "budget_tris": 1018,
+          "input_tris": 101802,
+          "tris_out": 1018,
+          "reward": 0.8134314418484174
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-02-thin-sheet-qem",
+      "file": "recipes/found/found_02_thin_sheet_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 2.0,
+              "max_normal_turn_deg": 85.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "anthurium_1pct",
+          "model_id": "ph-anthurium-botany-01",
+          "budget_tris": 672,
+          "input_tris": 67152,
+          "tris_out": 672,
+          "reward": 0.7143370873894522
+        },
+        {
+          "cell_id": "anthurium_5pct",
+          "model_id": "ph-anthurium-botany-01",
+          "budget_tris": 3358,
+          "input_tris": 67152,
+          "tris_out": 3358,
+          "reward": 0.7043148937849387
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-03-multi-qem",
+      "file": "recipes/found/found_03_multi_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 35.0,
+              "crease_weight": 100.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "intermediate_2x"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 179.0,
+              "crease_weight": 50.0,
+              "max_normal_turn_deg": 85.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s0",
+          "param": "target_faces",
+          "mode": "intermediate_2x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "blub_5pct",
+          "model_id": "crane-blub",
+          "budget_tris": 710,
+          "input_tris": 14208,
+          "tris_out": 710,
+          "reward": 0.6755165424386469
+        },
+        {
+          "cell_id": "gopro_clamp_5pct",
+          "model_id": "t10k-1483721-gopro-longboard-clamp",
+          "budget_tris": 2372,
+          "input_tris": 47432,
+          "tris_out": 2372,
+          "reward": 0.7048481777227069
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-04-photoscan-qem-voting-visibility",
+      "file": "recipes/found/found_04_photoscan_qem_voting_visibility.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "intermediate_2x"
+          },
+          {
+            "module": "features.voting",
+            "params": {
+              "angle_hi": 75.0,
+              "angle_lo": 45.0,
+              "rings": 2
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "analysis.visibility",
+            "params": {
+              "dirs": 64
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem_vis",
+            "params": {
+              "crease_weight": 25.0,
+              "max_normal_turn_deg": 85.0,
+              "min_angle_deg": 0.0,
+              "vis_high": 0.25,
+              "vis_low": 0.02,
+              "w_floor": 0.05
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s0",
+          "param": "target_faces",
+          "mode": "intermediate_2x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "keller_bust_1pct",
+          "model_id": "si-helen-keller-bust",
+          "budget_tris": 1500,
+          "input_tris": 149999,
+          "tris_out": 1499,
+          "reward": 0.7887245979378728
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-05-photoscan-qem-voting",
+      "file": "recipes/found/found_05_photoscan_qem_voting.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "intermediate_2x"
+          },
+          {
+            "module": "features.voting",
+            "params": {
+              "angle_hi": 75.0,
+              "angle_lo": 45.0,
+              "rings": 2
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_weight": 0.0,
+              "max_normal_turn_deg": 180.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s0",
+          "param": "target_faces",
+          "mode": "intermediate_2x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "tree_trunk_5pct",
+          "model_id": "ph-dead-tree-trunk",
+          "budget_tris": 5090,
+          "input_tris": 101802,
+          "tris_out": 5090,
+          "reward": 0.7843717893129483
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-06-hard-surface-work-qem",
+      "file": "recipes/found/found_06_hard_surface_work_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.work",
+            "params": {
+              "crease_weight": 0.5,
+              "creases": "chains",
+              "fair": true,
+              "min_angle_deg": 1.0
+            },
+            "target_mode": "intermediate_2x"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s0",
+          "param": "target_faces",
+          "mode": "intermediate_2x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "generator_5pct",
+          "model_id": "ph-portable-generator",
+          "budget_tris": 1321,
+          "input_tris": 26419,
+          "tris_out": 1321,
+          "reward": 0.7561297774281512
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-07-multi-part-hidden-visibility-qem-vis",
+      "file": "recipes/found/found_07_multi_part_hidden_visibility_qem_vis.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "analysis.visibility",
+            "params": {
+              "dirs": 32
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem_vis",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0,
+              "vis_high": 0.25,
+              "vis_low": 0.02,
+              "w_floor": 0.125
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "flight_helmet_5pct",
+          "model_id": "khr-flight-helmet",
+          "budget_tris": 4736,
+          "input_tris": 94722,
+          "tris_out": 4735,
+          "reward": 0.7507156503226997
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-08-organic-visibility-qem-vis",
+      "file": "recipes/found/found_08_organic_visibility_qem_vis.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "analysis.visibility",
+            "params": {
+              "dirs": 32
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem_vis",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0,
+              "vis_high": 0.5,
+              "vis_low": 0.02,
+              "w_floor": 0.05
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "sweatshirt_5pct",
+          "model_id": "arena-trellis-sweatshirt",
+          "budget_tris": 2540,
+          "input_tris": 50802,
+          "tris_out": 2540,
+          "reward": 0.7471795582180555
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-09-hard-surface-t210-qem",
+      "file": "recipes/found/found_09_hard_surface_t210_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "clean.t210",
+            "params": {
+              "passes": 2,
+              "seal": true,
+              "strip": true,
+              "strip_max_tris": 256
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 179.0,
+              "crease_weight": 200.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "generator_1pct",
+          "model_id": "ph-portable-generator",
+          "budget_tris": 300,
+          "input_tris": 26419,
+          "tris_out": 300,
+          "reward": 0.7451585957161414
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-10-photoscan-visibility-qem",
+      "file": "recipes/found/found_10_photoscan_visibility_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": "game:qem_zero_crease",
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "analysis.visibility",
+            "params": {
+              "dirs": 32
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "keller_bust_5pct",
+          "model_id": "si-helen-keller-bust",
+          "budget_tris": 7500,
+          "input_tris": 149999,
+          "tris_out": 7500,
+          "reward": 0.742368272782928
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-11-organic-visibility-qem-vis",
+      "file": "recipes/found/found_11_organic_visibility_qem_vis.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "analysis.visibility",
+            "params": {
+              "dirs": 32
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "decimate.qem_vis",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 0.0,
+              "vis_high": 0.5,
+              "vis_low": 0.02,
+              "w_floor": 0.01
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "sweatshirt_1pct",
+          "model_id": "arena-trellis-sweatshirt",
+          "budget_tris": 508,
+          "input_tris": 50802,
+          "tris_out": 508,
+          "reward": 0.7212550306723462
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-12-hard-surface-qem",
+      "file": "recipes/found/found_12_hard_surface_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 60.0,
+              "crease_weight": 10.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 2.5
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "wheel_rim_5pct",
+          "model_id": "ph-rusted-wheel-rim-01",
+          "budget_tris": 822,
+          "input_tris": 16440,
+          "tris_out": 822,
+          "reward": 0.716531675054855
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-13-cad-qem",
+      "file": "recipes/found/found_13_cad_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 35.0,
+              "crease_weight": 100.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "intermediate_4x"
+          },
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 179.0,
+              "crease_weight": 200.0,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 0.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [
+        {
+          "step": "s0",
+          "param": "target_faces",
+          "mode": "intermediate_4x",
+          "is_list": false
+        }
+      ],
+      "cells": [
+        {
+          "cell_id": "gopro_clamp_1pct",
+          "model_id": "t10k-1483721-gopro-longboard-clamp",
+          "budget_tris": 474,
+          "input_tris": 47432,
+          "tris_out": 474,
+          "reward": 0.6644331473443359
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-14-hard-surface-qem",
+      "file": "recipes/found/found_14_hard_surface_qem.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "tol",
+          "tol": 1e-05
+        },
+        "steps": [
+          {
+            "module": "decimate.qem",
+            "params": {
+              "crease_deg": 35.0,
+              "crease_weight": 0.5,
+              "max_normal_turn_deg": 120.0
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "wheel_rim_1pct",
+          "model_id": "ph-rusted-wheel-rim-01",
+          "budget_tris": 300,
+          "input_tris": 16440,
+          "tris_out": 300,
+          "reward": 0.6190981314268849
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-15-multi-part-hidden-dihedral-tri",
+      "file": "recipes/found/found_15_multi_part_hidden_dihedral_tri.json",
+      "status": "reproducible",
+      "status_note": null,
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "tol",
+          "tol": 0.0001
+        },
+        "steps": [
+          {
+            "module": "features.dihedral",
+            "params": {
+              "angle_deg": 179.0
+            },
+            "target_mode": "none"
+          },
+          {
+            "module": "remesh.tri",
+            "params": {
+              "guarded": true,
+              "iterations": 6,
+              "max_normal_turn_deg": 90.0,
+              "min_angle_deg": 3.0,
+              "qem_trim": true,
+              "repair_input": true,
+              "smoothing": 0.25
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "flight_helmet_1pct",
+          "model_id": "khr-flight-helmet",
+          "budget_tris": 947,
+          "input_tris": 94722,
+          "tris_out": 928,
+          "reward": 0.5238406584838665
+        }
+      ]
+    },
+    {
+      "recipe_id": "found-16-hard-surface-tri",
+      "file": "recipes/found/found_16_hard_surface_tri.json",
+      "status": "not_reproducible",
+      "status_note": "won building_5pct, which does not re-score on main (0.4528 -> 0.0000: budget_over 2242 > 2073.8, boundary 156 > 60.8) after the io.rs concave-n-gon fix re-triangulated the reference",
+      "duplicate_of": null,
+      "prefix": {
+        "load_weld": {
+          "mode": "exact"
+        },
+        "steps": [
+          {
+            "module": "remesh.tri",
+            "params": {
+              "feature_angle": 35.0,
+              "guarded": true,
+              "iterations": 10,
+              "max_normal_turn_deg": 60.0,
+              "min_angle_deg": 5.0,
+              "qem_trim": false,
+              "repair_input": true,
+              "smoothing": 0.5
+            },
+            "target_mode": "budget"
+          }
+        ]
+      },
+      "intermediates": [],
+      "cells": [
+        {
+          "cell_id": "building_5pct",
+          "model_id": "crane-sdcc-building",
+          "budget_tris": 1975,
+          "input_tris": 39498,
+          "tris_out": 1426,
+          "reward": 0.4527588340611474
+        }
+      ]
+    }
+  ]
+}

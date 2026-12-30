@@ -1,0 +1,4 @@
+<!-- status-fragment: id=FYM-T44; date=2026-12-14; title=Flaky quadriflow stub tests: PATH rewrite and ETXTBSY -->
+# Flaky quadriflow stub tests
+
+**Flaky test (FYM-T44):** `normalize_solves_in_unit_box_and_maps_back` (and 4 sibling tests in `crates/fymesher-quadriflow/tests/module.rs`) failed under load with 16 test threads. Cause 1: the router test rewrote the process-wide `PATH`, so concurrently running stub shell scripts could not find `cp` / `grep` and wrote an output OBJ with 0 vertices. Cause 2: `spawn: Text file busy` (ETXTBSY), a fork in one thread holding the write fd of a stub another thread had just written. Fix: `find_executable_with(env_bin, path)` (no test touches `PATH`; a guard test enforces it) and a bounded retry (20 x 25 ms) of ETXTBSY in `solve_once`. No product output changed.

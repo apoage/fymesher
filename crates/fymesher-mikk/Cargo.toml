@@ -1,0 +1,12 @@
+[package]
+name = "fymesher-mikk"
+description = "Vendored pure-Rust MikkTSpace tangent-space generator (Morten S. Mikkelsen 2011 zlib notice + gltf-rs/mikktspace MIT OR Apache-2.0, zero external dependencies)"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+
+[lib]
+# FYM-STR4: no doctests in this crate: cargo would still start a rustdoc run that reports `running 0 tests`.
+doctest = false
+
+[dependencies]

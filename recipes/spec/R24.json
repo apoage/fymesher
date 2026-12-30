@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "spec-r24-zremesher-hit-polycount",
+  "doc": "[R24] ZRemesher hitting polycount (Adaptive Size 0 / disable Adaptive Density): quad.route_a(quad-dominant, sizing.enabled=false, overshoot=0.05, refit=true). Missing: Freeze Border switch.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad-dominant",
+        "feature_angle": 35.0,
+        "sizing": {
+          "enabled": false
+        },
+        "overshoot": 0.05,
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! `fymesher-quadwild`: Route-B GPL-3.0-or-later patch-layout quad backend for `fymesher`.
+//!
+//! Implements `fymesher_core::quad::QuadBackend` by combining:
+//! 1. Narrow-band morphological handle closure (`solidify`) for high-genus / slatted meshes.
+//! 2. Sharp-crease + smooth principal-curvature ridge/valley extraction (`features_ext`).
+//! 3. QuadWild-style feature-aligned patch decomposition from the cross-field (`patch_layout`).
+//! 4. Anisotropic Bi-MDF T-mesh quantisation (`bimdf` + `mcf`, pure Rust).
+//! 5. Per-patch bijective harmonic UV parameterisation and QEx-style quad extraction (`qex_extract`).
+//!
+//! Upstream references (all cited verbatim in `README.md` and `THIRD_PARTY.md`):
+//! - QuadWild (Pietroni et al., SIGGRAPH 2021, GPL-3.0)
+//! - Bi-MDF / `quadwild-bimdf` (Heistermann et al., SIGGRAPH 2023, GPL-3.0) & `libsatsuma` (MIT)
+//! - libQEx (Ebke et al., SIGGRAPH Asia 2013, GPL-3.0)
+
+pub mod bimdf;
+pub mod features_ext;
+pub mod mcf;
+pub mod patch_layout;
+pub mod qex_extract;
+pub mod solidify;
+
+use fymesher_core::bvh::Bvh;
+use fymesher_core::math::*;
+use fymesher_core::mesh::TriMesh;
+use fymesher_core::quad::extract::ExtractStats;
+use fymesher_core::quad::offsets::OffsetStats;
+use fymesher_core::quad::poly::PolyMesh;
+use fymesher_core::quad::posfield::Snap;
+use fymesher_core::quad::{BackendReport, QuadBackend, QuadParams};
+use std::sync::Mutex;
+
+/// Cached pre-conditioned working mesh, features, cross-field, and patch layout shared across
+/// rungs of `QuadParams::scale_ladder` so heavy geometry setup runs once per prop.
+struct CachedPrep {
+    fingerprint: u64,
+    solidified: bool,
+    mesh: TriMesh,
+    face_dirs: Vec<V3>,
+    comb: features_ext::CombinedFeatures,
+}
+
+/// Route B quad backend: QuadWild patch layout + Bi-MDF quantisation + QEx-style extraction.
+#[derive(Default)]
+pub struct RouteB {
+    cache: Mutex<Option<CachedPrep>>,
+}
+
+impl RouteB {
+    pub fn new() -> Self {
+        Self::default()
+    }
+}
+
+fn mesh_fingerprint(work: &TriMesh, feature_angle: f64) -> u64 {
+    let mut h = 14695981039346656037u64;
+    let mix = |h: &mut u64, v: u64| {
+        *h ^= v;
+        *h = h.wrapping_mul(1099511628211);
+    };
+    mix(&mut h, work.n_verts() as u64);
+    mix(&mut h, work.n_faces() as u64);
+    mix(&mut h, feature_angle.to_bits());
+    let n = work.positions.len();
+    for idx in [0, n / 3, (2 * n) / 3, n.saturating_sub(1)] {
+        if let Some(p) = work.positions.get(idx) {
+            for &x in p {
+                mix(&mut h, x.to_bits());
+            }
+        }
+    }
+    h
+}
+
+impl QuadBackend for RouteB {
+    fn name(&self) -> &'static str {
+        "route-b-quadwild-bimdf-qex"
+    }
+
+    fn extract(
+        &self,
+        work: &TriMesh,
+        work_bvh: &Bvh,
+        face_dirs: &[V3],
+        snap: &[Snap],
+        scale: f64,
+        p: &QuadParams,
+    ) -> (PolyMesh, Vec<u8>, BackendReport) {
+        let t0 = std::time::Instant::now();
+        let target_tris = ((2.0 * work.area()) / (scale * scale).max(1e-18)).round().max(12.0) as usize;
+        let fp = mesh_fingerprint(work, p.feature_angle);
+
+        // Reuse prepared mesh + features across scale_ladder rungs
+        let (mesh, dirs, comb, solidified) = {
+            let mut guard = self.cache.lock().unwrap();
+            let hit = guard.as_ref().map(|c| c.fingerprint == fp).unwrap_or(false);
+            if !hit {
+                let (m_prep, dirs_prep, was_solid) = if solidify::needs_solidify(work, target_tris) {
+                    if let Some(sm) = solidify::solidify_mesh(work, work_bvh) {
+                        let fs = fymesher_core::detect_features(&sm, p.feature_angle);
+                        let dirs_s = fymesher_core::field::cross_field(&sm, &fs, None, &p.field)
+                            .map(|(cf, _)| cf.directions())
+                            .unwrap_or_else(|_| vec![[1.0, 0.0, 0.0]; sm.n_faces()]);
+                        (sm, dirs_s, true)
+                    } else {
+                        (work.clone(), face_dirs.to_vec(), false)
+                    }
+                } else {
+                    (work.clone(), face_dirs.to_vec(), false)
+                };
+                // Detect sharp creases + curvature ridges/valleys using a conservative feature scale
+                let feat_scale = scale.min(0.15 * m_prep.bbox_diag());
+                let comb = features_ext::detect_features_and_ridges(&m_prep, p.feature_angle, p.thin_rounds, feat_scale);
+                if let Ok(ddir) = std::env::var("FYM_QUADWILD_DUMP") {
+                    let d = std::path::Path::new(&ddir);
+                    let _ = std::fs::create_dir_all(d);
+                    let _ = fymesher_core::io::save(&d.join("prep.glb"), &m_prep);
+                    let mut se: Vec<(u32, u32)> = comb.sharp.edges.iter().copied().collect();
+                    se.sort_unstable();
+                    let _ = std::fs::write(
+                        d.join("sharp_edges.txt"),
+                        se.iter().map(|(a, b)| format!("{a} {b}\n")).collect::<String>(),
+                    );
+                    let _ = std::fs::write(
+                        d.join("curv_k1_k2.txt"),
+                        (0..m_prep.n_verts())
+                            .map(|v| {
+                                let p = m_prep.positions[v];
+                                format!("{:.5} {:.5} {:.5} {:.3} {:.3}\n", p[0], p[1], p[2], comb.curv.k1[v], comb.curv.k2[v])
+                            })
+                            .collect::<String>(),
+                    );
+                }
+                // Re-solve cross-field aligned to sharp + detected curvature ridges for crisp tracing
+                let dirs_final = if !comb.ridges.is_empty() {
+                    fymesher_core::field::cross_field(&m_prep, &comb.all, None, &p.field)
+                        .map(|(cf, _)| cf.directions())
+                        .unwrap_or(dirs_prep)
+                } else {
+                    dirs_prep
+                };
+                *guard = Some(CachedPrep {
+                    fingerprint: fp,
+                    solidified: was_solid,
+                    mesh: m_prep,
+                    face_dirs: dirs_final,
+                    comb,
+                });
+            }
+            let c = guard.as_ref().unwrap();
+            (c.mesh.clone(), c.face_dirs.clone(), c.comb.clone(), c.solidified)
+        };
+
+        let diag = mesh.bbox_diag().max(1e-12);
+        let res = patch_layout::build_patch_layout(&mesh, &dirs, &comb, target_tris)
+            .and_then(|layout| {
+                let quant = bimdf::quantize_anisotropic(&layout, target_tris, diag)?;
+                let (pm, mut flags) = qex_extract::extract_quad_mesh(&mesh, &layout, &quant);
+                // Lock extracted vertices (flag >= 1) against `cleanup::relax`'s isotropic tangential
+                // smoothing so Route B's anisotropic Bi-MDF strips, hoop-valley rings, and bridged
+                // panels are preserved intact for downstream Hoppe refit & ring-collapse LODs!
+                for fl in &mut flags {
+                    *fl = (*fl).max(1);
+                }
+                let _ = solidified;
+                Ok((pm, flags, layout.charts.len()))
+            });
+
+        match res {
+            Ok((pm, flags, n_charts)) => {
+                let secs = t0.elapsed().as_secs_f64();
+                let est = ExtractStats {
+                    quads: pm.n_quads(),
+                    tris: pm.n_tris(),
+                    ..Default::default()
+                };
+                let rep = BackendReport {
+                    backend: self.name().into(),
+                    scale,
+                    levels: n_charts,
+                    seconds_position: secs,
+                    offsets: OffsetStats::default(),
+                    extract: est,
+                };
+                (pm, flags, rep)
+            }
+            Err(err) => {
+                // Safe fallback to RouteA if an exotic topology defeated patch decomposition
+                eprintln!("fymesher-quadwild: patch layout fallback to route-a: {err}");
+                let (pm, flags, mut br) = fymesher_core::quad::RouteA.extract(work, work_bvh, face_dirs, snap, scale, p);
+                br.backend = format!("{}-fallback", self.name());
+                (pm, flags, br)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fymesher_core::primitives::{cube, icosphere};
+    use fymesher_core::quad::{poly::defects, quad_remesh_work, QuadMode};
+    use fymesher_core::{remesh_isotropic, IsotropicParams};
+
+    #[test]
+    fn route_b_cube_is_clean_all_quads() {
+        let (m, _) = remesh_isotropic(
+            &cube(),
+            &IsotropicParams { target_edge: 0.08, iterations: 6, ..Default::default() },
+            None,
+        )
+        .unwrap();
+        let mut p = QuadParams {
+            mode: QuadMode::Quad,
+            refit: fymesher_core::quad::refit::RefitParams { samples: 20_000, ..Default::default() },
+            ..Default::default()
+        };
+        p.scale_ladder = vec![1.0];
+        let (lods, rep, _) = quad_remesh_work(&m, Some(m.clone()), &[192, 96], &p, &RouteB::new()).unwrap();
+        assert_eq!(rep.backend, "route-b-quadwild-bimdf-qex");
+        for (l, r) in lods.iter().zip(&rep.lods) {
+            let c = l.check();
+            assert_eq!(defects(l), 0, "{c:?}");
+            assert_eq!(c.boundary_edges, 0);
+            assert_eq!(c.euler, 2);
+            assert_eq!(c.tris, 0, "expected all-quads, got {} tris", c.tris);
+            assert!(!r.tri_fallback, "unexpected tri_fallback on LOD {}", r.lod);
+            assert!(r.tris <= (1.02 * r.budget as f64) as usize, "budget {} got {}", r.budget, r.tris);
+        }
+    }
+
+    #[test]
+    fn route_b_sphere_is_clean_all_quads() {
+        let m = icosphere(1.0, 4);
+        let mut p = QuadParams {
+            mode: QuadMode::Quad,
+            refit: fymesher_core::quad::refit::RefitParams { samples: 20_000, ..Default::default() },
+            ..Default::default()
+        };
+        p.scale_ladder = vec![1.0];
+        let (lods, rep, _) = quad_remesh_work(&m, Some(m.clone()), &[384, 192], &p, &RouteB::new()).unwrap();
+        for (l, r) in lods.iter().zip(&rep.lods) {
+            let c = l.check();
+            assert_eq!(defects(l), 0, "{c:?}");
+            assert_eq!(c.boundary_edges, 0);
+            assert_eq!(c.euler, 2);
+            assert_eq!(c.tris, 0);
+            assert!(!r.tri_fallback);
+            assert!(r.tris <= (1.02 * r.budget as f64) as usize);
+        }
+    }
+
+    /// Build a synthetic closed ribbed cylinder (rolling hoops + recessed chime lids) to test
+    /// Route B's curvature-ridge detection, disk-cap 1-ring layout, and anisotropic Bi-MDF strips.
+    fn synthetic_ribbed_cylinder(n_th: usize, n_y: usize) -> TriMesh {
+        let r_base = 0.34f64;
+        let mut positions: Vec<V3> = Vec::new();
+        let mut triangles: Vec<[u32; 3]> = Vec::new();
+        // Wall rings j = 0..=n_y from y = -0.5 to +0.5
+        for j in 0..=n_y {
+            let y = -0.5 + (j as f64 / n_y as f64);
+            let h1 = 0.016 * (-((y + 0.15) / 0.022).powi(2)).exp();
+            let h2 = 0.016 * (-((y - 0.15) / 0.022).powi(2)).exp();
+            let chime = 0.008 * ((-((y + 0.50) / 0.015).powi(2)).exp() + (-((y - 0.50) / 0.015).powi(2)).exp());
+            let r = r_base + h1 + h2 + chime;
+            for i in 0..n_th {
+                let ang = 2.0 * std::f64::consts::PI * (i as f64 / n_th as f64);
+                positions.push([r * ang.cos(), y, r * ang.sin()]);
+            }
+        }
+        for j in 0..n_y {
+            for i in 0..n_th {
+                let i1 = (i + 1) % n_th;
+                let a = (j * n_th + i) as u32;
+                let b = (j * n_th + i1) as u32;
+                let c = ((j + 1) * n_th + i1) as u32;
+                let d = ((j + 1) * n_th + i) as u32;
+                // Outward CCW around +Y: (a, c, b) and (a, d, c)
+                triangles.push([a, c, b]);
+                triangles.push([a, d, c]);
+            }
+        }
+        // Bottom & top recessed caps (4 concentric rings + center vertex)
+        let cap_rings: [(f64, f64); 4] = [(0.94, 0.0), (0.90, 0.018), (0.60, 0.018), (0.30, 0.018)];
+        for &(is_top, rim_row) in &[(false, 0usize), (true, n_y)] {
+            let y_rim = if is_top { 0.5 } else { -0.5 };
+            let sign = if is_top { 1.0 } else { -1.0 };
+            let mut prev_start = (rim_row * n_th) as u32;
+            for &(rf, depth) in &cap_rings {
+                let start = positions.len() as u32;
+                let r = r_base * rf;
+                let y = y_rim - sign * depth;
+                for i in 0..n_th {
+                    let ang = 2.0 * std::f64::consts::PI * (i as f64 / n_th as f64);
+                    positions.push([r * ang.cos(), y, r * ang.sin()]);
+                }
+                for i in 0..n_th {
+                    let i1 = (i + 1) % n_th;
+                    let a = prev_start + i as u32;
+                    let b = prev_start + i1 as u32;
+                    let c = start + i1 as u32;
+                    let d = start + i as u32;
+                    if is_top {
+                        triangles.push([a, c, b]);
+                        triangles.push([a, d, c]);
+                    } else {
+                        triangles.push([a, b, c]);
+                        triangles.push([a, c, d]);
+                    }
+                }
+                prev_start = start;
+            }
+            let cen_id = positions.len() as u32;
+            positions.push([0.0, y_rim - sign * 0.018, 0.0]);
+            for i in 0..n_th {
+                let i1 = (i + 1) % n_th;
+                let a = prev_start + i as u32;
+                let b = prev_start + i1 as u32;
+                if is_top {
+                    triangles.push([a, cen_id, b]);
+                } else {
+                    triangles.push([a, b, cen_id]);
+                }
+            }
+        }
+        TriMesh { positions, triangles }
+    }
+
+    #[test]
+    fn route_b_ribbed_cylinder_captures_hoops_all_quads() {
+        let m = synthetic_ribbed_cylinder(48, 48);
+        let mut p = QuadParams {
+            mode: QuadMode::Quad,
+            refit: fymesher_core::quad::refit::RefitParams { samples: 30_000, ..Default::default() },
+            ..Default::default()
+        };
+        p.scale_ladder = vec![1.0];
+        let (lods, rep, _) = quad_remesh_work(&m, Some(m.clone()), &[508, 380, 124], &p, &RouteB::new()).unwrap();
+        assert_eq!(rep.backend, "route-b-quadwild-bimdf-qex");
+        for (l, r) in lods.iter().zip(&rep.lods) {
+            let c = l.check();
+            assert_eq!(defects(l), 0, "LOD {} defects: {c:?}", r.lod);
+            assert_eq!(c.boundary_edges, 0);
+            assert_eq!(c.euler, 2);
+            assert_eq!(c.tris, 0);
+            assert!(!r.tri_fallback);
+            assert!(r.tris <= (1.02 * r.budget as f64) as usize);
+        }
+        // Verify LOD0 preserves barrel height & rolling hoop protrusion
+        let y_min = lods[0].positions.iter().map(|q| q[1]).fold(f64::INFINITY, f64::min);
+        let y_max = lods[0].positions.iter().map(|q| q[1]).fold(f64::NEG_INFINITY, f64::max);
+        let r_max = lods[0].positions.iter().map(|q| q[0].hypot(q[2])).fold(0.0f64, f64::max);
+        assert!(y_max - y_min >= 0.94, "lost cylinder height: [{y_min}, {y_max}]");
+        assert!(r_max >= 0.346, "lost rolling hoop radius: {r_max}");
+    }
+
+    #[test]
+    fn route_b_is_deterministic() {
+        let m = icosphere(1.0, 3);
+        let mut p = QuadParams {
+            mode: QuadMode::Quad,
+            refit: fymesher_core::quad::refit::RefitParams { samples: 10_000, ..Default::default() },
+            ..Default::default()
+        };
+        p.scale_ladder = vec![1.0];
+        let (l1, _, _) = quad_remesh_work(&m, Some(m.clone()), &[192], &p, &RouteB::new()).unwrap();
+        let (l2, _, _) = quad_remesh_work(&m, Some(m.clone()), &[192], &p, &RouteB::new()).unwrap();
+        assert_eq!(l1[0].positions.len(), l2[0].positions.len());
+        assert_eq!(l1[0].faces, l2[0].faces);
+        for (a, b) in l1[0].positions.iter().zip(&l2[0].positions) {
+            assert!(dist(*a, *b) < 1e-9, "non-deterministic position {a:?} vs {b:?}");
+        }
+    }
+}

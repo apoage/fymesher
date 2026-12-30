@@ -1,0 +1,4 @@
+<!-- status-fragment: id=FYM-D3; date=2026-12-10; title=FYM-D3 OBJ concave n-gon triangulation (2026-12-10, `a95c3b3`) -->
+## FYM-D3 OBJ concave n-gon triangulation (2026-12-10, `a95c3b3`)
+
+`crates/fymesher-core/src/io.rs` (+578): the OBJ loader no longer fans arbitrary polygons across concave n-gons (the loader blind spot FYM-M1's audit lists: fan "webs" across open truss bays). `tobj` now loads with `triangulate: false`; triangles and convex n-gons keep the exact previous fan byte-identical; non-convex n-gons up to `OBJ_EAR_CLIP_MAX_VERTS` = 4096 are ear-clipped in a Newell best-fit 2D basis with cached ear scores and a winding / area post-check (larger or degenerate polygons fall back to the fan, counted in `ObjTriangulateStats`). Tests: 8 red-first integration cases in `crates/fymesher-core/tests/io_concave_ngon.rs` + 1 unit test; deterministic 1 vs 16 threads; 0 golden hashes changed; one sentence added under `docs/API.md` "Input rules".

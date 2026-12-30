@@ -1,0 +1,22 @@
+{
+  "recipe": 1,
+  "id": "remesh-quad-dominant",
+  "doc": "Single-LOD quad-dominant remeshing via route A (legacy `fymesher remesh --mode quad-dominant`)",
+  "budget": { "tris": 2000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": { "budgets": ["$budget.tris"], "mode": "quad-dominant" }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

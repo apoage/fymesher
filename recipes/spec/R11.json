@@ -1,0 +1,46 @@
+{
+  "recipe": 1,
+  "id": "spec-r11-far-lod-aggressive-proxy",
+  "doc": "[R11] Far LOD / aggressive proxy (simplifySloppy / clustering): analysis.visibility -> decimate.qem_vis(crease_weight=0, max_normal_turn=180, w_floor=0.01). Missing: voxel.remesh / vertex-clustering router module (CLI fymesher voxel exists).",
+  "budget": {
+    "tris": 500
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 0.0001
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 32
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_vis",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 60.0,
+        "crease_weight": 0.0,
+        "max_normal_turn_deg": 180.0,
+        "w_floor": 0.01,
+        "vis_low": 0.02,
+        "vis_high": 0.25
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

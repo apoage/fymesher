@@ -1,0 +1,16 @@
+# Python dependencies of the research spikes under scripts/spikes/{uv,rings,toposcore,protect,template,bridge,structure}.
+# Not part of the project venv (requirements-dev.txt) on purpose: see scripts/spikes/README.md.
+# Correction 2026-12-27: manifold3d is now also in requirements-dev.txt (owner decision 14); the others are still not.
+# Versions are the ones the lanes ran with (venvs of FYM-K2/K3/K4, FYM-U1/U2, FYM-TQ3, FYM-R4b, GLM-R4/R7; CPython 3.12).
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.4
+pillow==13.0.0          # import PIL: uv, rings, toposcore, protect, template, bridge
+libigl==2.6.3           # import igl: uv, rings, bridge
+scikit-image==0.26.0    # import skimage: toposcore
+manifold3d==4.0.0       # protect, structure, uv (CSG test shapes)
+xatlas==0.0.11          # uv (baseline unwrapper)
+rtree==1.4.1            # trimesh proximity / ray queries (toposcore, rings)
+networkx==3.7           # toposcore (FYM-TQ3 venv)
+embreex==4.4.0.post1    # optional fast ray backend for trimesh (FYM-K2..K4, TQ3 venvs)
+pytest==9.2.0

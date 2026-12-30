@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "crowd-C09-cage-rebuild-not-collapse",
+  "doc": "Crowd C09: smooth-shaded sculpted hard-surface props: rebuild a clean low-poly cage snapped to the sculpt (guarded isotropic remesh = the automatic analogue of the manual blockout+Shrinkwrap; the card's bevel/subd cage authoring and normal-map bake stay manual/blocked) instead of heavy QEM collapse",
+  "budget": {
+    "tris": 1500,
+    "tolerance": 1.1
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 1
+      }
+    },
+    {
+      "do": "run",
+      "id": "cage",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": "$budget.tris",
+        "iterations": 6,
+        "feature_angle": 35.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

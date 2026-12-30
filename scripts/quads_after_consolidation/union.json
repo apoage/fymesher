@@ -1,0 +1,10 @@
+{
+  "recipe": 1,
+  "id": "gm2-union",
+  "doc": "FYM-GM2 synthetic (c): the union of closed interpenetrating parts by skin.outer alone (what generated_consolidate does to them).",
+  "load": { "weld": { "mode": "raw" } },
+  "steps": [
+    { "do": "run", "id": "skin", "module": "skin.outer" },
+    { "do": "save", "path": "union.glb" }
+  ]
+}

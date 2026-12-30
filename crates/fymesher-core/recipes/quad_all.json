@@ -1,0 +1,21 @@
+{
+  "recipe": 1,
+  "id": "quad-all",
+  "doc": "Route-A multi-LOD all-quad remeshing and Hoppe refit (legacy `fymesher quad --mode quad`)",
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": { "mode": "quad" }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

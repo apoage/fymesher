@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "id": "found-06-hard-surface-work-qem",
+  "doc": "FYM-M1 search-found recipe (hard-surface; won 1 cell(s): generator_5pct) [intermediate targets are for budget 2000; instantiate per cell with scripts/search/export_contract.py (see recipes/found/export_contract.json)]",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "decimate.work",
+      "params": {
+        "crease_weight": 0.5,
+        "creases": "chains",
+        "fair": true,
+        "min_angle_deg": 1.0,
+        "target_faces": 4000
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "decimate.qem",
+      "params": {
+        "crease_deg": 60.0,
+        "crease_weight": 0.5,
+        "max_normal_turn_deg": 90.0,
+        "min_angle_deg": 0.0,
+        "target_faces": "$budget.tris"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

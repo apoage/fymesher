@@ -1,0 +1,267 @@
+{
+ "schema": "fymesher.r5_split/1",
+ "rule": "per class, models sorted by id; index 0,2,4,... = tune, 1,3,5,... = held_out (pre-registered before any signal was tuned)",
+ "budget_rule": "budget = min(5000, faces // 4) from `fymesher info` faces",
+ "classes": {
+  "generated": [
+   {
+    "id": "arena-3dtopia-xl-sweatshirt",
+    "split": "tune",
+    "mesh": "raw/arena-3dtopia-xl-sweatshirt/a_sweatshirt.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-hi3dgen-bowl",
+    "split": "held_out",
+    "mesh": "raw/arena-hi3dgen-bowl/a_bowl.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-hi3dgen-ornate-harp",
+    "split": "tune",
+    "mesh": "raw/arena-hi3dgen-ornate-harp/an_ornate_gold_harp.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-instantmesh-nerdy-bear",
+    "split": "held_out",
+    "mesh": "raw/arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-sf3d-tshirt",
+    "split": "tune",
+    "mesh": "raw/arena-sf3d-tshirt/a_black_t-shirt_with_the_peace_sign_on_it.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-spar3d-fox",
+    "split": "held_out",
+    "mesh": "raw/arena-spar3d-fox/a_fox.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-trellis-bowl",
+    "split": "tune",
+    "mesh": "raw/arena-trellis-bowl/a_bowl.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-trellis-sweatshirt",
+    "split": "held_out",
+    "mesh": "raw/arena-trellis-sweatshirt/a_sweatshirt.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-trellis2-baseball-hat",
+    "split": "tune",
+    "mesh": "raw/arena-trellis2-baseball-hat/a_black_baseball_hat.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-trellis2-bowl",
+    "split": "held_out",
+    "mesh": "raw/arena-trellis2-bowl/a_bowl.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-triposg-fox",
+    "split": "tune",
+    "mesh": "raw/arena-triposg-fox/a_fox.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   },
+   {
+    "id": "arena-triposg-monarch-butterfly",
+    "split": "held_out",
+    "mesh": "raw/arena-triposg-monarch-butterfly/a_monarch_butterfly.glb",
+    "licence_class": "open",
+    "source": "HF dataset 3d-arena/3d-arena (rev 0ef5ce9cd6851b0e27bfb4498f84a847c7810719), outputs/<method>/<prompt>.glb; inputs from dylanebert/iso3d (MIT, synthetic dreamshaper-xl images)"
+   }
+  ],
+  "cad": [
+   {
+    "id": "abc-00000050",
+    "split": "tune",
+    "mesh": "raw/abc-00000050/00000050_80d90bfdd2e74e709956122a_trimesh_000.obj",
+    "licence_class": "open",
+    "source": "ABC dataset (example model on project site)"
+   },
+   {
+    "id": "t10k-136023-violin-bracket",
+    "split": "held_out",
+    "mesh": "converted/t10k-136023-violin-bracket.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-1483721-gopro-longboard-clamp",
+    "split": "tune",
+    "mesh": "converted/t10k-1483721-gopro-longboard-clamp.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-34785-spiral-bevel-gear",
+    "split": "held_out",
+    "mesh": "converted/t10k-34785-spiral-bevel-gear.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-40583-caliper-roller-hook",
+    "split": "tune",
+    "mesh": "converted/t10k-40583-caliper-roller-hook.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-44950-mk7-extruder-part",
+    "split": "held_out",
+    "mesh": "converted/t10k-44950-mk7-extruder-part.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-49038-cube-in-sphere",
+    "split": "tune",
+    "mesh": "converted/t10k-49038-cube-in-sphere.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   },
+   {
+    "id": "t10k-70922-atari-cartridge-housing",
+    "split": "held_out",
+    "mesh": "converted/t10k-70922-atari-cartridge-housing.obj",
+    "licence_class": "open",
+    "source": "Thingi10K"
+   }
+  ],
+  "scan": [
+   {
+    "id": "gso-schleich-lion-action-figure",
+    "split": "tune",
+    "mesh": "raw/gso-schleich-lion-action-figure/model.obj",
+    "licence_class": "open",
+    "source": "Google Scanned Objects (Gazebo Fuel)"
+   },
+   {
+    "id": "gso-squirrel",
+    "split": "held_out",
+    "mesh": "raw/gso-squirrel/model.obj",
+    "licence_class": "open",
+    "source": "Google Scanned Objects (Gazebo Fuel)"
+   },
+   {
+    "id": "gso-threshold-porcelain-teapot-white",
+    "split": "tune",
+    "mesh": "raw/gso-threshold-porcelain-teapot-white/model.obj",
+    "licence_class": "open",
+    "source": "Google Scanned Objects (Gazebo Fuel)"
+   },
+   {
+    "id": "obja-abandoned-washed-up-boat-a806f2",
+    "split": "held_out",
+    "mesh": "raw/obja-abandoned-washed-up-boat-a806f2/a806f2016fd34f80be69dca8956da0f7.glb",
+    "licence_class": "open",
+    "source": "Objaverse 1.0 (HuggingFace allenai/objaverse)"
+   },
+   {
+    "id": "obja-diane-iv-louvre-museum-84dbfc",
+    "split": "tune",
+    "mesh": "raw/obja-diane-iv-louvre-museum-84dbfc/84dbfc59f41a4ceaa71be6cce3bc3899.glb",
+    "licence_class": "open",
+    "source": "Objaverse 1.0 (HuggingFace allenai/objaverse)"
+   },
+   {
+    "id": "ph-dead-tree-trunk",
+    "split": "held_out",
+    "mesh": "raw/ph-dead-tree-trunk/dead_tree_trunk_1k.gltf",
+    "licence_class": "open",
+    "source": "Poly Haven"
+   },
+   {
+    "id": "si-helen-keller-bust",
+    "split": "tune",
+    "mesh": "raw/si-helen-keller-bust/HK_NPG_75_16-150k-4096.glb",
+    "licence_class": "open",
+    "source": "Smithsonian Open Access 3D"
+   },
+   {
+    "id": "si-lincoln-life-mask",
+    "split": "held_out",
+    "mesh": "raw/si-lincoln-life-mask/abraham-lincoln-mills-life-mask-150k-4096.glb",
+    "licence_class": "open",
+    "source": "Smithsonian Open Access 3D"
+   }
+  ],
+  "game_prop": [
+   {
+    "id": "crane-chiba-city",
+    "split": "tune",
+    "mesh": "raw/crane-chiba-city/city_triangulated.obj",
+    "licence_class": "open",
+    "source": "Keenan Crane's 3D Model Repository"
+   },
+   {
+    "id": "kenney-firetruck",
+    "split": "held_out",
+    "mesh": "raw/kenney-firetruck/firetruck.obj",
+    "licence_class": "open",
+    "source": "Kenney (OpenGameArt mirror)"
+   },
+   {
+    "id": "khr-boombox",
+    "split": "tune",
+    "mesh": "raw/khr-boombox/BoomBox.glb",
+    "licence_class": "open",
+    "source": "Khronos glTF-Sample-Assets"
+   },
+   {
+    "id": "khr-flight-helmet",
+    "split": "held_out",
+    "mesh": "raw/khr-flight-helmet/FlightHelmet.gltf",
+    "licence_class": "open",
+    "source": "Khronos glTF-Sample-Assets"
+   },
+   {
+    "id": "khr-potted-plant",
+    "split": "tune",
+    "mesh": "raw/khr-potted-plant/DiffuseTransmissionPlant.glb",
+    "licence_class": "open",
+    "source": "Khronos glTF-Sample-Assets"
+   },
+   {
+    "id": "ph-camera-01",
+    "split": "held_out",
+    "mesh": "raw/ph-camera-01/Camera_01_1k.gltf",
+    "licence_class": "open",
+    "source": "Poly Haven"
+   },
+   {
+    "id": "ph-cashregister-01",
+    "split": "tune",
+    "mesh": "raw/ph-cashregister-01/CashRegister_01_1k.gltf",
+    "licence_class": "open",
+    "source": "Poly Haven"
+   },
+   {
+    "id": "ph-wooden-crate-01",
+    "split": "held_out",
+    "mesh": "raw/ph-wooden-crate-01/wooden_crate_01_1k.gltf",
+    "licence_class": "open",
+    "source": "Poly Haven"
+   }
+  ]
+ }
+}

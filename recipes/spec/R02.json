@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "id": "spec-r02-ue-lodgroup-smallprop",
+  "doc": "[R02] Unreal LOD Group SmallProp (50% per level, PixelError=10): decimate.qem -> metric.quality. Missing: pixel-error stopping condition, 0.5x multi-LOD ratio syntax.",
+  "budget": {
+    "tris": 5000,
+    "screen": {
+      "height_px": 1080,
+      "fov_deg": 60.0,
+      "distance": 2.0,
+      "max_error_px": 10.0
+    }
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 50.0,
+        "max_normal_turn_deg": 60.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

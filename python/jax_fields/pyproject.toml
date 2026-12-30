@@ -1,0 +1,8 @@
+[project]
+name = "jax-fields"
+version = "0.0.1"
+description = "fymesher JAX side: differentiable direction-field energies on triangle meshes"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["jax", "numpy"]
+

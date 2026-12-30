@@ -1,0 +1,63 @@
+{
+  "recipe": 1,
+  "id": "game-multipart-merge",
+  "doc": "FYM-MP1/MP1v: touching parts are welded (vertices within 1e-4 of bbox diagonal) before components are found so collapses can cross old part boundaries; then multipart QEM with crumb drop, min_angle_deg 4, and stall_allow_topology_change false to preserve manifoldness. EVIDENCE (FYM-MP1v, 30 live cells): 12/30 guard-pass (4W/0T/26L vs Blender) under the visible-area guard (11/30 under old total-area guard); unlocks crane-sdcc-building@1975 (1974 tris, mean_vis 0.00113 vs stored Blender 0.00520, nm=0, pinch=0, arv=0.988, cov=0.998); stalls at 754 tris on crane-sdcc-building@395.",
+  "budget": {
+    "tris": 50000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "cull_hidden",
+      "module": "cull.hidden_components",
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "cull_crumbs",
+      "module": "cull.crumbs",
+      "params": {
+        "target_faces": "$budget.tris"
+      },
+      "inputs": {
+        "vis": "cull_hidden"
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "merge_tol_rel": 0.0001,
+        "min_angle_deg": 4.0,
+        "stall_allow_topology_change": false
+      },
+      "inputs": {
+        "vis": "cull_crumbs"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

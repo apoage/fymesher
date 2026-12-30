@@ -1,0 +1,11 @@
+/target
+/.venv
+/.venv_*
+__pycache__/
+*.pyc
+.pytest_cache/
+/out/
+/scripts/bench/gen/models.local.json
+*.so
+*.egg-info/
+/orch

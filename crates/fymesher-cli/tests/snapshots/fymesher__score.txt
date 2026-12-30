@@ -1,0 +1,15 @@
+Compare two meshes: Hausdorff / mean distance + quality of the second
+
+Usage: fymesher score [OPTIONS] <REFERENCE> <CANDIDATE>
+
+Arguments:
+  <REFERENCE>  Reference mesh (.obj, .glb, .gltf, .ply)
+  <CANDIDATE>  Candidate mesh to compare with the reference (.obj, .glb, .gltf, .ply)
+
+Options:
+      --progress <T>  Progress events (JSON lines, docs/API.md "FYM-P1") to T = stderr | fd:N | append:PATH | PATH; also env FYMESHER_PROGRESS
+      --weld <WELD>   Weld vertices closer than this before scoring. <=0: exact duplicates only [default: 0]
+  -h, --help          Print help
+
+Example:
+  fymesher score reference.glb candidate.obj

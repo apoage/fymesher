@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "id": "spec-r23-zremesher-sculpt-adaptive",
+  "doc": "[R23] ZRemesher sculpt -> low-poly (Group by Normals 35 deg, Adaptive Size ~50, project): quad.route_a(quad, feature_angle=35, sizing.enabled=true, refit=true). Missing: polygroup import, normal-map bake.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "quad",
+      "module": "quad.route_a",
+      "params": {
+        "budgets": [
+          "$budget.tris"
+        ],
+        "mode": "quad",
+        "feature_angle": 35.0,
+        "sizing": {
+          "enabled": true,
+          "min_density": 0.7,
+          "max_density": 1.5,
+          "curv_angle_deg": 25.0
+        },
+        "refit_enabled": true
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "quad",
+      "what": "artefact:quad_lod_dir",
+      "writer": "quad.lod_dir"
+    }
+  ]
+}

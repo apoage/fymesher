@@ -1,0 +1,51 @@
+{
+  "recipe": 1,
+  "id": "game-multipart-hull-fallback",
+  "doc": "FYM-MP1: many-part props at low budgets. Hidden parts culled; small visible parts (budget share < 24 tris) leave the per-part floor: sub-2px ones dropped, the others replaced by their convex hull (box if the hull has > 12 faces) while they fit in half the budget, the rest dropped; big parts get the remaining budget by visible area. EVIDENCE (FYM-MP1v, 30 live cells): 10/30 guard-pass (3W/0T/27L vs Blender), 0/6 on the 6 unsolvable cells (negative on dense multi-part props: closed 12-tri boxes raise hidden_area_share to 0.408 on generator@300, bloat area_ratio to 1.48 on generator@300 and building@1975, and push normal_dev_vis_deg to 53 deg).",
+  "budget": {
+    "tris": 50000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility"
+    },
+    {
+      "do": "run",
+      "id": "cull_hidden",
+      "module": "cull.hidden_components",
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "part_fallback": "hull",
+        "part_min_px": 2.0
+      },
+      "inputs": {
+        "vis": "cull_hidden"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

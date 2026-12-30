@@ -1,0 +1,44 @@
+{
+  "recipe": 1,
+  "id": "spec-r27-houdini-remesh-isotropic",
+  "doc": "[R27] Houdini Remesh 2.0 (isotropic ~60 deg angles, preserve hard edges & boundaries): features.voting(35/20) -> remesh.tri(iterations=10, budget_iterations=3). Missing: per-point custom size-field attribute.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "feat",
+      "module": "features.voting",
+      "params": {
+        "angle_hi": 35.0,
+        "angle_lo": 20.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "remesh",
+      "module": "remesh.tri",
+      "params": {
+        "target_faces": "$budget.tris",
+        "iterations": 10,
+        "feature_angle": 35.0,
+        "features": "voting",
+        "budget_iterations": 3
+      },
+      "inputs": {
+        "features": "feat"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

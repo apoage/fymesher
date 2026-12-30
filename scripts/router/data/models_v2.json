@@ -1,0 +1,96 @@
+{
+ "schema": "fymesher.router_models_v2/1",
+ "note": "set v2 of FYM-RT2: 10 public models from the bench cache (raw/), none of the 10 of docs/BEAT_BLENDER.md; fields copied from scripts/bench/models.json",
+ "models": [
+  {
+   "id": "ph-camera-01",
+   "cache_path": "raw/ph-camera-01/Camera_01_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Camera_01/Camera_01_1k.gltf",
+   "attribution": "Camera 01 by Rajil Jose Macatangay, Poly Haven (https://polyhaven.com/a/Camera_01)"
+  },
+  {
+   "id": "ph-cashregister-01",
+   "cache_path": "raw/ph-cashregister-01/CashRegister_01_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CashRegister_01/CashRegister_01_1k.gltf",
+   "attribution": "Cash Register 01 by Joe Seabuhr, Poly Haven (https://polyhaven.com/a/CashRegister_01)"
+  },
+  {
+   "id": "ph-drill-press-01",
+   "cache_path": "raw/ph-drill-press-01/drill_press_01_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drill_press_01/drill_press_01_1k.gltf",
+   "attribution": "Drill Press 01 by Viktor, Poly Haven (https://polyhaven.com/a/drill_press_01)"
+  },
+  {
+   "id": "ph-wine-barrel-01",
+   "cache_path": "raw/ph-wine-barrel-01/wine_barrel_01_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wine_barrel_01/wine_barrel_01_1k.gltf",
+   "attribution": "Wine Barrel 01 by James Ray Cock, Poly Haven (https://polyhaven.com/a/wine_barrel_01)"
+  },
+  {
+   "id": "ph-modular-metal-gutter",
+   "cache_path": "raw/ph-modular-metal-gutter/modular_metal_gutter_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_metal_gutter/modular_metal_gutter_1k.gltf",
+   "attribution": "Modular Metal Gutter by Maxim Domnin, Poly Haven (https://polyhaven.com/a/modular_metal_gutter)"
+  },
+  {
+   "id": "ph-metal-office-desk",
+   "cache_path": "raw/ph-metal-office-desk/metal_office_desk_1k.gltf",
+   "source": "Poly Haven",
+   "licence": "CC0-1.0",
+   "licence_url": "https://polyhaven.com/license",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf",
+   "attribution": "Metal Office Desk by Ulan Cabanilla, Poly Haven (https://polyhaven.com/a/metal_office_desk)"
+  },
+  {
+   "id": "khr-sunglasses",
+   "cache_path": "raw/khr-sunglasses/SunglassesKhronos.glb",
+   "source": "Khronos glTF-Sample-Assets",
+   "licence": "CC-BY-4.0",
+   "licence_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/SunglassesKhronos/metadata.json",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/SunglassesKhronos/glTF-Binary/SunglassesKhronos.glb",
+   "attribution": "SunglassesKhronos, by Eric Chadwick (Darmstadt Graphics Group), from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SunglassesKhronos)"
+  },
+  {
+   "id": "khr-chair-damask",
+   "cache_path": "raw/khr-chair-damask/ChairDamaskPurplegold.glb",
+   "source": "Khronos glTF-Sample-Assets",
+   "licence": "CC-BY-4.0",
+   "licence_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/ChairDamaskPurplegold/metadata.json",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ChairDamaskPurplegold/glTF-Binary/ChairDamaskPurplegold.glb",
+   "attribution": "ChairDamaskPurplegold, by Eric Chadwick (Wayfair), from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold)"
+  },
+  {
+   "id": "khr-toy-car",
+   "cache_path": "raw/khr-toy-car/ToyCar.glb",
+   "source": "Khronos glTF-Sample-Assets",
+   "licence": "CC0-1.0",
+   "licence_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/ToyCar/metadata.json",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ToyCar/glTF-Binary/ToyCar.glb",
+   "attribution": "ToyCar, by Guido Odendahl; Eric Chadwick (extensions, scene), from Khronos glTF-Sample-Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar)"
+  },
+  {
+   "id": "crane-snakeboard",
+   "cache_path": "raw/crane-snakeboard/snakeboard_triangulated.obj",
+   "source": "Keenan Crane's 3D Model Repository",
+   "licence": "CC0 1.0 Universal",
+   "licence_url": "https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/",
+   "url": "https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/snakeboard.zip",
+   "attribution": "snakeboard by Keenan Crane (CMU), CC0"
+  }
+ ]
+}

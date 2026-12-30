@@ -1,0 +1,15 @@
+{
+  "doc": "FYM-RM1 held-out set, pre-registered BEFORE the first held-out measurement run (2026-12-18). Not used for tuning the remesh default (tuning used only PG9b's 8 models). Paths relative to ~/.cache/fymesher-bench. Budgets 5 % and 1 % of input triangles; arms: `fymesher remesh --target-faces N` old default (`--legacy`) vs new default, head-to-head at equal faces (the larger output decimated with `fymesher decimate`), `bench-score --samples 200000 --seed 1` mean_vis; budget hit = output tris within 10 % of N.",
+  "registered": "2026-12-18",
+  "budgets_pct": [5, 1],
+  "models": [
+    {"id": "t10k-136023-violin-bracket", "class": "cad", "path": "converted/t10k-136023-violin-bracket.obj", "licence": "CC-BY-SA 3.0 (Thingiverse via Thingi10K)"},
+    {"id": "t10k-34785-spiral-bevel-gear", "class": "cad", "path": "converted/t10k-34785-spiral-bevel-gear.obj", "licence": "CC-BY-SA 3.0 (Thingiverse via Thingi10K)"},
+    {"id": "gso-schleich-lion-action-figure", "class": "scan", "path": "raw/gso-schleich-lion-action-figure/model.obj", "licence": "CC-BY-4.0 (Google Scanned Objects)"},
+    {"id": "gso-threshold-porcelain-teapot-white", "class": "scan", "path": "raw/gso-threshold-porcelain-teapot-white/model.obj", "licence": "CC-BY-4.0 (Google Scanned Objects)"},
+    {"id": "arena-instantmesh-nerdy-bear", "class": "generated", "path": "raw/arena-instantmesh-nerdy-bear/a_nerdy_bear_wearing_glasses_and_a_bowtie.glb", "licence": "MIT (3d-arena)"},
+    {"id": "arena-unique3d-cat", "class": "generated", "path": "raw/arena-unique3d-cat/a_cat.glb", "licence": "MIT (3d-arena)"},
+    {"id": "khr-lantern", "class": "gameprop", "path": "raw/khr-lantern/Lantern.glb", "licence": "CC0-1.0 (Khronos glTF sample models)"},
+    {"id": "khr-toy-car", "class": "gameprop", "path": "raw/khr-toy-car/ToyCar.glb", "licence": "CC0-1.0 (Khronos glTF sample models)"}
+  ]
+}

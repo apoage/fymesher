@@ -1,0 +1,39 @@
+{
+  "area": 12.506491346533249,
+  "bbox_diag": 3.4641016151377544,
+  "input": "examples/quickstart/icosphere.obj",
+  "quality": {
+    "closed_manifold": true,
+    "components": 1,
+    "edge_cv": 0.06492306557473874,
+    "edge_mean": 0.15072969165948596,
+    "faces": 1280,
+    "frac_angle_below_30": 0.0,
+    "frac_irregular": 0.018691588785046728,
+    "min_angle_deg": 54.099321946378346,
+    "vertices": 642
+  },
+  "topology": {
+    "boundary_edges": 0,
+    "closed_manifold": true,
+    "components": 1,
+    "degenerate_faces": 0,
+    "edges": 1920,
+    "euler": 2,
+    "faces": 1280,
+    "inconsistent_edges": 0,
+    "isolated_vertices": 0,
+    "nonmanifold_edges": 0,
+    "vertices": 642
+  },
+  "watertight": {
+    "boundary_edges": 0,
+    "components": 1,
+    "faces": 1280,
+    "inconsistent_edges": 0,
+    "nonmanifold_edges": 0,
+    "nonpositive_volume_components": 0,
+    "volume": 4.152740122477094,
+    "watertight": true
+  }
+}

@@ -1,0 +1,16 @@
+# title: Router remesh, quad, and field-predec builtin recipes vs legacy CLI, 2.6 M-triangle double-shell peak RSS
+# measured: median peak RSS (/usr/bin/time -v "Maximum resident set size", kB) and wall time (m:ss) of 3 interleaved runs per arm, release CLI, RAYON_NUM_THREADS=8
+# stages: remesh = remesh --target-faces 20000 vs run builtin:remesh --set remesh.target_faces=20000; quad = quad --budgets 800 vs run builtin:quad --set quad.budgets=[800]; field-predec = field --predecimate 20000 vs run builtin:field-predec --set budget.tris=20000
+# meshes: ds_ico8 = double-shell icosphere, 8 subdivisions, 2,621,440 triangles (scripts/perf/double_shell_ico.py <tmp>/ds8.glb 8, FNV-1a 64 28ab6671ce6e7647)
+# before: x0 = legacy CLI subcommands (fymesher remesh / quad / field)
+# after: xn = linear router subcommand (fymesher run builtin:{remesh,quad,field-predec})
+# host: Linux 7.0.0-44-generic, 16 logical CPUs (shared dev box: wall times indicative)
+# date: 2026-12-08
+# reproduce: python3 scripts/perf/double_shell_ico.py <tmp>/ds8.glb 8, then 3 interleaved /usr/bin/time -v runs per stage at RAYON_NUM_THREADS=8 under prlimit --as=8000000000
+mesh,stage,arm,rc,peak_kb,wall,outfiles_identical
+ds_ico8,remesh,x0,0,546564,0:16.50,same
+ds_ico8,remesh,xn,0,546920,0:16.49,same
+ds_ico8,quad,x0,0,638828,0:18.21,same
+ds_ico8,quad,xn,0,639188,0:18.18,same
+ds_ico8,field-predec,x0,0,577136,0:11.39,same_except_timing
+ds_ico8,field-predec,xn,0,577384,0:11.90,same_except_timing

@@ -1,0 +1,12 @@
+{"cmd":"clean","detail":{},"eta_s":null,"event":"start","fraction":null,"overall":0.0,"stage":"load","stage_count":3,"stage_index":0,"t":0.0}
+{"cmd":"clean","detail":{"done":0,"total":4},"eta_s":1.6,"event":"progress","fraction":0.0,"overall":0.06,"stage":"clean","stage_count":3,"stage_index":1,"t":0.105}
+{"cmd":"clean","detail":{"done":0,"total":4},"eta_s":3.3,"event":"progress","fraction":0.0,"overall":0.06,"stage":"clean.scene","stage_count":3,"stage_index":1,"t":0.21}
+{"cmd":"clean","detail":{"done":0,"total":4},"eta_s":17.0,"event":"start","fraction":0.0,"overall":0.06,"stage":"clean.visibility_k1","stage_count":3,"stage_index":1,"t":1.083}
+{"cmd":"clean","detail":{"done":0,"total":4},"eta_s":19.1,"event":"progress","fraction":0.0,"overall":0.06,"stage":"clean.seal","stage_count":3,"stage_index":1,"t":1.218}
+{"cmd":"clean","detail":{"done":1,"total":4},"eta_s":3.2,"event":"progress","fraction":0.25,"overall":0.29,"stage":"clean.end","stage_count":3,"stage_index":1,"t":1.321}
+{"cmd":"clean","detail":{"done":1,"total":4},"eta_s":3.6,"event":"progress","fraction":0.25,"overall":0.29,"stage":"clean.scene","stage_count":3,"stage_index":1,"t":1.472}
+{"cmd":"clean","detail":{"done":1,"total":4},"eta_s":4.2,"event":"start","fraction":0.25,"overall":0.29,"stage":"clean.visibility_k1","stage_count":3,"stage_index":1,"t":1.714}
+{"cmd":"clean","detail":{"done":1,"total":4},"eta_s":4.5,"event":"start","fraction":0.25,"overall":0.29,"stage":"clean.end","stage_count":3,"stage_index":1,"t":1.818}
+{"cmd":"clean","detail":{"done":0,"total":6},"eta_s":4.7,"event":"progress","fraction":0.0,"overall":0.29,"stage":"clean.close","stage_count":3,"stage_index":1,"t":1.922}
+{"cmd":"clean","detail":{"done":0,"total":6},"eta_s":5.0,"event":"stage_done","fraction":0.0,"overall":0.29,"stage":"clean.close","stage_count":3,"stage_index":1,"t":2.034}
+{"cmd":"clean","detail":{},"eta_s":0.0,"event":"done","exit_code":0,"fraction":1.0,"overall":1.0,"stage":"write","stage_count":3,"stage_index":2,"t":2.135}

@@ -1,0 +1,24 @@
+note: pre-pass reduced 19699584 -> 3788496 faces (--prepass on, error bound 0.008723849728943786; see prepass in the JSON)
+	Command being timed: "timeout -s KILL 1800 prlimit --as=18000000000 fymesher-main-81beeaf decimate organic_20m.glb -o out/d20b.glb --target-faces 100000 --prepass on"
+	User time (seconds): 101.23
+	System time (seconds): 9.85
+	Percent of CPU this job got: 143%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:17.52
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1779364
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 4495475
+	Voluntary context switches: 2771
+	Involuntary context switches: 4022
+	Swaps: 0
+	File system inputs: 32
+	File system outputs: 3536
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

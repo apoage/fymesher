@@ -1,0 +1,40 @@
+{
+  "recipe": 1,
+  "id": "spec-r26-houdini-polyreduce-equalize",
+  "doc": "[R26] Houdini PolyReduce 2.0 (Equalize lengths 1e-3, anti-sliver): decimate.work(min_edge_rel=0.5, min_angle_deg=10, crease_weight=2.0, fair=true) -> metric.quality. Missing: continuous edge-length regulariser term inside QEM cost, quad preservation.",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "work",
+      "module": "decimate.work",
+      "params": {
+        "target_faces": "$budget.tris",
+        "creases": "chains",
+        "crease_deg": 35.0,
+        "crease_weight": 2.0,
+        "min_edge_rel": 0.5,
+        "min_angle_deg": 10.0,
+        "fair": true,
+        "fold_flips": true
+      }
+    },
+    {
+      "do": "run",
+      "id": "met",
+      "module": "metric.quality"
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

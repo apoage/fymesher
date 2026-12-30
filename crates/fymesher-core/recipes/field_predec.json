@@ -1,0 +1,20 @@
+{
+  "recipe": 1,
+  "id": "field-predec",
+  "doc": "Pre-decimated working copy + sharp-feature chain + 4-RoSy cross-field solve (legacy `fymesher field --predecimate`)",
+  "budget": { "tris": 20000 },
+  "load": { "weld": { "mode": "exact" } },
+  "steps": [
+    {
+      "do": "run",
+      "id": "field",
+      "module": "field.cross",
+      "params": { "predecimate": "$budget.tris" }
+    },
+    { "do": "save", "id": "work", "path": "work.glb", "what": "artefact:field_work" },
+    { "do": "save", "id": "features", "path": "features.json", "what": "artefact:field_features" },
+    { "do": "save", "id": "dirs", "path": "field_dirs.f32", "what": "field_dirs:field" },
+    { "do": "save", "id": "singularities", "path": "singularities.json", "what": "artefact:field_singularities" },
+    { "do": "save", "id": "report", "path": "field_report.json", "what": "artefact:field_report" }
+  ]
+}

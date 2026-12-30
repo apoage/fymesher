@@ -1,0 +1,52 @@
+{
+  "recipe": 1,
+  "id": "crowd-C39-conservative-hidden-cull-lod0",
+  "doc": "Crowd C39: strip permanently occluded/interior geometry conservatively on LOD0 BEFORE decimation (component-level cull with visible-area threshold 0.05 + keep-largest 1 = the conservative/adjacency-ring analogue; raise threshold toward 0 for aggressiveness) then budget QEM",
+  "budget": {
+    "tris": 300,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "cull",
+      "module": "cull.hidden_components",
+      "params": {
+        "min_vis_area_share": 0.05,
+        "face_vis_threshold": 0.05,
+        "keep_largest": 1
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 35.0,
+        "crease_weight": 100.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

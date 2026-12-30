@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "id": "game-qem-hard",
+  "doc": "Hard-surface QEM: 28 deg dihedral creases, weight 50, tighter normal-turn and sliver guards",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "feat",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 28.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_weight": 50.0,
+        "min_angle_deg": 3.0,
+        "max_normal_turn_deg": 45.0
+      },
+      "inputs": {
+        "creases": "feat"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

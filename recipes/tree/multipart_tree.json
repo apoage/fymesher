@@ -1,0 +1,126 @@
+{
+  "schema": "fymesher.search_tree/1",
+  "lane": "FYM-MP1 / FYM-MP1v / FYM-I3 / FYM-RT4v",
+  "source_doc": "scripts/router/README.md",
+  "measurable_properties": {
+    "computed_today": [
+      {
+        "property": "components & tris_per_component",
+        "module": "metric.info",
+        "field": "topology.components, budget / max(components, 1)",
+        "purpose": "Detect multi-part assemblies starved at low budgets (e.g. >= 20 parts at 1-5% budget)"
+      },
+      {
+        "property": "hidden_area_share",
+        "module": "analysis.visibility / metric.bench_score",
+        "field": "metrics.hidden_area_share",
+        "purpose": "Identify high-hidden interiors and compute area_ratio_visible = area_ratio * (1 - hidden_out) / (1 - hidden_in)"
+      },
+      {
+        "property": "manifold",
+        "module": "metric.info",
+        "field": "topology.nonmanifold_edges, pinch_vertices",
+        "purpose": "Choose manifold-preserving stall recovery (stall_allow_topology_change=false) on manifold multi-part inputs"
+      }
+    ],
+    "missing_today": [
+      {
+        "property": "thin_shell_thickness_ratio",
+        "note": "Needed to detect extreme-budget double-sided shells (sweatshirt@508, wheel-rim@300) before QEM flips faces"
+      }
+    ]
+  },
+  "root": {
+    "id": "mp1.root",
+    "question": "Low-budget multi-part or thin double-sided shell cell (previously unsolvable under 29-arm pool + total-area guard)?",
+    "computed_by": "metric.info + self bench-score",
+    "branches": [
+      {
+        "when": "many visible parts at extreme 1% budget (e.g. >100 components, tris_per_component < 5) and open/non-manifold input",
+        "node": {
+          "id": "mp1.multipart_coverage",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "recipe:recipes/game/multipart_coverage.json",
+              "recipe_id": "game-multipart-coverage",
+              "file": "recipes/game/multipart_coverage.json",
+              "status": "tested-best",
+              "evidence": {
+                "models": ["ph-portable-generator", "t10k-1483721-gopro-longboard-clamp"],
+                "summary": "Set v1 live eval (30 cells): 13/30 guard-pass (6W/1T/23L vs Blender) under the visible-area guard (12/30, 5W/1T/24L under old total-area guard); unlocks ph-portable-generator@300 (300 tris, mv 0.01006 vs Blender 0.01110 WIN, hv 0.0848, nd 40.7 deg, arv 0.843, cov 0.965, hid 0.030; requires visible-area guard as ar=0.752) and is oracle-best on gopro-longboard-clamp@2372. Out-of-family set v2 (30 cells, FYM-I3): 4/30 guard-pass (4W/0T/26L under BOTH new and old area guards), unlocking khr-sunglasses@300 (mv 0.00111 vs bl_collapse 0.00152, ar 0.907, arv 0.899) without requiring the loosened area guard (not reached by --pick rank QEM-only --widen-m 3 widening)."
+              }
+            },
+            {
+              "arm_id": "builtin:game-multipart",
+              "recipe_id": "builtin:game-multipart",
+              "file": "crates/fymesher-core/recipes/game_multipart.json",
+              "status": "tested-ok",
+              "evidence": {
+                "models": ["ph-portable-generator", "khr-flight-helmet", "crane-sdcc-building"],
+                "summary": "Added to router pool in FYM-MP1v: set v1 10/30 guard-pass (3W/0T/27L); out-of-family set v2 (FYM-I3): 1/30 guard-pass (0W/0T/30L). Hits budget on generator@300 and helmet@947 where plain QEM stalls, but misses generator@300 by a hair (arv 0.795, cov 0.912) and fails slivers/pinch on most low-budget assemblies."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "manifold multi-part assembly with touching parts at ~5% budget (e.g. crane-sdcc-building@1975)",
+        "node": {
+          "id": "mp1.multipart_merge",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "recipe:recipes/game/multipart_merge.json",
+              "recipe_id": "game-multipart-merge",
+              "file": "recipes/game/multipart_merge.json",
+              "status": "tested-best",
+              "evidence": {
+                "models": ["crane-sdcc-building"],
+                "summary": "Set v1 live eval (30 cells): 12/30 guard-pass (4W/0T/26L vs F2 re-scored Blender) under the visible-area guard (11/30, 3W/0T/27L under old total-area guard); unlocks crane-sdcc-building@1975 (1974 tris, mv 0.00113 vs F2 re-scored bl_voxel 0.00285 WIN by 2.52x, hv 0.0382, sil 0.672, nd 14.6 deg, arv 0.988, cov 0.998, nm 0, pinch 0; requires visible-area guard as ar=0.770). Out-of-family set v2 (FYM-I3): 1/30 guard-pass (0W/0T/30L). Stalls at 754 tris on crane-sdcc-building@395 because stall_allow_topology_change=false stays manifold."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "small visible parts below 24-tri share replaced by convex hull or 12-tri oriented box",
+        "node": {
+          "id": "mp1.multipart_hull_fallback",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "recipe:recipes/game/multipart_hull_fallback.json",
+              "recipe_id": "game-multipart-hull-fallback",
+              "file": "recipes/game/multipart_hull_fallback.json",
+              "status": "tested-bad",
+              "evidence": {
+                "models": ["ph-portable-generator", "crane-sdcc-building", "khr-flight-helmet"],
+                "summary": "NEGATIVE RESULT: set v1 10/30 guard-pass (3W/0T/27L), 0/6 on v1 unsolvable cells; out-of-family set v2 (FYM-I3 + FYM-RT4v): 0/30 guard-pass (0W/0T/30L). 6/30 v2 cells originally timed out at 900 s under the pre-RT4 O(n*F^2) linear horizon scan in part_proxy::convex_hull; re-run live in FYM-RT4v after replacing it with outside sets + edge->face map + f32-coplanar dual-disk repair, all 6 finish rc=0 in 0.09-0.28 s run (0.84-1.16 s scored) and 0/6 pass guards (leaving the 21W/0T/9L v2 oracle unchanged and cutting summed 34-arm oracle seconds 11039.5 -> 5645.0 s). Closed 12-tri boxes/hulls enclose interior faces (hidden_area_share 0.408 > 0.185), inflate area_ratio_visible to 1.71-2.04, raise sliver_tri_share to 0.14-0.29, and push normal_dev_vis_deg to 53.1-70.4 deg."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "extreme-budget thin double-sided shell (sweatshirt@508, wheel-rim@300)",
+        "node": {
+          "id": "mp1.thin_shell_tight",
+          "question": null,
+          "candidates": [
+            {
+              "arm_id": "recipe:recipes/game/thin_shell_tight.json",
+              "recipe_id": "game-thin-shell-tight",
+              "file": "recipes/game/thin_shell_tight.json",
+              "status": "tested-bad",
+              "evidence": {
+                "models": ["ph-rusted-wheel-rim-01", "arena-trellis-sweatshirt"],
+                "summary": "NEGATIVE RESULT: set v1 3/30 guard-pass (1W/0T/29L), 0/6 on v1 unsolvable cells; out-of-family set v2 (FYM-I3): 0/30 guard-pass (0W/0T/30L). Fails ph-rusted-wheel-rim-01@300 (nd 76.7 deg > 45, 50 pinch, watertight lost) and arena-trellis-sweatshirt@508 (nd 69.6 deg, 574 boundary edges, 100 components because topo.drop_hidden shreds the inner lining into open fragments)."
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

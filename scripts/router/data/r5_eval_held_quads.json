@@ -1,0 +1,112 @@
+{
+ "arena-instantmesh-nerdy-bear@quads": {
+  "auto": {
+   "arms_run": [
+    "builtin:remesh-quad-dominant",
+    "builtin:remesh-quad",
+    "builtin:remesh-quad+flow",
+    "recipe:recipes/gallery/generated_consolidate_quad_noise.json"
+   ],
+   "best_failing": null,
+   "components_out": 1,
+   "family": "quad",
+   "fired": true,
+   "mean_vis": 0.0004330063771046161,
+   "rc": 0,
+   "routed_sha256": "1c2fedaa67243394604e61b6a3867354eb065da8dcae523624f4928d17a388f8",
+   "rules": [
+    "buried_under_main_body"
+   ],
+   "seconds_route": 99.36213761998806,
+   "seconds_signal": 1.8222094170050696,
+   "status": "ok",
+   "tris_out": 4912,
+   "wall_s": 99.4448412740021,
+   "watertight": true,
+   "winner": "builtin:remesh-quad-dominant"
+  },
+  "budget": 5000,
+  "class": "generated",
+  "db": 0.0,
+  "identical": true,
+  "off": {
+   "arms_run": [
+    "builtin:remesh-quad-dominant",
+    "builtin:remesh-quad",
+    "builtin:remesh-quad+flow"
+   ],
+   "best_failing": null,
+   "components_out": 1,
+   "family": "quad",
+   "fired": false,
+   "mean_vis": 0.0004330063771046161,
+   "rc": 0,
+   "routed_sha256": "1c2fedaa67243394604e61b6a3867354eb065da8dcae523624f4928d17a388f8",
+   "rules": [],
+   "seconds_route": 71.15722883300623,
+   "seconds_signal": null,
+   "status": "ok",
+   "tris_out": 4912,
+   "wall_s": 71.25038120799582,
+   "watertight": true,
+   "winner": "builtin:remesh-quad-dominant"
+  },
+  "want": "quads",
+  "wtl": "T"
+ },
+ "arena-triposg-monarch-butterfly@quads": {
+  "auto": {
+   "arms_run": [
+    "builtin:remesh-quad-dominant",
+    "builtin:remesh-quad",
+    "builtin:remesh-quad+flow",
+    "recipe:recipes/gallery/generated_consolidate_quad_noise.json"
+   ],
+   "best_failing": null,
+   "components_out": 1,
+   "family": "consolidate",
+   "fired": true,
+   "mean_vis": 0.0006051969735487189,
+   "rc": 0,
+   "routed_sha256": "bb1cf27eb7b07eb065e5ba5b1cd6fd38ab4667372ee1f9b2c4fc1d3982c77027",
+   "rules": [
+    "buried_under_main_body"
+   ],
+   "seconds_route": 124.23542151498259,
+   "seconds_signal": 6.053375315997982,
+   "status": "ok",
+   "tris_out": 4968,
+   "wall_s": 124.32690019599977,
+   "watertight": true,
+   "winner": "recipe:recipes/gallery/generated_consolidate_quad_noise.json"
+  },
+  "budget": 5000,
+  "class": "generated",
+  "db": -0.08931085495930387,
+  "identical": false,
+  "off": {
+   "arms_run": [
+    "builtin:remesh-quad-dominant",
+    "builtin:remesh-quad",
+    "builtin:remesh-quad+flow"
+   ],
+   "best_failing": null,
+   "components_out": 1,
+   "family": "quad",
+   "fired": false,
+   "mean_vis": 0.0006114518879674419,
+   "rc": 0,
+   "routed_sha256": "d41124bb48bbad9ddec5ebbf992516f07275a184adde1c7172aa78b29cb2cfb9",
+   "rules": [],
+   "seconds_route": 87.98705299102585,
+   "seconds_signal": null,
+   "status": "ok",
+   "tris_out": 4946,
+   "wall_s": 88.07469820801634,
+   "watertight": true,
+   "winner": "builtin:remesh-quad-dominant"
+  },
+  "want": "quads",
+  "wtl": "T"
+ }
+}

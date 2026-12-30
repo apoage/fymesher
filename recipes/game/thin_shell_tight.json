@@ -1,0 +1,68 @@
+{
+  "recipe": 1,
+  "id": "game-thin-shell-tight",
+  "doc": "FYM-MP1: thin double-sided shells at extreme budgets. Faces seen only from behind or never are dropped (topo.drop_hidden), then decimate.qem_multipart with tight flip guard (pass-1 30 deg, stall 45 deg, min_angle_deg 3). EVIDENCE (FYM-MP1v, 30 live cells — NEGATIVE RESULT): 3/30 guard-pass (1W/0T/29L vs Blender), 0/6 on the 6 unsolvable cells; fails ph-rusted-wheel-rim-01@300 (normal_dev 76.7 deg, 50 pinch, watertight lost; tightening flip angles did not prevent inversion) and arena-trellis-sweatshirt@508 (normal_dev 69.6 deg, 574 boundary edges, 100 components from drop_hidden shredding).",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "vis",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "drop",
+      "module": "topo.drop_hidden",
+      "params": {
+        "threshold": 0.0,
+        "drop_inner_only": true,
+        "min_component_faces": 0
+      },
+      "inputs": {
+        "vis": "vis"
+      }
+    },
+    {
+      "do": "run",
+      "id": "pinch",
+      "module": "topo.split_pinch"
+    },
+    {
+      "do": "run",
+      "id": "vis2",
+      "module": "analysis.visibility",
+      "params": {
+        "dirs": 64
+      }
+    },
+    {
+      "do": "run",
+      "id": "dec",
+      "module": "decimate.qem_multipart",
+      "params": {
+        "target_faces": "$budget.tris",
+        "max_normal_turn_deg": 30.0,
+        "stall_max_normal_turn_deg": 45.0,
+        "min_angle_deg": 3.0
+      },
+      "inputs": {
+        "vis": "vis2"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

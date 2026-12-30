@@ -1,0 +1,36 @@
+{
+  "recipe": 1,
+  "id": "game-work-tuned",
+  "doc": "Tuned S1b working-copy QEM + fold flips + defect fairing with stronger crease weight and 3 deg sliver guard",
+  "budget": {
+    "tris": 5000
+  },
+  "load": {
+    "weld": {
+      "mode": "exact"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "work",
+      "module": "decimate.work",
+      "params": {
+        "target_faces": "$budget.tris",
+        "creases": "chains",
+        "crease_deg": 35.0,
+        "crease_weight": 5.0,
+        "min_edge_rel": 0.3,
+        "min_angle_deg": 3.0,
+        "fair": true,
+        "fold_flips": true,
+        "confetti_faces": 4
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

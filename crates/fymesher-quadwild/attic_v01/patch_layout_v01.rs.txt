@@ -1,0 +1,1918 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! QuadWild-style feature-aligned patch layout decomposition from the cross-field.
+//!
+//! Ported from:
+//! - Nico Pietroni, Stefano Nuvoli, Thomas Alderighi, Paolo Cignoni, Marco Tarini,
+//!   "Reliable Feature-Line Driven Quad-Remeshing" (QuadWild), ACM TOG 40(4) (SIGGRAPH 2021):
+//!   - `nicopietroni/quadwild` (`9d1f27ad3c6e8b2800df27e2c14f70c5baf0250e`, GPL-3.0-or-later)
+//!   - `cgg-bern/xfield_tracer_fork` (`2913b67607a2515bdc8019c582939fb32affbaa0`, GPL-3.0-or-later):
+//!     `tracing/vert_field_graph.h`, `tracing/patch_tracer.h`, `tracing/metamesh.h`.
+
+use crate::features_ext::CombinedFeatures;
+use fymesher_core::edges::EdgeTable;
+use fymesher_core::math::*;
+use fymesher_core::mesh::{ekey, TriMesh};
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
+
+/// One boundary subside arc shared by at most two adjacent charts.
+#[derive(Clone, Debug)]
+pub struct Subside {
+    /// Ordered mesh vertex indices from start corner to end corner (inclusive, len >= 2).
+    pub vertices: Vec<u32>,
+    /// Geometric arc length.
+    pub length: f64,
+    /// Integrated normal turning angle (radians) along the subside.
+    pub bend_angle: f64,
+    /// Max chordal sagitta (max perpendicular distance from chord [start, end]).
+    pub sagitta: f64,
+    /// Incident chart indices (`usize::MAX` if open mesh boundary).
+    pub incident_charts: [usize; 2],
+    /// Side index within each incident chart.
+    pub incident_side_idx: [usize; 2],
+    /// True if this subside lies on a sharp crease or curvature ridge.
+    pub is_feature: bool,
+}
+
+/// One topological side of a chart (one or more contiguous subsides between two chart corners).
+#[derive(Clone, Debug)]
+pub struct ChartSide {
+    pub subsides: Vec<usize>,
+    pub reversed: Vec<bool>,
+    pub length: f64,
+}
+
+/// One topological disk chart (valence 3..=6) in the patch decomposition.
+#[derive(Clone, Debug)]
+pub struct Chart {
+    pub faces: Vec<u32>,
+    pub sides: Vec<ChartSide>,
+    pub corners: Vec<u32>,
+    /// Smooth circular disk cap (4 smooth corners on a closed feature loop) -> extract with
+    /// 1-ring + `k x k` inner grid instead of pinched square corners.
+    pub is_disk_cap: bool,
+    /// Radius ratio for the inner loop of a 1-ring disk cap (auto-detected chime recess or 0.78).
+    pub cap_ring_ratio: f64,
+    /// Mean boundary radius of a disk cap in mesh units (`0.0` for non-cap charts).
+    pub cap_radius: f64,
+}
+
+/// Complete QuadWild patch complex ready for Bi-MDF quantisation and QEx extraction.
+#[derive(Clone, Debug)]
+pub struct PatchLayout {
+    pub charts: Vec<Chart>,
+    pub subsides: Vec<Subside>,
+    pub corners: Vec<u32>,
+    pub face_chart: Vec<usize>,
+}
+
+impl PatchLayout {
+    /// Minimum quad count when every subside is quantised to 1.
+    pub fn min_quads(&self) -> usize {
+        self.charts
+            .iter()
+            .map(|c| {
+                let sn: Vec<usize> = c.sides.iter().map(|s| s.subsides.len().max(1)).collect();
+                crate::bimdf::estimate_chart_quads(&sn, c.is_disk_cap)
+            })
+            .sum()
+    }
+}
+
+/// Half-edge adjacency helper for region & boundary-loop extraction.
+struct MeshGraph {
+    /// Directed half-edge `(a, b) -> face index`.
+    he_face: HashMap<(u32, u32), u32>,
+    /// Per-vertex incident mesh neighbours (sorted).
+    adj: Vec<Vec<u32>>,
+    /// Per-edge incident faces (at most 2 for manifold mesh).
+    edge_faces: HashMap<(u32, u32), Vec<u32>>,
+    /// Per-face unit normals.
+    fnorm: Vec<V3>,
+    /// Per-vertex unit normals.
+    vnorm: Vec<V3>,
+}
+
+impl MeshGraph {
+    fn build(m: &TriMesh) -> Self {
+        let nv = m.n_verts();
+        let nf = m.n_faces();
+        let mut he_face = HashMap::with_capacity(3 * nf);
+        let mut adj = vec![Vec::new(); nv];
+        let mut edge_faces: HashMap<(u32, u32), Vec<u32>> = HashMap::with_capacity(3 * nf / 2);
+        let mut fnorm = Vec::with_capacity(nf);
+        for (fi, t) in m.triangles.iter().enumerate() {
+            fnorm.push(m.face_normal(fi));
+            for i in 0..3 {
+                let (a, b) = (t[i], t[(i + 1) % 3]);
+                he_face.insert((a, b), fi as u32);
+                adj[a as usize].push(b);
+                adj[b as usize].push(a);
+                edge_faces.entry(ekey(a, b)).or_default().push(fi as u32);
+            }
+        }
+        for nb in &mut adj {
+            nb.sort_unstable();
+            nb.dedup();
+        }
+        let vnorm = m.vertex_normals();
+        MeshGraph { he_face, adj, edge_faces, fnorm, vnorm }
+    }
+
+    /// Alignment score in [0, 1] of edge `(u, v)` with the cross-field (1 = perfectly aligned).
+    fn field_align(&self, m: &TriMesh, u: u32, v: u32, face_dirs: &[V3]) -> f64 {
+        let ev = normalize(sub(m.positions[v as usize], m.positions[u as usize]));
+        if norm2(ev) < 1e-12 {
+            return 0.0;
+        }
+        let fs = match self.edge_faces.get(&ekey(u, v)) {
+            Some(l) if !l.is_empty() => l,
+            _ => return 0.5,
+        };
+        let mut best = 0.0f64;
+        for &fi in fs {
+            let d1 = face_dirs.get(fi as usize).copied().unwrap_or([1.0, 0.0, 0.0]);
+            if norm2(d1) < 1e-12 {
+                continue;
+            }
+            let d2 = cross(self.fnorm[fi as usize], d1);
+            let a = dot(ev, d1).abs().max(dot(ev, d2).abs());
+            best = best.max(a);
+        }
+        best.clamp(0.0, 1.0)
+    }
+}
+
+/// Connected regions of `m` when cut along `cut_edges`.
+struct RegionPartition {
+    face_reg: Vec<usize>,
+    reg_faces: Vec<Vec<u32>>,
+}
+
+fn partition_regions(m: &TriMesh, mg: &MeshGraph, cut_edges: &HashSet<(u32, u32)>) -> RegionPartition {
+    let nf = m.n_faces();
+    let mut face_reg = vec![usize::MAX; nf];
+    let mut reg_faces = Vec::new();
+    let mut q = VecDeque::new();
+    for f0 in 0..nf {
+        if face_reg[f0] != usize::MAX {
+            continue;
+        }
+        let rid = reg_faces.len();
+        let mut fs = Vec::new();
+        face_reg[f0] = rid;
+        q.push_back(f0 as u32);
+        while let Some(f) = q.pop_front() {
+            fs.push(f);
+            let t = m.triangles[f as usize];
+            for i in 0..3 {
+                let e = ekey(t[i], t[(i + 1) % 3]);
+                if cut_edges.contains(&e) {
+                    continue;
+                }
+                if let Some(inc) = mg.edge_faces.get(&e) {
+                    for &g in inc {
+                        if face_reg[g as usize] == usize::MAX {
+                            face_reg[g as usize] = rid;
+                            q.push_back(g);
+                        }
+                    }
+                }
+            }
+        }
+        reg_faces.push(fs);
+    }
+    RegionPartition { face_reg, reg_faces }
+}
+
+/// Extract CCW-oriented closed boundary vertex loops of a region `rid` (handles pinch vertices via
+/// local face-fan rotation inside the region).
+fn region_boundary_loops(m: &TriMesh, mg: &MeshGraph, part: &RegionPartition, rid: usize) -> Vec<Vec<u32>> {
+    let mut bnd_he: HashSet<(u32, u32)> = HashSet::new();
+    let mut out_map: HashMap<u32, Vec<(u32, u32)>> = HashMap::new(); // a -> [(b, face)]
+    for &f in &part.reg_faces[rid] {
+        let t = m.triangles[f as usize];
+        for i in 0..3 {
+            let (a, b) = (t[i], t[(i + 1) % 3]);
+            let opp_in = mg.he_face.get(&(b, a)).map(|&g| part.face_reg[g as usize] == rid).unwrap_or(false);
+            if !opp_in {
+                bnd_he.insert((a, b));
+                out_map.entry(a).or_default().push((b, f));
+            }
+        }
+    }
+    if bnd_he.is_empty() {
+        return Vec::new();
+    }
+
+    // Given incoming boundary half-edge (a -> b) belonging to face `f_in` in `rid`,
+    // rotate around `b` through faces INSIDE `rid` until hitting the matching outgoing boundary edge (b -> c).
+    let next_bnd_edge = |a: u32, b: u32| -> Option<(u32, u32)> {
+        let outs = out_map.get(&b)?;
+        if outs.len() == 1 {
+            return Some((b, outs[0].0));
+        }
+        // Rotate around vertex b starting from the face of (a -> b):
+        // In face (a, b, c), the edge (b -> c) leaves b. If (c -> b) is inside rid, step to that face!
+        let mut f = *mg.he_face.get(&(a, b))?;
+        let mut prev_v = a;
+        for _ in 0..512 {
+            let t = m.triangles[f as usize];
+            let next_v = if t[0] == b && t[2] == prev_v {
+                t[1]
+            } else if t[1] == b && t[0] == prev_v {
+                t[2]
+            } else if t[2] == b && t[1] == prev_v {
+                t[0]
+            } else {
+                // Fallback: find the third vertex
+                let mut cand = None;
+                for &x in &t {
+                    if x != b && x != prev_v {
+                        cand = Some(x);
+                    }
+                }
+                cand?
+            };
+            if bnd_he.contains(&(b, next_v)) {
+                return Some((b, next_v));
+            }
+            // Cross interior edge (b -> next_v) into its twin face (next_v -> b)
+            let Some(&nf) = mg.he_face.get(&(next_v, b)) else {
+                return outs.first().map(|&(c, _)| (b, c));
+            };
+            if part.face_reg[nf as usize] != rid {
+                return Some((b, next_v));
+            }
+            prev_v = next_v;
+            f = nf;
+        }
+        outs.first().map(|&(c, _)| (b, c))
+    };
+
+    let mut visited: HashSet<(u32, u32)> = HashSet::new();
+    let mut all_edges: Vec<(u32, u32)> = bnd_he.iter().copied().collect();
+    all_edges.sort_unstable();
+    let mut loops = Vec::new();
+    for start in all_edges {
+        if !visited.insert(start) {
+            continue;
+        }
+        let mut lp = vec![start.0];
+        let mut cur = start;
+        for _ in 0..bnd_he.len() + 2 {
+            let Some(nx) = next_bnd_edge(cur.0, cur.1) else {
+                break;
+            };
+            if nx == start {
+                break;
+            }
+            if !visited.insert(nx) {
+                break;
+            }
+            lp.push(nx.0);
+            cur = nx;
+        }
+        if lp.len() >= 3 {
+            loops.push(lp);
+        }
+    }
+    loops
+}
+
+/// Euler characteristic `V - E + F` of a single region's submesh.
+fn region_euler(m: &TriMesh, faces: &[u32]) -> i64 {
+    let mut vs: HashSet<u32> = HashSet::with_capacity(faces.len());
+    let mut es: HashSet<(u32, u32)> = HashSet::with_capacity(faces.len() * 2);
+    for &f in faces {
+        let t = m.triangles[f as usize];
+        for i in 0..3 {
+            vs.insert(t[i]);
+            es.insert(ekey(t[i], t[(i + 1) % 3]));
+        }
+    }
+    vs.len() as i64 - es.len() as i64 + faces.len() as i64
+}
+
+/// Arc length of a closed loop of vertices.
+fn loop_length(m: &TriMesh, lp: &[u32]) -> f64 {
+    let n = lp.len();
+    (0..n).map(|i| dist(m.positions[lp[i] as usize], m.positions[lp[(i + 1) % n] as usize])).sum()
+}
+
+/// Turn angle (degrees) at index `i` of a closed loop `lp`, measured over chord `hops` edges each way
+/// so local triangulation jitter does not create bogus corners.
+fn loop_turn_deg(m: &TriMesh, lp: &[u32], i: usize, hops: usize) -> f64 {
+    let n = lp.len();
+    let h = hops.min(n / 4).max(1);
+    let p_prev = m.positions[lp[(i + n - h) % n] as usize];
+    let p_cur = m.positions[lp[i] as usize];
+    let p_next = m.positions[lp[(i + h) % n] as usize];
+    let v_in = normalize(sub(p_cur, p_prev));
+    let v_out = normalize(sub(p_next, p_cur));
+    if norm2(v_in) < 1e-12 || norm2(v_out) < 1e-12 {
+        return 0.0;
+    }
+    dot(v_in, v_out).clamp(-1.0, 1.0).acos().to_degrees()
+}
+
+/// Dijkstra state for field-aligned geodesic path tracing inside a region (VertexFieldGraph style).
+#[derive(Clone, Copy)]
+struct PathNode {
+    cost: f64,
+    v: u32,
+}
+impl PartialEq for PathNode {
+    fn eq(&self, o: &Self) -> bool {
+        self.v == o.v && self.cost.to_bits() == o.cost.to_bits()
+    }
+}
+impl Eq for PathNode {}
+impl Ord for PathNode {
+    fn cmp(&self, o: &Self) -> Ordering {
+        o.cost.partial_cmp(&self.cost).unwrap_or(Ordering::Equal).then_with(|| o.v.cmp(&self.v))
+    }
+}
+impl PartialOrd for PathNode {
+    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
+        Some(self.cmp(o))
+    }
+}
+
+/// Trace a cross-field-aligned shortest path from `start` to ANY vertex in `targets`,
+/// restricted to edges belonging to `reg_edges` and avoiding `blocked` interior vertices.
+/// If `guide_dir` is `Some((dir, w_dir))`, biases edges along `dir` (prevents spiraling around cylinders!).
+#[allow(clippy::too_many_arguments)]
+fn trace_field_path(
+    m: &TriMesh,
+    mg: &MeshGraph,
+    face_dirs: &[V3],
+    reg_adj: &HashMap<u32, Vec<u32>>,
+    start: u32,
+    targets: &HashSet<u32>,
+    blocked: &HashSet<u32>,
+    guide_dir: Option<(V3, f64)>,
+    plane_hint: Option<(V3, V3, f64)>, // (origin, plane_normal, weight)
+) -> Option<Vec<u32>> {
+    let mut dist_map: HashMap<u32, f64> = HashMap::new();
+    let mut prev: HashMap<u32, u32> = HashMap::new();
+    let mut heap = BinaryHeap::new();
+    dist_map.insert(start, 0.0);
+    heap.push(PathNode { cost: 0.0, v: start });
+
+    let mut hit = None;
+    while let Some(PathNode { cost: d, v: u }) = heap.pop() {
+        if d > dist_map.get(&u).copied().unwrap_or(f64::INFINITY) {
+            continue;
+        }
+        if u != start && targets.contains(&u) {
+            hit = Some(u);
+            break;
+        }
+        let Some(nbs) = reg_adj.get(&u) else { continue };
+        for &w in nbs {
+            if w != start && !targets.contains(&w) && blocked.contains(&w) {
+                continue;
+            }
+            let ev = sub(m.positions[w as usize], m.positions[u as usize]);
+            let len = norm(ev);
+            if len <= 1e-12 {
+                continue;
+            }
+            let eu = scale(ev, 1.0 / len);
+            let align = mg.field_align(m, u, w, face_dirs);
+            let mut mult = 1.0 + 6.0 * (1.0 - align) * (1.0 - align);
+            if let Some((gd, gw)) = guide_dir {
+                let c = dot(eu, gd);
+                if c < -0.25 {
+                    mult += gw * 8.0; // strongly penalize backtracking
+                } else {
+                    let dev = 1.0 - c.clamp(-1.0, 1.0);
+                    mult += gw * dev * dev;
+                }
+            }
+            if let Some((orig, pn, pw)) = plane_hint {
+                let mp = mid(m.positions[u as usize], m.positions[w as usize]);
+                let off = dot(sub(mp, orig), pn).abs();
+                mult += pw * off;
+            }
+            let nd = d + len * mult;
+            if nd < dist_map.get(&w).copied().unwrap_or(f64::INFINITY) {
+                dist_map.insert(w, nd);
+                prev.insert(w, u);
+                heap.push(PathNode { cost: nd, v: w });
+            }
+        }
+    }
+
+    let mut cur = hit?;
+    let mut path = vec![cur];
+    while cur != start {
+        cur = *prev.get(&cur)?;
+        path.push(cur);
+    }
+    path.reverse();
+    Some(path)
+}
+
+/// Build edge adjacency restricted to triangles of region `rid` (excluding `cut_edges` except as endpoints).
+fn region_edge_adj(m: &TriMesh, faces: &[u32], cut_edges: &HashSet<(u32, u32)>) -> HashMap<u32, Vec<u32>> {
+    let mut adj: HashMap<u32, Vec<u32>> = HashMap::new();
+    for &f in faces {
+        let t = m.triangles[f as usize];
+        for i in 0..3 {
+            let (a, b) = (t[i], t[(i + 1) % 3]);
+            if cut_edges.contains(&ekey(a, b)) {
+                continue;
+            }
+            adj.entry(a).or_default().push(b);
+            adj.entry(b).or_default().push(a);
+        }
+    }
+    for v in adj.values_mut() {
+        v.sort_unstable();
+        v.dedup();
+    }
+    adj
+}
+
+/// Pick 4 evenly spaced corners along a closed smooth loop `lp`, aligned to the loop's principal axes.
+/// If `allowed` is `Some(set)`, snaps each quarter-circle pick to the nearest vertex in `set` (e.g.
+/// vertices with interior edges on BOTH sides of the loop so meridian tracing never starts on a 1-tri ear!).
+fn pick_four_loop_corners_filtered(m: &TriMesh, lp: &[u32], allowed: Option<&HashSet<u32>>) -> Vec<u32> {
+    let n = lp.len();
+    if n <= 4 {
+        return lp.to_vec();
+    }
+    let mut span = [0.0; 3];
+    for k in 0..3 {
+        let lo = lp.iter().map(|&v| m.positions[v as usize][k]).fold(f64::INFINITY, f64::min);
+        let hi = lp.iter().map(|&v| m.positions[v as usize][k]).fold(f64::NEG_INFINITY, f64::max);
+        span[k] = hi - lo;
+    }
+    let ax = (0..3)
+        .max_by(|&a, &b| span[a].partial_cmp(&span[b]).unwrap_or(Ordering::Equal))
+        .unwrap_or(0);
+    let start_idx = (0..n)
+        .max_by(|&a, &b| {
+            m.positions[lp[a] as usize][ax]
+                .partial_cmp(&m.positions[lp[b] as usize][ax])
+                .unwrap_or(Ordering::Equal)
+        })
+        .unwrap_or(0);
+
+    let mut cum = Vec::with_capacity(n + 1);
+    cum.push(0.0);
+    for k in 0..n {
+        let a = lp[(start_idx + k) % n];
+        let b = lp[(start_idx + k + 1) % n];
+        cum.push(cum[k] + dist(m.positions[a as usize], m.positions[b as usize]));
+    }
+    let total = cum[n].max(1e-12);
+    let mut out = Vec::with_capacity(4);
+    for q in 0..4 {
+        let target = total * (q as f64 / 4.0);
+        let base_off = cum.partition_point(|&s| s < target).min(n - 1);
+        let mut chosen = lp[(start_idx + base_off) % n];
+        if let Some(ok_set) = allowed {
+            for delta in 0..=(n / 6).max(1) {
+                let c1 = lp[(start_idx + base_off + delta) % n];
+                if ok_set.contains(&c1) && !out.contains(&c1) {
+                    chosen = c1;
+                    break;
+                }
+                let c2 = lp[(start_idx + base_off + n - delta) % n];
+                if ok_set.contains(&c2) && !out.contains(&c2) {
+                    chosen = c2;
+                    break;
+                }
+            }
+        }
+        if !out.contains(&chosen) {
+            out.push(chosen);
+        }
+    }
+    out
+}
+
+fn pick_four_loop_corners(m: &TriMesh, lp: &[u32]) -> Vec<u32> {
+    pick_four_loop_corners_filtered(m, lp, None)
+}
+
+/// Detect sharp geometric corners on a closed boundary loop `lp` (ignoring tiny jitter via chord hops,
+/// plus non-maximum suppression so each 90-degree corner yields exactly 1 vertex).
+fn detect_loop_corners(m: &TriMesh, lp: &[u32], forced: &HashSet<u32>, cut_deg: &HashMap<u32, usize>) -> Vec<usize> {
+    let n = lp.len();
+    if n < 3 {
+        return Vec::new();
+    }
+    let hops = (n / 20).clamp(2, 5).min((n / 4).max(1));
+    let turns: Vec<f64> = (0..n).map(|i| loop_turn_deg(m, lp, i, hops)).collect();
+    let mut chosen: Vec<usize> = Vec::new();
+    // First include all vertices with forced corner or cut_deg >= 3
+    for (i, &v) in lp.iter().enumerate() {
+        if forced.contains(&v) || cut_deg.get(&v).copied().unwrap_or(0) >= 3 {
+            chosen.push(i);
+        }
+    }
+    // Only run geometric sharp-turn corner detection on junction-free closed loops (e.g. an isolated
+    // inner square hole inside a frame annulus); loops that already have >= 3 topological junctions
+    // must keep their exact graph corners without inventing spurious staircase kinks!
+    if chosen.len() < 3 {
+        let min_sep = (hops + 2).min(n / 5).max(1);
+        let mut cand: Vec<(f64, usize)> = (0..n)
+            .filter(|&i| turns[i] > 44.0)
+            .map(|i| (turns[i], i))
+            .collect();
+        cand.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(Ordering::Equal));
+        for (_, i) in cand {
+            let close = chosen.iter().any(|&j| {
+                let d = i.abs_diff(j);
+                d.min(n - d) <= min_sep
+            });
+            if !close {
+                chosen.push(i);
+            }
+        }
+    }
+    chosen.sort_unstable();
+    chosen
+}
+
+fn add_path_to_cuts(path: &[u32], cut_edges: &mut HashSet<(u32, u32)>) {
+    for w in path.windows(2) {
+        cut_edges.insert(ekey(w[0], w[1]));
+    }
+}
+
+fn cut_degrees(cut_edges: &HashSet<(u32, u32)>) -> HashMap<u32, usize> {
+    let mut deg = HashMap::new();
+    for &(a, b) in cut_edges {
+        *deg.entry(a).or_default() += 1;
+        *deg.entry(b).or_default() += 1;
+    }
+    deg
+}
+
+/// Core patch-layout decomposition for a given cut-edge set (sharp + selected curvature ridges).
+fn build_layout_from_features(
+    m: &TriMesh,
+    mg: &MeshGraph,
+    face_dirs: &[V3],
+    initial_cuts: &HashSet<(u32, u32)>,
+) -> Result<PatchLayout, String> {
+    let mut cut_edges = initial_cuts.clone();
+    let mut forced_corners: HashSet<u32> = HashSet::new();
+
+    // Also include open mesh boundary edges in cut_edges
+    for (&e, fs) in &mg.edge_faces {
+        if fs.len() == 1 {
+            cut_edges.insert(e);
+        }
+    }
+
+    // Seed forced_corners ONLY with true feature junctions (deg >= 3); geometric sharp corners
+    // along closed loops are detected with multi-edge chord smoothing in `detect_loop_corners`
+    // so single-edge voxel zig-zags on smooth circular rims never create bogus corners.
+    {
+        let deg = cut_degrees(&cut_edges);
+        for (&v, &d) in &deg {
+            if d >= 3 {
+                forced_corners.insert(v);
+            }
+        }
+    }
+
+    // Phase A: Prune short isolated open stubs (<= 3 edges) and extend genuine open endpoints along the field
+    loop {
+        let deg = cut_degrees(&cut_edges);
+        let tips: Vec<u32> = deg.iter().filter(|(_, &d)| d == 1).map(|(&v, _)| v).collect();
+        if tips.is_empty() {
+            break;
+        }
+        let mut any_pruned = false;
+        let mut cut_nb: HashMap<u32, Vec<u32>> = HashMap::new();
+        for &(a, b) in &cut_edges {
+            cut_nb.entry(a).or_default().push(b);
+            cut_nb.entry(b).or_default().push(a);
+        }
+        for tip in tips {
+            // Walk back from tip to nearest junction or other tip
+            let mut chain = vec![tip];
+            let mut prev = u32::MAX;
+            let mut cur = tip;
+            while chain.len() <= 8 {
+                let nbs = match cut_nb.get(&cur) {
+                    Some(x) => x,
+                    None => break,
+                };
+                if cur != tip && nbs.len() != 2 {
+                    break;
+                }
+                let next = nbs.iter().copied().find(|&x| x != prev);
+                match next {
+                    Some(nx) => {
+                        prev = cur;
+                        cur = nx;
+                        chain.push(cur);
+                    }
+                    None => break,
+                }
+            }
+            if chain.len() <= 6 {
+                for w in chain.windows(2) {
+                    // Never drop mesh boundary edges
+                    let e = ekey(w[0], w[1]);
+                    if mg.edge_faces.get(&e).map(|fs| fs.len() == 2).unwrap_or(false) {
+                        cut_edges.remove(&e);
+                        any_pruned = true;
+                    }
+                }
+            }
+        }
+        if !any_pruned {
+            // Remaining long open ends: trace them forward to the nearest other cut vertex
+            let part = partition_regions(m, mg, &cut_edges);
+            let mut targets: HashSet<u32> = cut_edges.iter().flat_map(|&(a, b)| [a, b]).collect();
+            let mut extended = false;
+            for (&tip, &d) in &deg {
+                if d != 1 {
+                    continue;
+                }
+                let Some(nb0) = cut_nb.get(&tip).and_then(|v| v.first().copied()) else { continue };
+                let gd = normalize(sub(m.positions[tip as usize], m.positions[nb0 as usize]));
+                // Exclude nearby vertices on the same open tip from targets
+                let mut local_targets = targets.clone();
+                local_targets.remove(&tip);
+                local_targets.remove(&nb0);
+                // Find region containing tip
+                let Some(&rid) = mg
+                    .adj[tip as usize]
+                    .iter()
+                    .find_map(|&w| mg.he_face.get(&(tip, w)).map(|&f| &part.face_reg[f as usize]))
+                else {
+                    continue;
+                };
+                let radj = region_edge_adj(m, &part.reg_faces[rid], &cut_edges);
+                if let Some(path) = trace_field_path(
+                    m,
+                    mg,
+                    face_dirs,
+                    &radj,
+                    tip,
+                    &local_targets,
+                    &HashSet::new(),
+                    Some((gd, 4.0)),
+                    None,
+                ) {
+                    add_path_to_cuts(&path, &mut cut_edges);
+                    forced_corners.insert(*path.last().unwrap());
+                    for &v in &path {
+                        targets.insert(v);
+                    }
+                    extended = true;
+                } else {
+                    // Remove unclosable open edge
+                    cut_edges.remove(&ekey(tip, nb0));
+                    extended = true;
+                }
+            }
+            if !extended {
+                break;
+            }
+        }
+    }
+
+    let dbg = std::env::var("FYM_QUADWILD_DEBUG").is_ok();
+    // Phase A2: Absorb micro-sliver regions (< 24 faces and < 0.8% of total faces — e.g. 1-triangle
+    // chord pockets inside a skeletonised curvature ridge loop!) into their largest neighbor BEFORE Phase C!
+    let min_reg_faces = (m.n_faces() / 160).clamp(8, 120);
+    for _ in 0..8 {
+        let part = partition_regions(m, mg, &cut_edges);
+        if part.reg_faces.len() <= 2 {
+            break;
+        }
+        let mut any = false;
+        for rid in 0..part.reg_faces.len() {
+            if part.reg_faces[rid].len() >= min_reg_faces {
+                continue;
+            }
+            let mut nb_edges: HashMap<usize, Vec<(u32, u32)>> = HashMap::new();
+            for &f in &part.reg_faces[rid] {
+                let t = m.triangles[f as usize];
+                for i in 0..3 {
+                    let e = ekey(t[i], t[(i + 1) % 3]);
+                    if cut_edges.contains(&e) {
+                        if let Some(fs) = mg.edge_faces.get(&e) {
+                            if fs.len() == 2 {
+                                let other = if part.face_reg[fs[0] as usize] == rid {
+                                    part.face_reg[fs[1] as usize]
+                                } else {
+                                    part.face_reg[fs[0] as usize]
+                                };
+                                if other != rid {
+                                    nb_edges.entry(other).or_default().push(e);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // Merge into the neighbor sharing the longest border (preferring larger regions)
+            if let Some((_, shared)) = nb_edges
+                .into_iter()
+                .max_by_key(|(other, es)| (es.len(), part.reg_faces[*other].len()))
+            {
+                for e in shared {
+                    cut_edges.remove(&e);
+                }
+                any = true;
+            }
+        }
+        if !any {
+            break;
+        }
+    }
+    // Re-prune any dangling slit cut edges left after micro-sliver absorption
+    {
+        let part = partition_regions(m, mg, &cut_edges);
+        cut_edges.retain(|e| match mg.edge_faces.get(e) {
+            Some(fs) if fs.len() == 2 => part.face_reg[fs[0] as usize] != part.face_reg[fs[1] as usize],
+            Some(fs) if fs.len() == 1 => true,
+            _ => false,
+        });
+        forced_corners.clear();
+        let deg = cut_degrees(&cut_edges);
+        for (&v, &d) in &deg {
+            if d >= 3 {
+                forced_corners.insert(v);
+            }
+        }
+    }
+
+    // Phase B: Featureless closed sphere (0 cut edges) -> 6-patch cube-sphere decomposition
+    if cut_edges.is_empty() {
+        decompose_featureless_sphere(m, mg, face_dirs, &mut cut_edges, &mut forced_corners);
+    }
+    if dbg {
+        let p0 = partition_regions(m, mg, &cut_edges);
+        let summary: Vec<String> = (0..p0.reg_faces.len())
+            .map(|r| {
+                let ls = region_boundary_loops(m, mg, &p0, r);
+                let chi = region_euler(m, &p0.reg_faces[r]);
+                format!("r{r}(f={},b={},chi={chi})", p0.reg_faces[r].len(), ls.len())
+            })
+            .collect();
+        eprintln!("    [pre-PhaseC] {} regs: {}", p0.reg_faces.len(), summary.join(", "));
+    }
+
+    // Phase C: Propagate aligned 4-corners across smooth cylindrical annulus stacks (e.g. barrel!)
+    // and split polygonal frame annuli (e.g. crate outer frames & bevels!).
+    // Split ONE annulus per pass so `part`, `cdeg`, and `two_sided_ok` stay 100% consistent across passes!
+    for _pass in 0..48 {
+        let part = partition_regions(m, mg, &cut_edges);
+        let cdeg = cut_degrees(&cut_edges);
+        let mut changed = false;
+
+        // Precompute vertices that have at least one non-cut interior edge in >= 2 distinct regions
+        // (i.e. NOT a 1-triangle boundary ear on either side of a smooth loop!).
+        let mut v_int_regs: Vec<Vec<usize>> = vec![Vec::new(); m.n_verts()];
+        for (fi, t) in m.triangles.iter().enumerate() {
+            let rid = part.face_reg[fi];
+            for i in 0..3 {
+                let (a, b) = (t[i], t[(i + 1) % 3]);
+                if cut_edges.contains(&ekey(a, b)) {
+                    continue;
+                }
+                for v in [a, b] {
+                    let list = &mut v_int_regs[v as usize];
+                    if !list.contains(&rid) {
+                        list.push(rid);
+                    }
+                }
+            }
+        }
+        let two_sided_ok: HashSet<u32> = (0..m.n_verts() as u32)
+            .filter(|&v| v_int_regs[v as usize].len() >= 2)
+            .collect();
+
+        // First: if any annulus (b == 2, chi == 0) has TWO smooth loops (0 corners on either) and touches
+        // a smooth disk cap (b == 1, chi == 1, 0 corners), seed 4 aligned corners on one cap rim first!
+        let mut reg_loops: Vec<Vec<Vec<u32>>> = Vec::with_capacity(part.reg_faces.len());
+        let mut reg_chi: Vec<i64> = Vec::with_capacity(part.reg_faces.len());
+        for rid in 0..part.reg_faces.len() {
+            reg_loops.push(region_boundary_loops(m, mg, &part, rid));
+            reg_chi.push(region_euler(m, &part.reg_faces[rid]));
+        }
+
+        // Helper: vertices on `lp` that are already true graph corners (`forced_corners` or `cut_deg >= 3`)
+        let loop_graph_corners = |lp: &[u32], fc: &HashSet<u32>, cd: &HashMap<u32, usize>| -> Vec<u32> {
+            lp.iter()
+                .copied()
+                .filter(|v| fc.contains(v) || cd.get(v).copied().unwrap_or(0) >= 3)
+                .collect()
+        };
+        // Helper: check if a closed loop is geometrically circular (arc-length centroid, r90/r10 < 1.18)
+        let loop_is_circular = |lp: &[u32]| -> bool {
+            if lp.len() < 12 {
+                return false;
+            }
+            let mut cen = [0.0; 3];
+            let mut tot_l = 0.0;
+            for i in 0..lp.len() {
+                let pa = m.positions[lp[i] as usize];
+                let pb = m.positions[lp[(i + 1) % lp.len()] as usize];
+                let l = dist(pa, pb);
+                cen = add(cen, scale(mid(pa, pb), l));
+                tot_l += l;
+            }
+            if tot_l <= 1e-12 {
+                return false;
+            }
+            cen = scale(cen, 1.0 / tot_l);
+            // Newell normal of the closed loop
+            let mut n = [0.0; 3];
+            for i in 0..lp.len() {
+                let a = sub(m.positions[lp[i] as usize], cen);
+                let b = sub(m.positions[lp[(i + 1) % lp.len()] as usize], cen);
+                n = add(n, cross(a, b));
+            }
+            let n = normalize(n);
+            if norm2(n) < 0.25 {
+                return false;
+            }
+            let mut rs: Vec<f64> = lp
+                .iter()
+                .map(|&v| {
+                    let d = sub(m.positions[v as usize], cen);
+                    norm(sub(d, scale(n, dot(d, n))))
+                })
+                .collect();
+            rs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+            let r10 = rs[rs.len() / 10];
+            let r90 = rs[(rs.len() * 9) / 10];
+            r10 > 1e-9 && (r90 / r10) < 1.18
+        };
+        // Helper: count genuine sharp polygonal corners (`turn > 50 deg` on non-circular loops only!)
+        let loop_sharp_count = |lp: &[u32]| -> usize {
+            if loop_is_circular(lp) {
+                return 0;
+            }
+            let h = (lp.len() / 18).clamp(2, 6).min((lp.len() / 4).max(1));
+            let ci = detect_loop_corners(m, lp, &HashSet::new(), &HashMap::new());
+            ci.into_iter().filter(|&idx| loop_turn_deg(m, lp, idx, h) > 50.0).count()
+        };
+
+        // An annulus is smooth/cylindrical if EITHER loop is circular or has < 3 sharp polygon corners
+        let is_cyl_annulus = |rid: usize| -> bool {
+            if reg_loops[rid].len() != 2 || reg_chi[rid] != 0 {
+                return false;
+            }
+            let l0 = &reg_loops[rid][0];
+            let l1 = &reg_loops[rid][1];
+            loop_is_circular(l0) || loop_is_circular(l1) || loop_sharp_count(l0) < 3 || loop_sharp_count(l1) < 3
+        };
+
+        // Seed 4 orthogonal corners on a smooth boundary loop if there is an unseeded cylindrical annulus stack
+        // (check ONLY true graph corners `forced_corners`/`cdeg >= 3`, NEVER geometric sharp turns, to prevent deadlock!)
+        let any_cyl = (0..part.reg_faces.len()).any(&is_cyl_annulus);
+        let has_seeded_cyl = (0..part.reg_faces.len()).any(|rid| {
+            is_cyl_annulus(rid)
+                && reg_loops[rid]
+                    .iter()
+                    .any(|lp| loop_graph_corners(lp, &forced_corners, &cdeg).len() >= 3)
+        });
+        if any_cyl && !has_seeded_cyl {
+            // Prefer seeding on a smooth loop that borders a disk cap (b == 1, chi == 1)
+            let mut seed_lp: Option<&Vec<u32>> = None;
+            for rid in 0..part.reg_faces.len() {
+                if reg_loops[rid].len() == 1
+                    && reg_chi[rid] == 1
+                    && loop_graph_corners(&reg_loops[rid][0], &forced_corners, &cdeg).len() < 3
+                {
+                    seed_lp = Some(&reg_loops[rid][0]);
+                    break;
+                }
+            }
+            if seed_lp.is_none() {
+                for (rid, loops) in reg_loops.iter().enumerate().take(part.reg_faces.len()) {
+                    if is_cyl_annulus(rid) {
+                        seed_lp = Some(&loops[0]);
+                        break;
+                    }
+                }
+            }
+            if let Some(lp) = seed_lp {
+                for v in pick_four_loop_corners_filtered(m, lp, Some(&two_sided_ok)) {
+                    forced_corners.insert(v);
+                }
+            }
+        }
+
+        // Now split every annulus region (b == 2, chi == 0) that has >= 3 corners on at least one of its 2 loops
+        for rid in 0..part.reg_faces.len() {
+            if reg_loops[rid].len() != 2 || reg_chi[rid] != 0 {
+                continue;
+            }
+            let l0 = &reg_loops[rid][0];
+            let l1 = &reg_loops[rid][1];
+            let gc0 = loop_graph_corners(l0, &forced_corners, &cdeg);
+            let gc1 = loop_graph_corners(l1, &forced_corners, &cdeg);
+            let is_cylindrical = is_cyl_annulus(rid);
+
+            if is_cylindrical {
+                // Smooth cylindrical band (barrel walls & hoops!): propagate aligned 4-corner meridians
+                let (src_lp, src_corners, dst_lp, dst_corners) = if gc0.len() >= 3 && gc1.len() < 3 {
+                    (l0, gc0, l1, gc1)
+                } else if gc1.len() >= 3 && gc0.len() < 3 {
+                    (l1, gc1, l0, gc0)
+                } else if gc0.len() >= 3 && gc1.len() >= 3 {
+                    (l0, gc0, l1, gc1)
+                } else {
+                    continue;
+                };
+                let radj = region_edge_adj(m, &part.reg_faces[rid], &cut_edges);
+                let arc_centroid = |lp: &[u32]| -> V3 {
+                    let mut c = [0.0; 3];
+                    let mut tl = 0.0;
+                    for i in 0..lp.len() {
+                        let pa = m.positions[lp[i] as usize];
+                        let pb = m.positions[lp[(i + 1) % lp.len()] as usize];
+                        let l = dist(pa, pb);
+                        c = add(c, scale(mid(pa, pb), l));
+                        tl += l;
+                    }
+                    if tl > 1e-12 {
+                        scale(c, 1.0 / tl)
+                    } else {
+                        m.positions[lp[0] as usize]
+                    }
+                };
+                let cen_src = arc_centroid(src_lp);
+                let cen_dst = arc_centroid(dst_lp);
+                let axis = normalize(sub(cen_dst, cen_src));
+
+                // Trace ALL `src_corners.len()` disjoint aligned meridians across this cylindrical annulus!
+                // On thin 1-triangle-wide hoop flank bands, locking a single target vertex `dc` can be unreachable
+                // if `(sc, dc)` isn't a direct mesh edge; instead, when `dst_lp` doesn't already have matching
+                // corners, target an angular window on `dst_lp` guided by the radial meridian plane!
+                let dst_n = dst_lp.len();
+                let dst_pos: HashMap<u32, usize> = dst_lp.iter().enumerate().map(|(i, &v)| (v, i)).collect();
+                let dst_r: Vec<V3> = dst_lp
+                    .iter()
+                    .map(|&v| {
+                        let r = sub(m.positions[v as usize], cen_dst);
+                        normalize(sub(r, scale(axis, dot(r, axis))))
+                    })
+                    .collect();
+                let min_dst_sep = (dst_n / (src_corners.len() * 3).max(1)).max(2);
+
+                let mut blocked_interior: HashSet<u32> = src_lp.iter().copied().collect();
+                let mut used_dst_idx: Vec<usize> = Vec::new();
+                let mut traced_paths: Vec<Vec<u32>> = Vec::with_capacity(src_corners.len());
+                let fixed_dst = dst_corners.len() == src_corners.len();
+
+                for &sc in &src_corners {
+                    let rs = sub(m.positions[sc as usize], cen_src);
+                    let rs_perp = normalize(sub(rs, scale(axis, dot(rs, axis))));
+                    let plane_n = normalize(cross(axis, rs_perp));
+                    let plane_hint = if norm2(plane_n) > 0.25 {
+                        Some((cen_src, plane_n, 40.0))
+                    } else {
+                        None
+                    };
+                    let guide = if norm2(axis) > 0.25 { Some((axis, 2.5)) } else { None };
+
+                    let far_from_used = |idx: usize| -> bool {
+                        used_dst_idx.iter().all(|&u| {
+                            let d = idx.abs_diff(u);
+                            d.min(dst_n - d) >= min_dst_sep
+                        })
+                    };
+
+                    // Build target set on dst_lp
+                    let mut tgts: HashSet<u32> = HashSet::new();
+                    if fixed_dst {
+                        if let Some(&dc) = dst_corners
+                            .iter()
+                            .filter(|&&v| dst_pos.get(&v).map(|&i| !used_dst_idx.contains(&i)).unwrap_or(false))
+                            .max_by(|&&a, &&b| {
+                                let da = dot(dst_r[dst_pos[&a]], rs_perp);
+                                let db = dot(dst_r[dst_pos[&b]], rs_perp);
+                                da.partial_cmp(&db).unwrap_or(Ordering::Equal)
+                            })
+                        {
+                            tgts.insert(dc);
+                        }
+                    } else {
+                        // Progressive tight angular window around rs_perp on dst_lp (±7°, ±15°, ±28°, ±60°),
+                        // preferring two-sided non-ear vertices so meridians stay dead-vertical with 90° quadrants!
+                        for &cos_thr in &[0.992, 0.965, 0.88, 0.50] {
+                            for (i, &v) in dst_lp.iter().enumerate() {
+                                if v != sc && two_sided_ok.contains(&v) && far_from_used(i) && dot(dst_r[i], rs_perp) >= cos_thr {
+                                    tgts.insert(v);
+                                }
+                            }
+                            if !tgts.is_empty() {
+                                break;
+                            }
+                        }
+                        if tgts.is_empty() {
+                            for (i, &v) in dst_lp.iter().enumerate() {
+                                if v != sc && far_from_used(i) && dot(dst_r[i], rs_perp) >= 0.35 {
+                                    tgts.insert(v);
+                                }
+                            }
+                        }
+                    }
+
+                    // Block src_lp \ {sc}, dst_lp \ tgts, and all interior vertices of prior meridians
+                    let mut blocked = blocked_interior.clone();
+                    blocked.remove(&sc);
+                    for &v in dst_lp {
+                        if !tgts.contains(&v) {
+                            blocked.insert(v);
+                        }
+                    }
+
+                    let mut path = trace_field_path(m, mg, face_dirs, &radj, sc, &tgts, &blocked, guide, plane_hint)
+                        .or_else(|| trace_field_path(m, mg, face_dirs, &radj, sc, &tgts, &blocked, guide, None))
+                        .or_else(|| trace_field_path(m, mg, face_dirs, &radj, sc, &tgts, &blocked, None, None));
+
+                    // Fallback if tight angular window failed on a pinched band: widen to any unused dst_lp vertex
+                    if path.is_none() && !fixed_dst {
+                        let wide_tgts: HashSet<u32> = dst_lp
+                            .iter()
+                            .enumerate()
+                            .filter(|&(i, &v)| v != sc && !used_dst_idx.contains(&i))
+                            .map(|(_, &v)| v)
+                            .collect();
+                        let mut b2 = blocked_interior.clone();
+                        b2.remove(&sc);
+                        for &v in dst_lp {
+                            if !wide_tgts.contains(&v) {
+                                b2.insert(v);
+                            }
+                        }
+                        path = trace_field_path(m, mg, face_dirs, &radj, sc, &wide_tgts, &b2, guide, plane_hint)
+                            .or_else(|| trace_field_path(m, mg, face_dirs, &radj, sc, &wide_tgts, &b2, None, None));
+                    }
+
+                    if let Some(p) = path {
+                        let land = *p.last().unwrap();
+                        if let Some(&li) = dst_pos.get(&land) {
+                            used_dst_idx.push(li);
+                        }
+                        for &pv in &p {
+                            blocked_interior.insert(pv);
+                        }
+                        traced_paths.push(p);
+                    }
+                }
+                if dbg {
+                    eprintln!(
+                        "    [PhaseC-cyl] rid={rid} src_gc={} dst_gc={} traced={}/{} lens={:?}",
+                        src_corners.len(),
+                        dst_corners.len(),
+                        traced_paths.len(),
+                        src_corners.len(),
+                        traced_paths.iter().map(|p| p.len()).collect::<Vec<_>>()
+                    );
+                }
+                if traced_paths.len() == src_corners.len() || traced_paths.len() >= 2 {
+                    for p in &traced_paths {
+                        forced_corners.insert(p[0]);
+                        forced_corners.insert(*p.last().unwrap());
+                        add_path_to_cuts(p, &mut cut_edges);
+                    }
+                    changed = true;
+                    break;
+                }
+            } else {
+                let c0_idx = detect_loop_corners(m, l0, &forced_corners, &cdeg);
+                let c1_idx = detect_loop_corners(m, l1, &forced_corners, &cdeg);
+                if c0_idx.is_empty() && c1_idx.is_empty() {
+                    continue;
+                }
+                let radj = region_edge_adj(m, &part.reg_faces[rid], &cut_edges);
+                // Polygonal frame / bevel annulus (e.g. crate face outer frame + recessed bevel!)
+                let (outer_lp, outer_ci, inner_lp, inner_ci) = if loop_length(m, l0) >= loop_length(m, l1) {
+                    (l0, c0_idx, l1, c1_idx)
+                } else {
+                    (l1, c1_idx, l0, c0_idx)
+                };
+                let outer_set: HashSet<u32> = outer_lp.iter().copied().collect();
+                let outer_corners: Vec<u32> = outer_ci.iter().map(|&i| outer_lp[i]).collect();
+                let inner_corners: Vec<u32> = inner_ci.iter().map(|&i| inner_lp[i]).collect();
+                let outer_len = loop_length(m, outer_lp).max(1e-12);
+                let mean_gap = if !inner_corners.is_empty() {
+                    inner_corners
+                        .iter()
+                        .map(|&v| {
+                            outer_lp
+                                .iter()
+                                .map(|&u| dist(m.positions[v as usize], m.positions[u as usize]))
+                                .fold(f64::INFINITY, f64::min)
+                        })
+                        .sum::<f64>()
+                        / inner_corners.len() as f64
+                } else {
+                    0.0
+                };
+                // Check if narrow bevel (connect corner-to-corner miters -> 4 bevel quads) vs wide flat frame
+                // (emit 2 orthogonal rails per inner corner -> 4 corner quads + 4 side rail quads!)
+                let inner_len = loop_length(m, inner_lp);
+                let is_bevel = inner_corners.len() == outer_corners.len()
+                    && inner_corners.len() >= 3
+                    && (inner_len / outer_len > 0.78 || mean_gap < 0.032 * outer_len);
+
+                let mut blocked: HashSet<u32> = inner_lp.iter().copied().collect();
+                if is_bevel {
+                    let mut used_out = HashSet::new();
+                    for &ic in &inner_corners {
+                        blocked.remove(&ic);
+                        if let Some(&oc) = outer_corners
+                            .iter()
+                            .filter(|&&v| !used_out.contains(&v))
+                            .min_by(|&&a, &&b| {
+                                dist(m.positions[ic as usize], m.positions[a as usize])
+                                    .partial_cmp(&dist(m.positions[ic as usize], m.positions[b as usize]))
+                                    .unwrap_or(Ordering::Equal)
+                            })
+                        {
+                            used_out.insert(oc);
+                            let gd = normalize(sub(m.positions[oc as usize], m.positions[ic as usize]));
+                            if let Some(path) = trace_field_path(
+                                m,
+                                mg,
+                                face_dirs,
+                                &radj,
+                                ic,
+                                &HashSet::from([oc]),
+                                &blocked,
+                                Some((gd, 5.0)),
+                                None,
+                            ) {
+                                forced_corners.insert(ic);
+                                forced_corners.insert(oc);
+                                for &pv in &path {
+                                    blocked.insert(pv);
+                                }
+                                add_path_to_cuts(&path, &mut cut_edges);
+                                changed = true;
+                            }
+                        }
+                        blocked.insert(ic);
+                    }
+                } else {
+                    // Wide frame annulus: emit 2 orthogonal rays from each inner corner continuing the 2 inner sides!
+                    let n_in = inner_lp.len();
+                    let hops = (n_in / 24).clamp(1, 3);
+                    let snap_r = 0.025 * outer_len;
+                    for &idx in &inner_ci {
+                        let ic = inner_lp[idx];
+                        let p_ic = m.positions[ic as usize];
+                        let p_prev = m.positions[inner_lp[(idx + n_in - hops) % n_in] as usize];
+                        let p_next = m.positions[inner_lp[(idx + hops) % n_in] as usize];
+                        let dirs = [normalize(sub(p_ic, p_prev)), normalize(sub(p_ic, p_next))];
+                        let avg_n = normalize(mg.vnorm[ic as usize]);
+                        for ray_dir in dirs {
+                            if norm2(ray_dir) < 0.25 {
+                                continue;
+                            }
+                            blocked.remove(&ic);
+                            let plane_n = normalize(cross(avg_n, ray_dir));
+                            let plane_hint = if norm2(plane_n) > 0.25 {
+                                Some((p_ic, plane_n, 30.0))
+                            } else {
+                                None
+                            };
+                            // Prefer snapping to an existing forced corner on outer_lp near the ray intersection!
+                            let snap_target = outer_lp
+                                .iter()
+                                .copied()
+                                .filter(|&u| forced_corners.contains(&u) && !blocked.contains(&u))
+                                .filter(|&u| {
+                                    let d = sub(m.positions[u as usize], p_ic);
+                                    let proj = dot(d, ray_dir);
+                                    let perp = norm(sub(d, scale(ray_dir, proj)));
+                                    proj > 0.0 && perp < snap_r
+                                })
+                                .min_by(|&a, &b| {
+                                    dist(p_ic, m.positions[a as usize])
+                                        .partial_cmp(&dist(p_ic, m.positions[b as usize]))
+                                        .unwrap_or(Ordering::Equal)
+                                });
+                            let tgt_set = if let Some(st) = snap_target {
+                                HashSet::from([st])
+                            } else {
+                                outer_set.difference(&blocked).copied().collect()
+                            };
+                            if let Some(path) = trace_field_path(
+                                m,
+                                mg,
+                                face_dirs,
+                                &radj,
+                                ic,
+                                &tgt_set,
+                                &blocked,
+                                Some((ray_dir, 8.0)),
+                                plane_hint,
+                            ) {
+                                let land = *path.last().unwrap();
+                                forced_corners.insert(ic);
+                                forced_corners.insert(land);
+                                for &pv in &path[1..path.len().saturating_sub(1)] {
+                                    blocked.insert(pv);
+                                }
+                                add_path_to_cuts(&path, &mut cut_edges);
+                                changed = true;
+                            }
+                            blocked.insert(ic);
+                        }
+                    }
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+
+    // Phase D: Split any remaining non-disk (b >= 2 or chi < 1) or high-valence (> 6 corners) region!
+    for _iter in 0..96 {
+        let part = partition_regions(m, mg, &cut_edges);
+        let cdeg = cut_degrees(&cut_edges);
+        let mut did_split = false;
+
+        for rid in 0..part.reg_faces.len() {
+            let loops = region_boundary_loops(m, mg, &part, rid);
+            let chi = region_euler(m, &part.reg_faces[rid]);
+            let radj = region_edge_adj(m, &part.reg_faces[rid], &cut_edges);
+
+            if loops.len() >= 2 {
+                // Split a multi-loop region into TWO distinct regions by tracing TWO antipodal
+                // disjoint field-aligned bridges between loops[0] and loops[1]!
+                // (A single bridge leaves both sides in the same region and would be pruned as a slit.)
+                let s_lp = &loops[0];
+                let t_set: HashSet<u32> = loops[1].iter().copied().collect();
+                let c0 = detect_loop_corners(m, s_lp, &forced_corners, &cdeg);
+                let idx_a = if !c0.is_empty() { c0[0] } else { 0 };
+                let idx_b = if c0.len() >= 2 {
+                    c0[c0.len() / 2]
+                } else {
+                    (idx_a + s_lp.len() / 2) % s_lp.len()
+                };
+                let mut blocked: HashSet<u32> = s_lp.iter().copied().collect();
+                let mut paths = Vec::new();
+                for &s_idx in &[idx_a, idx_b] {
+                    let start = s_lp[s_idx];
+                    blocked.remove(&start);
+                    let tgt: HashSet<u32> = t_set.difference(&blocked).copied().collect();
+                    if let Some(path) = trace_field_path(
+                        m,
+                        mg,
+                        face_dirs,
+                        &radj,
+                        start,
+                        &tgt,
+                        &blocked,
+                        None,
+                        None,
+                    ) {
+                        for &pv in &path {
+                            blocked.insert(pv);
+                        }
+                        paths.push(path);
+                    }
+                    blocked.insert(start);
+                }
+                if paths.len() == 2 {
+                    for p in &paths {
+                        forced_corners.insert(p[0]);
+                        forced_corners.insert(*p.last().unwrap());
+                        add_path_to_cuts(p, &mut cut_edges);
+                    }
+                    did_split = true;
+                    break;
+                }
+            } else if loops.len() == 1 && chi == 1 {
+                let lp = &loops[0];
+                let ci = detect_loop_corners(m, lp, &forced_corners, &cdeg);
+                // Count only TRUE chart corners (turn > 36 deg or forced virtual corner)
+                let true_ci = true_chart_corners(m, lp, &ci, &forced_corners);
+                if true_ci.len() > 6 {
+                    // Split roughly in half connecting corner 0 to corner (len/2) via interior field path
+                    let k = true_ci.len();
+                    let a_idx = true_ci[0];
+                    let b_idx = true_ci[k / 2];
+                    let (va, vb) = (lp[a_idx], lp[b_idx]);
+                    let mut blocked: HashSet<u32> = lp.iter().copied().collect();
+                    blocked.remove(&va);
+                    blocked.remove(&vb);
+                    let gd = normalize(sub(m.positions[vb as usize], m.positions[va as usize]));
+                    if let Some(path) = trace_field_path(
+                        m,
+                        mg,
+                        face_dirs,
+                        &radj,
+                        va,
+                        &HashSet::from([vb]),
+                        &blocked,
+                        Some((gd, 3.0)),
+                        None,
+                    ) {
+                        forced_corners.insert(va);
+                        forced_corners.insert(vb);
+                        add_path_to_cuts(&path, &mut cut_edges);
+                        did_split = true;
+                        break;
+                    }
+                }
+            } else if loops.is_empty() && chi != 1 {
+                // Closed component without cuts: cube-sphere decomposition
+                decompose_featureless_sphere(m, mg, face_dirs, &mut cut_edges, &mut forced_corners);
+                did_split = true;
+                break;
+            }
+        }
+        if !did_split {
+            break;
+        }
+    }
+
+    // Phase E: Clean interior slit cut edges (same region on both sides) and assemble final PatchLayout
+    let part = partition_regions(m, mg, &cut_edges);
+    cut_edges.retain(|e| match mg.edge_faces.get(e) {
+        Some(fs) if fs.len() == 2 => part.face_reg[fs[0] as usize] != part.face_reg[fs[1] as usize],
+        Some(fs) if fs.len() == 1 => true,
+        _ => false,
+    });
+    let part = partition_regions(m, mg, &cut_edges);
+    let cdeg = cut_degrees(&cut_edges);
+
+    // Ensure every closed boundary loop of every region has at least 3 distinct corners (4 for smooth disks)
+    let mut reg_loops: Vec<Vec<Vec<u32>>> = Vec::with_capacity(part.reg_faces.len());
+    for rid in 0..part.reg_faces.len() {
+        let loops = region_boundary_loops(m, mg, &part, rid);
+        if loops.len() == 1 {
+            let lp = &loops[0];
+            let n = lp.len();
+            let mut cur: Vec<usize> = (0..n)
+                .filter(|&i| forced_corners.contains(&lp[i]) || cdeg.get(&lp[i]).copied().unwrap_or(0) >= 3)
+                .collect();
+            if cur.is_empty() {
+                for v in pick_four_loop_corners(m, lp) {
+                    forced_corners.insert(v);
+                }
+                cur = (0..n).filter(|&i| forced_corners.contains(&lp[i])).collect();
+            }
+            let want = n.min(4);
+            while cur.len() < want {
+                cur.sort_unstable();
+                let (a, span) = if cur.len() == 1 {
+                    (cur[0], n)
+                } else {
+                    let best_k = (0..cur.len())
+                        .max_by_key(|&k| (cur[(k + 1) % cur.len()] + n - cur[k]) % n)
+                        .unwrap_or(0);
+                    let a = cur[best_k];
+                    (a, (cur[(best_k + 1) % cur.len()] + n - a) % n)
+                };
+                if span < 2 {
+                    break;
+                }
+                let mid_i = (a + span / 2) % n;
+                if !cur.contains(&mid_i) {
+                    cur.push(mid_i);
+                    forced_corners.insert(lp[mid_i]);
+                } else {
+                    break;
+                }
+            }
+        }
+        reg_loops.push(loops);
+    }
+
+    // Collect global set of cut-graph corner vertices (cut_deg >= 3 OR in forced_corners and on a cut edge)
+    let mut global_corners: HashSet<u32> = HashSet::new();
+    for (&v, &d) in &cdeg {
+        if d >= 3 || forced_corners.contains(&v) {
+            global_corners.insert(v);
+        }
+    }
+
+    // Assemble unique global Subsides between consecutive global_corners along cut edges
+    let mut subside_map: HashMap<(u32, u32, u32), usize> = HashMap::new(); // canonical (start, second, end) -> subside_id
+    let mut subsides: Vec<Subside> = Vec::new();
+    let mut charts: Vec<Chart> = Vec::with_capacity(part.reg_faces.len());
+
+    for rid in 0..part.reg_faces.len() {
+        let loops = &reg_loops[rid];
+        if loops.len() != 1 {
+            return Err(format!("chart {rid} has {} boundary loops (expected 1)", loops.len()));
+        }
+        let lp = &loops[0];
+        let n = lp.len();
+        let all_gc: Vec<usize> = (0..n).filter(|&i| global_corners.contains(&lp[i])).collect();
+        if all_gc.len() < 3 {
+            return Err(format!("chart {rid} has only {} corners", all_gc.len()));
+        }
+        // Choose true chart corners (valence 3..=6); keep all other global_corners as T-junction subside splits!
+        let mut tci = true_chart_corners(m, lp, &all_gc, &forced_corners);
+        if tci.len() < 3 {
+            tci = all_gc.clone();
+        }
+        while tci.len() > 6 {
+            // Drop the straightest corner (smallest turn angle) so chart valence stays <= 6
+            let hops = (n / 32).clamp(1, 3);
+            let drop_k = (0..tci.len())
+                .min_by(|&a, &b| {
+                    loop_turn_deg(m, lp, tci[a], hops)
+                        .partial_cmp(&loop_turn_deg(m, lp, tci[b], hops))
+                        .unwrap_or(Ordering::Equal)
+                })
+                .unwrap_or(0);
+            tci.remove(drop_k);
+        }
+        tci.sort_unstable();
+
+        // Check whether this 4-sided chart is a smooth circular disk cap (barrel top/bot lids!)
+        // using arc-length-weighted centroid (immune to QEM vertex clustering!) + percentile circularity.
+        let (is_disk_cap, cap_radius) = if tci.len() == 4 && lp.len() >= 8 {
+            let mut cen = [0.0; 3];
+            let mut tot_l = 0.0;
+            for i in 0..lp.len() {
+                let pa = m.positions[lp[i] as usize];
+                let pb = m.positions[lp[(i + 1) % lp.len()] as usize];
+                let l = dist(pa, pb);
+                cen = add(cen, scale(mid(pa, pb), l));
+                tot_l += l;
+            }
+            if tot_l > 1e-12 {
+                cen = scale(cen, 1.0 / tot_l);
+            }
+            let mut avg_n = [0.0; 3];
+            for &f in &part.reg_faces[rid] {
+                let (a, b, c) = m.tri(f as usize);
+                avg_n = add(avg_n, tri_normal_raw(a, b, c));
+            }
+            let n_cap = normalize(avg_n);
+            if norm2(n_cap) > 0.25 {
+                let mut rs: Vec<f64> = Vec::with_capacity(lp.len());
+                let mut hs: Vec<f64> = Vec::with_capacity(lp.len());
+                for &v in lp {
+                    let d = sub(m.positions[v as usize], cen);
+                    let h = dot(d, n_cap).abs();
+                    let r = norm(sub(d, scale(n_cap, dot(d, n_cap))));
+                    rs.push(r);
+                    hs.push(h);
+                }
+                rs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+                hs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+                let r_mean = rs.iter().sum::<f64>() / rs.len() as f64;
+                let r10 = rs[rs.len() / 10];
+                let r90 = rs[(rs.len() * 9) / 10];
+                let h90 = hs[(hs.len() * 9) / 10];
+                if dbg && part.reg_faces[rid].len() > 2000 {
+                    eprintln!("    [cap-dbg] rid={rid} f={} lp={} r90/r10={:.3} h90/rm={:.3} r_mean={:.3} n=({:.2},{:.2},{:.2})",
+                        part.reg_faces[rid].len(), lp.len(), r90 / r10.max(1e-9), h90 / r_mean.max(1e-9), r_mean, n_cap[0], n_cap[1], n_cap[2]);
+                }
+                let ok = r_mean > 1e-9 && (r90 / r10.max(1e-9)) < 1.15 && (h90 / r_mean) < 0.25;
+                (ok, if ok { r_mean } else { 0.0 })
+            } else {
+                (false, 0.0)
+            }
+        } else {
+            (false, 0.0)
+        };
+        let cap_ring_ratio = if is_disk_cap {
+            detect_cap_ring_ratio(m, &part.reg_faces[rid], lp)
+        } else {
+            0.78
+        };
+
+        let mut sides: Vec<ChartSide> = Vec::with_capacity(tci.len());
+        let mut chart_corners: Vec<u32> = Vec::with_capacity(tci.len());
+        let k_sides = tci.len();
+        for s_idx in 0..k_sides {
+            let i0 = tci[s_idx];
+            let i1 = tci[(s_idx + 1) % k_sides];
+            chart_corners.push(lp[i0]);
+            // Walk along lp from i0 to i1, breaking at every intermediate global_corner into a Subside
+            let mut sub_ids = Vec::new();
+            let mut sub_revs = Vec::new();
+            let mut side_len = 0.0;
+
+            let mut cur_start = i0;
+            let mut step = 1usize;
+            let total_steps = (i1 + n - i0) % n;
+            while step <= total_steps {
+                let idx = (i0 + step) % n;
+                if step == total_steps || global_corners.contains(&lp[idx]) {
+                    let seg_steps = (idx + n - cur_start) % n;
+                    let mut verts = Vec::with_capacity(seg_steps + 1);
+                    for d in 0..=seg_steps {
+                        verts.push(lp[(cur_start + d) % n]);
+                    }
+                    let (sid, rev) = register_subside(
+                        m,
+                        mg,
+                        initial_cuts,
+                        &verts,
+                        rid,
+                        s_idx,
+                        &mut subside_map,
+                        &mut subsides,
+                    );
+                    side_len += subsides[sid].length;
+                    sub_ids.push(sid);
+                    sub_revs.push(rev);
+                    cur_start = idx;
+                }
+                step += 1;
+            }
+            sides.push(ChartSide { subsides: sub_ids, reversed: sub_revs, length: side_len });
+        }
+
+        charts.push(Chart {
+            faces: part.reg_faces[rid].clone(),
+            sides,
+            corners: chart_corners,
+            is_disk_cap,
+            cap_ring_ratio,
+            cap_radius,
+        });
+    }
+
+    let mut corners: Vec<u32> = global_corners.into_iter().collect();
+    corners.sort_unstable();
+
+    Ok(PatchLayout { charts, subsides, corners, face_chart: part.face_reg })
+}
+
+/// Filter `all_gc` down to true chart corners (removing straight T-junctions where the boundary
+/// passes straight through while an adjacent patch has an incident edge).
+fn true_chart_corners(m: &TriMesh, lp: &[u32], all_gc: &[usize], forced: &HashSet<u32>) -> Vec<usize> {
+    let n = lp.len();
+    let hops = (n / 32).clamp(1, 3);
+    if all_gc.len() <= 4 {
+        return all_gc.to_vec();
+    }
+    let sharp: Vec<usize> = all_gc
+        .iter()
+        .copied()
+        .filter(|&i| loop_turn_deg(m, lp, i, hops) > 36.0)
+        .collect();
+    if sharp.len() >= 3 {
+        return sharp;
+    }
+    // Smooth loop (like barrel cap with 4 aligned corners)
+    let forced_in: Vec<usize> = all_gc.iter().copied().filter(|&i| forced.contains(&lp[i])).collect();
+    if forced_in.len() >= 3 {
+        return forced_in;
+    }
+    all_gc.to_vec()
+}
+
+/// Detect whether a circular disk cap has a recessed inner lid (chime step) and return the
+/// optimal inner ring radius ratio in `[0.70, 0.92]` (else `0.78` for a flat circular cap).
+fn detect_cap_ring_ratio(m: &TriMesh, faces: &[u32], rim_lp: &[u32]) -> f64 {
+    if rim_lp.is_empty() || faces.is_empty() {
+        return 0.78;
+    }
+    let mut cen = [0.0; 3];
+    let mut tot_l = 0.0;
+    for i in 0..rim_lp.len() {
+        let pa = m.positions[rim_lp[i] as usize];
+        let pb = m.positions[rim_lp[(i + 1) % rim_lp.len()] as usize];
+        let l = dist(pa, pb);
+        cen = add(cen, scale(mid(pa, pb), l));
+        tot_l += l;
+    }
+    if tot_l > 1e-12 {
+        cen = scale(cen, 1.0 / tot_l);
+    }
+    let mut avg_n = [0.0; 3];
+    for &f in faces {
+        let (a, b, c) = m.tri(f as usize);
+        avg_n = add(avg_n, tri_normal_raw(a, b, c));
+    }
+    let n_cap = normalize(avg_n);
+    if norm2(n_cap) < 0.25 {
+        return 0.78;
+    }
+    let r_rim = rim_lp
+        .iter()
+        .map(|&v| {
+            let d = sub(m.positions[v as usize], cen);
+            norm(sub(d, scale(n_cap, dot(d, n_cap))))
+        })
+        .sum::<f64>()
+        / rim_lp.len() as f64;
+    if r_rim <= 1e-9 {
+        return 0.78;
+    }
+
+    // Collect (r_ratio, height_along_n) for all unique cap vertices
+    let mut cap_verts: HashSet<u32> = HashSet::new();
+    for &f in faces {
+        for &v in &m.triangles[f as usize] {
+            cap_verts.insert(v);
+        }
+    }
+    let mut inner_h = Vec::new();
+    let mut rim_h = Vec::new();
+    let mut bins: [Vec<f64>; 10] = Default::default(); // r_ratio in 0.50..1.00 (0.05 per bin)
+    for v in cap_verts {
+        let d = sub(m.positions[v as usize], cen);
+        let h = dot(d, n_cap);
+        let r = norm(sub(d, scale(n_cap, h))) / r_rim;
+        if r < 0.65 {
+            inner_h.push(h);
+        } else if r > 0.94 {
+            rim_h.push(h);
+        }
+        if (0.50..1.00).contains(&r) {
+            let bi = (((r - 0.50) / 0.05).floor() as usize).min(9);
+            bins[bi].push(h);
+        }
+    }
+    if inner_h.is_empty() || rim_h.is_empty() {
+        return 0.78;
+    }
+    inner_h.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+    rim_h.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+    let h_in = inner_h[inner_h.len() / 2];
+    let h_out = rim_h[rim_h.len() / 2];
+    if (h_out - h_in).abs() < 0.025 * r_rim {
+        return 0.78;
+    }
+    // Find the outermost bin whose median height is still close to the inner flat lid!
+    let tol = 0.25 * (h_out - h_in).abs();
+    let mut step_r = 0.85;
+    for (bi, vals) in bins.iter_mut().enumerate() {
+        if vals.len() < 3 {
+            continue;
+        }
+        vals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+        let med = vals[vals.len() / 2];
+        if (med - h_in).abs() <= tol {
+            step_r = 0.50 + (bi as f64 + 0.8) * 0.05;
+        }
+    }
+    step_r.clamp(0.74, 0.85)
+}
+
+/// Register a directed subside path into the global subside table (deduplicating reversed twin paths).
+#[allow(clippy::too_many_arguments)]
+fn register_subside(
+    m: &TriMesh,
+    mg: &MeshGraph,
+    initial_cuts: &HashSet<(u32, u32)>,
+    verts: &[u32],
+    chart_id: usize,
+    side_idx: usize,
+    subside_map: &mut HashMap<(u32, u32, u32), usize>,
+    subsides: &mut Vec<Subside>,
+) -> (usize, bool) {
+    let fwd_key = (verts[0], verts[1], *verts.last().unwrap());
+    let rev_key = (*verts.last().unwrap(), verts[verts.len() - 2], verts[0]);
+    if let Some(&sid) = subside_map.get(&fwd_key) {
+        if subsides[sid].incident_charts[1] == usize::MAX && subsides[sid].incident_charts[0] != chart_id {
+            subsides[sid].incident_charts[1] = chart_id;
+            subsides[sid].incident_side_idx[1] = side_idx;
+        }
+        return (sid, false);
+    }
+    if let Some(&sid) = subside_map.get(&rev_key) {
+        if subsides[sid].incident_charts[1] == usize::MAX && subsides[sid].incident_charts[0] != chart_id {
+            subsides[sid].incident_charts[1] = chart_id;
+            subsides[sid].incident_side_idx[1] = side_idx;
+        }
+        return (sid, true);
+    }
+
+    // Compute exact geometric length, normal bend angle, and chord sagitta
+    let mut length = 0.0;
+    let mut bend = 0.0;
+    let mut feat_edges = 0usize;
+    let p0 = m.positions[verts[0] as usize];
+    let p1 = m.positions[*verts.last().unwrap() as usize];
+    let mut max_sag = 0.0f64;
+    for w in verts.windows(2) {
+        let pa = m.positions[w[0] as usize];
+        let pb = m.positions[w[1] as usize];
+        length += dist(pa, pb);
+        let na = mg.vnorm[w[0] as usize];
+        let nb = mg.vnorm[w[1] as usize];
+        if norm2(na) > 0.25 && norm2(nb) > 0.25 {
+            bend += dot(na, nb).clamp(-1.0, 1.0).acos();
+        }
+        if initial_cuts.contains(&ekey(w[0], w[1])) {
+            feat_edges += 1;
+        }
+    }
+    for &v in verts {
+        let p = m.positions[v as usize];
+        let cp = closest_on_segment(p, p0, p1);
+        max_sag = max_sag.max(dist(p, cp));
+    }
+    // Also measure path-tangent turning (captures circular arcs even when surface normals are parallel, e.g. planar rim!)
+    let mut path_turn = 0.0f64;
+    if verts.len() >= 3 {
+        let stride = (verts.len() / 16).max(1);
+        let mut pts = Vec::new();
+        let mut i = 0;
+        while i < verts.len() - 1 {
+            pts.push(m.positions[verts[i] as usize]);
+            i += stride;
+        }
+        pts.push(p1);
+        for w in pts.windows(3) {
+            let t0 = normalize(sub(w[1], w[0]));
+            let t1 = normalize(sub(w[2], w[1]));
+            if norm2(t0) > 0.25 && norm2(t1) > 0.25 {
+                path_turn += dot(t0, t1).clamp(-1.0, 1.0).acos();
+            }
+        }
+    }
+    let bend_angle = bend.max(path_turn);
+    let is_feature = feat_edges * 2 >= verts.len().saturating_sub(1);
+
+    let sid = subsides.len();
+    subsides.push(Subside {
+        vertices: verts.to_vec(),
+        length,
+        bend_angle,
+        sagitta: max_sag,
+        incident_charts: [chart_id, usize::MAX],
+        incident_side_idx: [side_idx, usize::MAX],
+        is_feature,
+    });
+    subside_map.insert(fwd_key, sid);
+    (sid, false)
+}
+
+/// Decompose a closed featureless genus-0 mesh (e.g. sphere) into 6 clean cube-sphere quad patches.
+fn decompose_featureless_sphere(
+    m: &TriMesh,
+    mg: &MeshGraph,
+    face_dirs: &[V3],
+    cut_edges: &mut HashSet<(u32, u32)>,
+    forced_corners: &mut HashSet<u32>,
+) {
+    let nv = m.n_verts();
+    if nv < 8 {
+        return;
+    }
+    let (lo, hi) = m.bbox();
+    let cen = mid(lo, hi);
+    let octants: [V3; 8] = [
+        [-1.0, -1.0, -1.0],
+        [1.0, -1.0, -1.0],
+        [1.0, 1.0, -1.0],
+        [-1.0, 1.0, -1.0],
+        [-1.0, -1.0, 1.0],
+        [1.0, -1.0, 1.0],
+        [1.0, 1.0, 1.0],
+        [-1.0, 1.0, 1.0],
+    ];
+    let mut corners = [0u32; 8];
+    let mut used = HashSet::new();
+    for (ci, &dir) in octants.iter().enumerate() {
+        let dn = normalize(dir);
+        let best = (0..nv as u32)
+            .filter(|v| !used.contains(v))
+            .max_by(|&a, &b| {
+                let da = dot(normalize(sub(m.positions[a as usize], cen)), dn);
+                let db = dot(normalize(sub(m.positions[b as usize], cen)), dn);
+                da.partial_cmp(&db).unwrap_or(Ordering::Equal)
+            })
+            .unwrap_or(0);
+        corners[ci] = best;
+        used.insert(best);
+        forced_corners.insert(best);
+    }
+    const CUBE_EDGES: [(usize, usize); 12] = [
+        (0, 1), (1, 2), (2, 3), (3, 0),
+        (4, 5), (5, 6), (6, 7), (7, 4),
+        (0, 4), (1, 5), (2, 6), (3, 7),
+    ];
+    let full_adj: HashMap<u32, Vec<u32>> = (0..nv as u32).map(|v| (v, mg.adj[v as usize].clone())).collect();
+    let mut blocked: HashSet<u32> = corners.iter().copied().collect();
+    for &(ia, ib) in &CUBE_EDGES {
+        let (va, vb) = (corners[ia], corners[ib]);
+        blocked.remove(&va);
+        blocked.remove(&vb);
+        let pa = m.positions[va as usize];
+        let pb = m.positions[vb as usize];
+        let gd = normalize(sub(pb, pa));
+        let pn = normalize(cross(sub(pa, cen), sub(pb, cen)));
+        let plane_hint = if norm2(pn) > 0.25 { Some((cen, pn, 40.0)) } else { None };
+        if let Some(path) = trace_field_path(
+            m,
+            mg,
+            face_dirs,
+            &full_adj,
+            va,
+            &HashSet::from([vb]),
+            &blocked,
+            Some((gd, 2.0)),
+            plane_hint,
+        ) {
+            for &pv in &path {
+                blocked.insert(pv);
+            }
+            add_path_to_cuts(&path, cut_edges);
+        }
+        blocked.insert(va);
+        blocked.insert(vb);
+    }
+}
+
+/// Build the QuadWild feature-aligned patch layout, automatically simplifying weak curvature ridges
+/// if the minimum quad count exceeds `target_tris / 2`.
+pub fn build_patch_layout(
+    m: &TriMesh,
+    face_dirs: &[V3],
+    comb: &CombinedFeatures,
+    target_tris: usize,
+) -> Result<PatchLayout, String> {
+    let dbg = std::env::var("FYM_QUADWILD_DEBUG").is_ok();
+    let mg = MeshGraph::build(m);
+    let target_quads = (target_tris / 2).max(6);
+
+    if dbg {
+        eprintln!(
+            "[quadwild] build_patch_layout: V={} F={} sharp_edges={} ridges={} target_tris={}",
+            m.n_verts(),
+            m.n_faces(),
+            comb.sharp.edges.len(),
+            comb.ridges.len(),
+            target_tris
+        );
+        for (i, (re, prom)) in comb.ridges.iter().enumerate() {
+            let ys: Vec<f64> = re.iter().map(|&(a, _)| m.positions[a as usize][1]).collect();
+            let ymean = ys.iter().sum::<f64>() / ys.len().max(1) as f64;
+            eprintln!("  ridge[{i}]: edges={} prom={prom:.2} y_mean={ymean:+.4}", re.len());
+        }
+    }
+
+    // Try with all detected ridges first; if layout fails or min_quads > target_quads, progressively drop weakest ridges.
+    let n_ridges = comb.ridges.len();
+    for keep in (0..=n_ridges).rev() {
+        let mut cuts = comb.sharp.edges.clone();
+        for (re, _) in comb.ridges.iter().take(keep) {
+            for &e in re {
+                cuts.insert(e);
+            }
+        }
+        match build_layout_from_features(m, &mg, face_dirs, &cuts) {
+            Ok(layout) => {
+                let n_caps = layout.charts.iter().filter(|c| c.is_disk_cap).count();
+                // For circular disk-cap layouts (barrels/cylinders), keep at least N=12 around (3 per quadrant)
+                // so extreme coarse budgets (e.g. direct LOD2 124 tris) drop weak axial hoops instead of squaring the cylinder!
+                let eff_min_quads = if n_caps > 0 {
+                    21 * n_caps + 3 * layout.charts.len().saturating_sub(n_caps)
+                } else {
+                    layout.min_quads()
+                };
+                if dbg {
+                    let non4: Vec<(usize, usize, usize)> = layout
+                        .charts
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, c)| c.sides.len() != 4 || c.sides.iter().any(|s| s.subsides.len() != 1))
+                        .map(|(i, c)| (i, c.sides.len(), c.sides.iter().map(|s| s.subsides.len()).sum()))
+                        .collect();
+                    eprintln!(
+                        "  keep={keep}: OK charts={} subsides={} min_quads={} eff_min={} disk_caps={} non4_or_tj={:?}",
+                        layout.charts.len(),
+                        layout.subsides.len(),
+                        layout.min_quads(),
+                        eff_min_quads,
+                        n_caps,
+                        non4
+                    );
+                }
+                if eff_min_quads <= target_quads || keep == 0 {
+                    return Ok(layout);
+                }
+            }
+            Err(e) => {
+                if dbg {
+                    eprintln!("  keep={keep}: ERR {e}");
+                }
+            }
+        }
+    }
+
+    if dbg {
+        eprintln!("  falling back to featureless cube-sphere!");
+    }
+    // Final fallback: featureless cube-sphere decomposition (always succeeds on closed genus-0 meshes!)
+    let empty = HashSet::new();
+    let _ = EdgeTable::build(&m.triangles);
+    build_layout_from_features(m, &mg, face_dirs, &empty)
+}

@@ -1,0 +1,16 @@
+# title: Router builtin recipes vs legacy CLI, 2.6 M-triangle double-shell peak RSS
+# measured: median peak RSS (/usr/bin/time -v "Maximum resident set size", kB) and wall time (m:ss) of 3 interleaved runs per arm, release CLI, RAYON_NUM_THREADS=8
+# stages: clean = clean vs run builtin:clean; decimate = decimate --target-faces 100000 vs run builtin:decimate --set decimate.target_faces=100000; visibility = visibility vs run builtin:visibility
+# meshes: ds_ico8 = double-shell icosphere, 8 subdivisions, 2,621,440 triangles (scripts/perf/double_shell_ico.py <tmp>/ds8.glb 8, FNV-1a 64 28ab6671ce6e7647)
+# before: x0 = legacy CLI subcommands (fymesher clean / decimate / visibility) on commit cc48245
+# after: xn = linear router subcommand (fymesher run builtin:{clean,decimate,visibility}) on commit cc48245
+# host: Linux 7.0.0-44-generic, 16 logical CPUs (shared dev box: wall times indicative)
+# date: 2026-12-07
+# reproduce: python3 scripts/perf/double_shell_ico.py <tmp>/ds8.glb 8, then 3 interleaved /usr/bin/time -v runs per stage at RAYON_NUM_THREADS=8 under prlimit --as=8000000000
+mesh,stage,arm,rc,peak_kb,wall,outfiles_identical
+ds_ico8,clean,x0,0,554284,0:54.97,same
+ds_ico8,clean,xn,0,555024,0:53.99,same
+ds_ico8,decimate,x0,0,575856,0:11.13,same
+ds_ico8,decimate,xn,0,576524,0:10.49,same
+ds_ico8,visibility,x0,0,390648,0:26.94,same
+ds_ico8,visibility,xn,0,390820,0:38.39,same

@@ -1,0 +1,1467 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Per-patch bijective harmonic UV parameterisation and QEx-style quad mesh extraction.
+//!
+//! Ported from:
+//! - Hans-Christian Ebke, David Bommes, Marcel Campen, Leif Kobbelt,
+//!   "QEx: Robust Quad Mesh Extraction", ACM TOG 32(6) (SIGGRAPH Asia 2013):
+//!   `hcebke/libQEx` (`517dcaa0cc87646baa89e52cfc8e23766776f6d5`, GPL-3.0-or-later):
+//!   `src/MeshExtractorT.cc`, `src/TransitionFunction.hh` (integer-grid sampling, exact 2D
+//!   triangle location, seamless boundary stitching).
+//! - Nico Pietroni et al., QuadWild / quadretopology (`cgg-bern/quadwild-bimdf`,
+//!   `e722c7e961982cf61db7c10812329dd0fc7d60df`, GPL-3.0-or-later):
+//!   `libs/quadretopology/quadretopology/includes/qr_mapping.cpp` (boundary UV embedding,
+//!   per-chart UV parameterisation, barycentric lifting, 1-ring disk-cap and v-sided patterns).
+
+use crate::bimdf::QuantResult;
+use crate::patch_layout::{Chart, PatchLayout};
+use faer::prelude::Solve;
+use faer::sparse::{SparseColMat, Triplet};
+use fymesher_core::math::*;
+use fymesher_core::mesh::{ekey, TriMesh};
+use fymesher_core::quad::poly::PolyMesh;
+use std::collections::{BTreeMap, HashMap};
+use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
+
+/// Sample a polyline `verts` at exact arc-length fraction `t in [0, 1]`.
+fn sample_polyline(m: &TriMesh, verts: &[u32], t: f64) -> V3 {
+    if verts.len() <= 1 || t <= 0.0 {
+        return m.positions[verts[0] as usize];
+    }
+    if t >= 1.0 {
+        return m.positions[*verts.last().unwrap() as usize];
+    }
+    let mut cum = Vec::with_capacity(verts.len());
+    cum.push(0.0);
+    for w in verts.windows(2) {
+        let last = *cum.last().unwrap();
+        cum.push(last + dist(m.positions[w[0] as usize], m.positions[w[1] as usize]));
+    }
+    let total = *cum.last().unwrap();
+    if total <= 1e-12 {
+        return m.positions[verts[0] as usize];
+    }
+    let target = t * total;
+    let idx = cum.partition_point(|&s| s < target).clamp(1, verts.len() - 1);
+    let seg_len = (cum[idx] - cum[idx - 1]).max(1e-12);
+    let alpha = ((target - cum[idx - 1]) / seg_len).clamp(0.0, 1.0);
+    lerp(m.positions[verts[idx - 1] as usize], m.positions[verts[idx] as usize], alpha)
+}
+
+/// Sample an axial meridian polyline `verts` at exact normalized axial height `t in [0, 1]` along `c_ax`.
+fn sample_polyline_axial(m: &TriMesh, verts: &[u32], t: f64, c_orig: V3, c_ax: V3) -> V3 {
+    if verts.len() <= 1 || t <= 0.0 {
+        return m.positions[verts[0] as usize];
+    }
+    if t >= 1.0 {
+        return m.positions[*verts.last().unwrap() as usize];
+    }
+    let z0 = dot(sub(m.positions[verts[0] as usize], c_orig), c_ax);
+    let z1 = dot(sub(m.positions[*verts.last().unwrap() as usize], c_orig), c_ax);
+    if (z1 - z0).abs() < 1e-9 {
+        return sample_polyline(m, verts, t);
+    }
+    let zt = z0 + t * (z1 - z0);
+    for w in verts.windows(2) {
+        let pa = m.positions[w[0] as usize];
+        let pb = m.positions[w[1] as usize];
+        let za = dot(sub(pa, c_orig), c_ax);
+        let zb = dot(sub(pb, c_orig), c_ax);
+        if (za - zt) * (zb - zt) <= 0.0 {
+            let dz = zb - za;
+            let alpha = if dz.abs() > 1e-12 {
+                ((zt - za) / dz).clamp(0.0, 1.0)
+            } else {
+                0.5
+            };
+            return lerp(pa, pb, alpha);
+        }
+    }
+    sample_polyline(m, verts, t)
+}
+
+/// Compute exact cylinder center & unit axis from the arc-length-weighted boundary centroids of disk caps.
+fn compute_cyl_axis(m: &TriMesh, layout: &PatchLayout) -> Option<(V3, V3)> {
+    let mut cap_cens: Vec<V3> = Vec::new();
+    for ch in &layout.charts {
+        if !ch.is_disk_cap {
+            continue;
+        }
+        let mut cen = [0.0; 3];
+        let mut tot_l = 0.0;
+        for side in &ch.sides {
+            for &sid in &side.subsides {
+                let sv = &layout.subsides[sid].vertices;
+                for w in sv.windows(2) {
+                    let pa = m.positions[w[0] as usize];
+                    let pb = m.positions[w[1] as usize];
+                    let l = dist(pa, pb);
+                    cen = add(cen, scale(mid(pa, pb), l));
+                    tot_l += l;
+                }
+            }
+        }
+        if tot_l > 1e-12 {
+            cap_cens.push(scale(cen, 1.0 / tot_l));
+        }
+    }
+    if cap_cens.len() >= 2 {
+        let ax = normalize(sub(cap_cens[1], cap_cens[0]));
+        if norm2(ax) > 0.25 {
+            return Some((mid(cap_cens[0], cap_cens[1]), ax));
+        }
+    }
+    None
+}
+
+/// 2D orientation determinant `(b - a) x (c - a)` (exact double-precision area * 2).
+#[inline]
+fn orient2d(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> f64 {
+    (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+}
+
+/// Closest point and barycentric coords of 2D point `p` inside/near UV triangle `(a, b, c)`.
+fn uv_barycentric(p: [f64; 2], a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> ([f64; 3], f64, bool) {
+    let area2 = orient2d(a, b, c);
+    if area2.abs() > 1e-14 {
+        let l0 = orient2d(b, c, p) / area2;
+        let l1 = orient2d(c, a, p) / area2;
+        let l2 = 1.0 - l0 - l1;
+        let eps = 1e-6;
+        if l0 >= -eps && l1 >= -eps && l2 >= -eps {
+            let bc = [l0.clamp(0.0, 1.0), l1.clamp(0.0, 1.0), l2.clamp(0.0, 1.0)];
+            let s = (bc[0] + bc[1] + bc[2]).max(1e-12);
+            return ([bc[0] / s, bc[1] / s, bc[2] / s], 0.0, true);
+        }
+    }
+    // Nearest point on boundary segments of 2D triangle (fallback mirroring qr_mapping.cpp:240-250)
+    let pts = [a, b, c];
+    let mut best_d2 = f64::INFINITY;
+    let mut best_bc = [1.0 / 3.0; 3];
+    for e in 0..3 {
+        let i = e;
+        let j = (e + 1) % 3;
+        let (u, v) = (pts[i], pts[j]);
+        let dx = v[0] - u[0];
+        let dy = v[1] - u[1];
+        let l2 = dx * dx + dy * dy;
+        let t = if l2 > 1e-24 {
+            (((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let qx = u[0] + t * dx;
+        let qy = u[1] + t * dy;
+        let d2 = (p[0] - qx) * (p[0] - qx) + (p[1] - qy) * (p[1] - qy);
+        if d2 < best_d2 {
+            best_d2 = d2;
+            best_bc = [0.0; 3];
+            best_bc[i] = 1.0 - t;
+            best_bc[j] = t;
+        }
+    }
+    (best_bc, best_d2, false)
+}
+
+/// 2D uniform-grid spatial index over a chart's UV triangulation for fast QEx point lookup.
+struct ChartUvMap {
+    /// Local mesh 3D positions.
+    pos3: Vec<V3>,
+    /// Local mesh 2D UVs.
+    uv: Vec<[f64; 2]>,
+    /// Local triangles.
+    tris: Vec<[usize; 3]>,
+    /// Grid acceleration over UV bounding box.
+    umin: f64,
+    vmin: f64,
+    inv_du: f64,
+    inv_dv: f64,
+    grid_n: usize,
+    cells: Vec<Vec<usize>>,
+}
+
+impl ChartUvMap {
+    fn build(pos3: Vec<V3>, uv: Vec<[f64; 2]>, tris: Vec<[usize; 3]>) -> Self {
+        let mut umin = f64::INFINITY;
+        let mut vmin = f64::INFINITY;
+        let mut umax = f64::NEG_INFINITY;
+        let mut vmax = f64::NEG_INFINITY;
+        for &[u, v] in &uv {
+            umin = umin.min(u);
+            vmin = vmin.min(v);
+            umax = umax.max(u);
+            vmax = vmax.max(v);
+        }
+        let du = (umax - umin).max(1e-9);
+        let dv = (vmax - vmin).max(1e-9);
+        let grid_n = ((tris.len() as f64).sqrt().ceil() as usize).clamp(4, 48);
+        let inv_du = grid_n as f64 / du;
+        let inv_dv = grid_n as f64 / dv;
+        let mut cells = vec![Vec::new(); grid_n * grid_n];
+        for (ti, t) in tris.iter().enumerate() {
+            let (a, b, c) = (uv[t[0]], uv[t[1]], uv[t[2]]);
+            let tumin = a[0].min(b[0]).min(c[0]);
+            let tumax = a[0].max(b[0]).max(c[0]);
+            let tvmin = a[1].min(b[1]).min(c[1]);
+            let tvmax = a[1].max(b[1]).max(c[1]);
+            let x0 = (((tumin - umin) * inv_du).floor() as isize).clamp(0, grid_n as isize - 1) as usize;
+            let x1 = (((tumax - umin) * inv_du).ceil() as isize).clamp(0, grid_n as isize - 1) as usize;
+            let y0 = (((tvmin - vmin) * inv_dv).floor() as isize).clamp(0, grid_n as isize - 1) as usize;
+            let y1 = (((tvmax - vmin) * inv_dv).ceil() as isize).clamp(0, grid_n as isize - 1) as usize;
+            for gy in y0..=y1 {
+                for gx in x0..=x1 {
+                    cells[gy * grid_n + gx].push(ti);
+                }
+            }
+        }
+        Self { pos3, uv, tris, umin, vmin, inv_du, inv_dv, grid_n, cells }
+    }
+
+    /// Lift a 2D UV point onto the 3D surface of the chart (exact barycentric interpolation).
+    fn lift(&self, q: [f64; 2]) -> V3 {
+        let gx = (((q[0] - self.umin) * self.inv_du).floor() as isize).clamp(0, self.grid_n as isize - 1) as usize;
+        let gy = (((q[1] - self.vmin) * self.inv_dv).floor() as isize).clamp(0, self.grid_n as isize - 1) as usize;
+        let mut best_d2 = f64::INFINITY;
+        let mut best_p = self.pos3[0];
+        // First search the target cell + immediate 3x3 ring
+        for dy in -1isize..=1 {
+            for dx in -1isize..=1 {
+                let cx = (gx as isize + dx).clamp(0, self.grid_n as isize - 1) as usize;
+                let cy = (gy as isize + dy).clamp(0, self.grid_n as isize - 1) as usize;
+                for &ti in &self.cells[cy * self.grid_n + cx] {
+                    let t = self.tris[ti];
+                    let (bc, d2, inside) = uv_barycentric(q, self.uv[t[0]], self.uv[t[1]], self.uv[t[2]]);
+                    if inside {
+                        return add(
+                            scale(self.pos3[t[0]], bc[0]),
+                            add(scale(self.pos3[t[1]], bc[1]), scale(self.pos3[t[2]], bc[2])),
+                        );
+                    }
+                    if d2 < best_d2 {
+                        best_d2 = d2;
+                        best_p = add(
+                            scale(self.pos3[t[0]], bc[0]),
+                            add(scale(self.pos3[t[1]], bc[1]), scale(self.pos3[t[2]], bc[2])),
+                        );
+                    }
+                }
+            }
+        }
+        if best_d2 < 1e-4 {
+            return best_p;
+        }
+        // Exhaustive fallback if UV point fell outside local cell ring
+        for t in &self.tris {
+            let (bc, d2, inside) = uv_barycentric(q, self.uv[t[0]], self.uv[t[1]], self.uv[t[2]]);
+            if inside {
+                return add(
+                    scale(self.pos3[t[0]], bc[0]),
+                    add(scale(self.pos3[t[1]], bc[1]), scale(self.pos3[t[2]], bc[2])),
+                );
+            }
+            if d2 < best_d2 {
+                best_d2 = d2;
+                best_p = add(
+                    scale(self.pos3[t[0]], bc[0]),
+                    add(scale(self.pos3[t[1]], bc[1]), scale(self.pos3[t[2]], bc[2])),
+                );
+            }
+        }
+        best_p
+    }
+}
+
+/// Solve a bijective harmonic UV parameterisation (clamped positive cotangent weights -> guaranteed
+/// SPD and flip-free on any convex 2D polygon by Tutte's theorem) via `faer` sparse Cholesky.
+fn parameterize_chart(
+    m: &TriMesh,
+    chart: &Chart,
+    bnd_uv: &HashMap<u32, [f64; 2]>,
+) -> ChartUvMap {
+    let mut g2l: HashMap<u32, usize> = HashMap::new();
+    let mut pos3: Vec<V3> = Vec::new();
+    let mut l2g: Vec<u32> = Vec::new();
+    let mut tris: Vec<[usize; 3]> = Vec::with_capacity(chart.faces.len());
+    for &f in &chart.faces {
+        let t = m.triangles[f as usize];
+        let mut lt = [0usize; 3];
+        for i in 0..3 {
+            let g = t[i];
+            let l = *g2l.entry(g).or_insert_with(|| {
+                let id = pos3.len();
+                pos3.push(m.positions[g as usize]);
+                l2g.push(g);
+                id
+            });
+            lt[i] = l;
+        }
+        tris.push(lt);
+    }
+    let nv = pos3.len();
+    let mut uv = vec![[0.0, 0.0]; nv];
+    let mut free_idx = vec![usize::MAX; nv];
+    let mut n_free = 0usize;
+    for (lv, &gv) in l2g.iter().enumerate() {
+        if let Some(&p) = bnd_uv.get(&gv) {
+            uv[lv] = p;
+        } else {
+            free_idx[lv] = n_free;
+            n_free += 1;
+        }
+    }
+
+    if n_free > 0 {
+        // Compute clamped positive cotangent edge weights (symmetric, strictly positive -> SPD & bijective!)
+        let mut edge_w: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+        for t in &tris {
+            for k in 0..3 {
+                let i = t[k];
+                let j = t[(k + 1) % 3];
+                let opp = t[(k + 2) % 3];
+                let e1 = sub(pos3[i], pos3[opp]);
+                let e2 = sub(pos3[j], pos3[opp]);
+                let cr = norm(cross(e1, e2));
+                let cot = if cr > 1e-14 { dot(e1, e2) / cr } else { 0.0 };
+                // Floor at 0.05 so weights are strictly positive even on obtuse triangles (guarantees bijectivity!)
+                let w = (0.5 * cot).max(0.05);
+                let key = if i < j { (i, j) } else { (j, i) };
+                *edge_w.entry(key).or_default() += w;
+            }
+        }
+
+        let mut diag = vec![0.0f64; n_free];
+        let mut lower_off: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+        let mut rhs = faer::Mat::<f64>::zeros(n_free, 2);
+
+        for (&(i, j), &w) in &edge_w {
+            let fi = free_idx[i];
+            let fj = free_idx[j];
+            match (fi != usize::MAX, fj != usize::MAX) {
+                (true, true) => {
+                    diag[fi] += w;
+                    diag[fj] += w;
+                    let (r, c) = if fi > fj { (fi, fj) } else { (fj, fi) };
+                    *lower_off.entry((r, c)).or_default() -= w;
+                }
+                (true, false) => {
+                    diag[fi] += w;
+                    rhs[(fi, 0)] += w * uv[j][0];
+                    rhs[(fi, 1)] += w * uv[j][1];
+                }
+                (false, true) => {
+                    diag[fj] += w;
+                    rhs[(fj, 0)] += w * uv[i][0];
+                    rhs[(fj, 1)] += w * uv[i][1];
+                }
+                (false, false) => {}
+            }
+        }
+
+        let mut trip: Vec<Triplet<usize, usize, f64>> = Vec::with_capacity(n_free + lower_off.len());
+        for (k, &d) in diag.iter().enumerate() {
+            trip.push(Triplet::new(k, k, d.max(1e-12)));
+        }
+        for ((r, c), v) in lower_off {
+            trip.push(Triplet::new(r, c, v));
+        }
+
+        if let Ok(mat) = SparseColMat::<usize, f64>::try_new_from_triplets(n_free, n_free, &trip) {
+            if let Ok(llt) = mat.sp_cholesky(faer::Side::Lower) {
+                let sol = llt.solve(&rhs);
+                for lv in 0..nv {
+                    let k = free_idx[lv];
+                    if k != usize::MAX {
+                        uv[lv] = [sol[(k, 0)], sol[(k, 1)]];
+                    }
+                }
+            }
+        }
+    }
+
+    ChartUvMap::build(pos3, uv, tris)
+}
+
+/// Exact geometric cylindrical `(theta, z)` UV parameterisation for 4-sided wall bands on cylindrical
+/// layouts (immune to QEM 40:1 triangle-density skew between hoops/chimes and flat cylinder walls!).
+fn parameterize_cyl_wall_chart(
+    m: &TriMesh,
+    chart: &Chart,
+    c_orig: V3,
+    c_ax: V3,
+    w_uv: f64,
+    h_uv: f64,
+) -> Option<ChartUvMap> {
+    if chart.sides.len() != 4 || chart.corners.len() != 4 {
+        return None;
+    }
+    let pc: [V3; 4] = [
+        m.positions[chart.corners[0] as usize],
+        m.positions[chart.corners[1] as usize],
+        m.positions[chart.corners[2] as usize],
+        m.positions[chart.corners[3] as usize],
+    ];
+    let dz_u = dot(sub(pc[1], pc[0]), c_ax).abs() + dot(sub(pc[2], pc[3]), c_ax).abs();
+    let dz_v = dot(sub(pc[2], pc[1]), c_ax).abs() + dot(sub(pc[3], pc[0]), c_ax).abs();
+    if dz_u.max(dz_v) <= 1.5 * dz_u.min(dz_v) || dz_u.max(dz_v) < 1e-6 {
+        return None;
+    }
+    let ax_is_u = dz_u > dz_v;
+
+    // Orthonormal radial basis centered on the chart quadrant so `theta` stays strictly inside (-pi/2, +pi/2)
+    let mut r_sum = [0.0; 3];
+    for &p in &pc {
+        let d = sub(p, c_orig);
+        let rp = sub(d, scale(c_ax, dot(d, c_ax)));
+        r_sum = add(r_sum, rp);
+    }
+    let er1 = normalize(r_sum);
+    if norm2(er1) < 0.25 {
+        return None;
+    }
+    let er2 = cross(c_ax, er1);
+
+    let to_th_z = |p: V3| -> (f64, f64) {
+        let d = sub(p, c_orig);
+        let z = dot(d, c_ax);
+        let th = dot(d, er2).atan2(dot(d, er1));
+        (th, z)
+    };
+    let mut th_c = [0.0; 4];
+    let mut z_c = [0.0; 4];
+    for k in 0..4 {
+        let (th, z) = to_th_z(pc[k]);
+        th_c[k] = th;
+        z_c[k] = z;
+    }
+
+    let map_uv = |p: V3| -> [f64; 2] {
+        let (th, z) = to_th_z(p);
+        let mut u = 0.5;
+        let mut v = 0.5;
+        for _ in 0..3 {
+            if !ax_is_u {
+                // v is axial (0 -> c0..c1, 1 -> c3..c2), u is azimuthal (0 -> c0..c3, 1 -> c1..c2)
+                let z0 = z_c[0] + (z_c[1] - z_c[0]) * u;
+                let z1 = z_c[3] + (z_c[2] - z_c[3]) * u;
+                let dz = z1 - z0;
+                v = if dz.abs() > 1e-9 { ((z - z0) / dz).clamp(0.0, 1.0) } else { 0.5 };
+                let t0 = th_c[0] + (th_c[3] - th_c[0]) * v;
+                let t1 = th_c[1] + (th_c[2] - th_c[1]) * v;
+                let dt = t1 - t0;
+                u = if dt.abs() > 1e-9 { ((th - t0) / dt).clamp(0.0, 1.0) } else { 0.5 };
+            } else {
+                // u is axial (0 -> c0..c3, 1 -> c1..c2), v is azimuthal (0 -> c0..c1, 1 -> c3..c2)
+                let z0 = z_c[0] + (z_c[3] - z_c[0]) * v;
+                let z1 = z_c[1] + (z_c[2] - z_c[1]) * v;
+                let dz = z1 - z0;
+                u = if dz.abs() > 1e-9 { ((z - z0) / dz).clamp(0.0, 1.0) } else { 0.5 };
+                let t0 = th_c[0] + (th_c[1] - th_c[0]) * u;
+                let t1 = th_c[3] + (th_c[2] - th_c[3]) * u;
+                let dt = t1 - t0;
+                v = if dt.abs() > 1e-9 { ((th - t0) / dt).clamp(0.0, 1.0) } else { 0.5 };
+            }
+        }
+        [u * w_uv, v * h_uv]
+    };
+
+    let mut g2l: HashMap<u32, usize> = HashMap::new();
+    let mut pos3: Vec<V3> = Vec::new();
+    let mut uv: Vec<[f64; 2]> = Vec::new();
+    let mut tris: Vec<[usize; 3]> = Vec::with_capacity(chart.faces.len());
+    for &f in &chart.faces {
+        let (pa, pb, pc3) = m.tri(f as usize);
+        let fnrm = normalize(tri_normal_raw(pa, pb, pc3));
+        let fcen = scale(add(pa, add(pb, pc3)), 1.0 / 3.0);
+        let d = sub(fcen, c_orig);
+        let rdir = normalize(sub(d, scale(c_ax, dot(d, c_ax))));
+        if dot(fnrm, rdir) <= 0.0 {
+            continue;
+        }
+        let t = m.triangles[f as usize];
+        let mut lt = [0usize; 3];
+        for i in 0..3 {
+            let g = t[i];
+            let l = *g2l.entry(g).or_insert_with(|| {
+                let id = pos3.len();
+                let p = m.positions[g as usize];
+                pos3.push(p);
+                uv.push(map_uv(p));
+                id
+            });
+            lt[i] = l;
+        }
+        tris.push(lt);
+    }
+    if tris.len() * 2 < chart.faces.len() {
+        return None;
+    }
+    Some(ChartUvMap::build(pos3, uv, tris))
+}
+
+/// Compute 1D height-step-adaptive arc-length fractions per subside by analyzing the interior
+/// height field `h(u, v) = dot(p(u, v), n_chart)` across all regular valence-4 charts sharing the
+/// same opposite-side topological ring!
+/// - On flat faces (cube) or smooth curved faces (barrel/sphere), reduces cleanly to uniform `k / n`.
+/// - On piecewise-planar stepped faces (e.g. wooden crates with raised corner posts & recessed panels),
+///   places interior grid lines squarely on the height-step transitions so outer corner quads stay
+///   flat and sharp without refit lever-arm bloat!
+fn compute_ring_adaptive_fracs(
+    m: &TriMesh,
+    layout: &PatchLayout,
+    quant: &QuantResult,
+    cyl_axis: Option<(V3, V3)>,
+) -> (Vec<Vec<f64>>, Vec<bool>) {
+    let n_sub = layout.subsides.len();
+    let mut fracs: Vec<Vec<f64>> = (0..n_sub)
+        .map(|sid| {
+            let n = quant.subside_n[sid].max(1);
+            (0..=n).map(|k| k as f64 / n as f64).collect()
+        })
+        .collect();
+    let mut is_axial = vec![false; n_sub];
+
+    let any_disk = layout.charts.iter().any(|c| c.is_disk_cap);
+    let max_bend = layout
+        .subsides
+        .iter()
+        .map(|s| s.sagitta)
+        .fold(0.0f64, f64::max);
+    let diag = m.bbox_diag().max(1e-12);
+    if !any_disk && (max_bend > 0.04 * diag || layout.charts.len() > 16) {
+        return (fracs, is_axial);
+    }
+
+    // Group subsides into opposite-side topological rings (with consistent orientation along the ring!)
+    let mut visited = vec![false; n_sub];
+    const G: usize = 32;
+
+    // Pre-parameterize each regular non-disk valence-4 chart once on [0, 1]^2 to measure its height/radial profile
+    let mut chart_uvs: Vec<Option<(ChartUvMap, V3)>> = (0..layout.charts.len()).map(|_| None).collect();
+    for (cid, ch) in layout.charts.iter().enumerate() {
+        if ch.is_disk_cap || ch.sides.len() != 4 || ch.sides.iter().any(|s| s.subsides.len() != 1) {
+            continue;
+        }
+        let sn: [usize; 4] = [
+            quant.subside_n[ch.sides[0].subsides[0]],
+            quant.subside_n[ch.sides[1].subsides[0]],
+            quant.subside_n[ch.sides[2].subsides[0]],
+            quant.subside_n[ch.sides[3].subsides[0]],
+        ];
+        if sn[0] != sn[2] || sn[1] != sn[3] {
+            continue;
+        }
+        let uv_map = if let Some((c_orig, c_ax)) = cyl_axis {
+            parameterize_cyl_wall_chart(m, ch, c_orig, c_ax, 1.0, 1.0).unwrap_or_else(|| {
+                let corners_uv = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+                let bnd_uv = SubsideVertices::assign_polygon_bnd_uv(m, layout, quant, ch, &corners_uv);
+                parameterize_chart(m, ch, &bnd_uv)
+            })
+        } else {
+            let corners_uv = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+            let bnd_uv = SubsideVertices::assign_polygon_bnd_uv(m, layout, quant, ch, &corners_uv);
+            parameterize_chart(m, ch, &bnd_uv)
+        };
+        let mut avg_n = [0.0; 3];
+        for &f in &ch.faces {
+            let (a, b, c) = m.tri(f as usize);
+            avg_n = add(avg_n, tri_normal_raw(a, b, c));
+        }
+        let n_ch = normalize(avg_n);
+        if norm2(n_ch) > 0.25 {
+            chart_uvs[cid] = Some((uv_map, n_ch));
+        }
+    }
+
+    for s0 in 0..n_sub {
+        if visited[s0] {
+            continue;
+        }
+        let n = quant.subside_n[s0];
+        if (!any_disk && n < 3) || (any_disk && n < 2) {
+            visited[s0] = true;
+            continue;
+        }
+        // BFS opposite-side ring with relative orientation `rev` (true if subside runs opposite to s0)
+        let mut ring: Vec<(usize, bool)> = vec![(s0, false)];
+        visited[s0] = true;
+        let mut q = 0;
+        let mut ring_charts: Vec<(usize, usize, bool)> = Vec::new(); // (cid, axis 0=u/1=v, flip_axis)
+        let mut seen_ch: Vec<(usize, usize)> = Vec::new();
+        let mut touches_disk = false;
+        while q < ring.len() {
+            let (s, s_rev) = ring[q];
+            q += 1;
+            for k in 0..2 {
+                let cid = layout.subsides[s].incident_charts[k];
+                let sidx = layout.subsides[s].incident_side_idx[k];
+                if cid == usize::MAX {
+                    continue;
+                }
+                if layout.charts[cid].is_disk_cap {
+                    touches_disk = true;
+                    continue;
+                }
+                if chart_uvs[cid].is_none() {
+                    continue;
+                }
+                let ch = &layout.charts[cid];
+                let ch_side_rev = ch.sides[sidx].reversed[0];
+                let axis = sidx % 2;
+                let side_is_pos_axis = sidx < 2;
+                let s_dir_pos = side_is_pos_axis ^ ch_side_rev;
+                let flip = s_rev ^ !s_dir_pos;
+                if !seen_ch.contains(&(cid, axis)) {
+                    seen_ch.push((cid, axis));
+                    ring_charts.push((cid, axis, flip));
+                }
+                let opp = (sidx + 2) % 4;
+                let s_next = ch.sides[opp].subsides[0];
+                if !visited[s_next] && quant.subside_n[s_next] == n {
+                    let opp_rev = ch.sides[opp].reversed[0];
+                    let next_dir_pos = (!side_is_pos_axis) ^ opp_rev;
+                    let next_rev = flip ^ !next_dir_pos;
+                    visited[s_next] = true;
+                    ring.push((s_next, next_rev));
+                }
+            }
+        }
+        // On cylindrical disk-cap layouts, keep circumferential rings (touching disk caps) 100% uniform,
+        // and adapt ONLY the axial wall-band rings using radial-step profile `|dr/dt|` so hoop valleys
+        // and chime transitions get razor-horizontal rings!
+        if any_disk {
+            if touches_disk || ring_charts.is_empty() {
+                continue;
+            }
+            let Some((c_orig, c_ax)) = cyl_axis else { continue };
+            for &(sid, _) in &ring {
+                is_axial[sid] = true;
+            }
+            // Orient EVERY chart and subside in this axial band consistently along `+c_ax`
+            // (immune to per-chart corner cyclic indexing!).
+            let mut r_prof = vec![0.0f64; G + 1];
+            let mut n_used = 0usize;
+            for &(cid, axis, _) in &ring_charts {
+                let Some((ref uv_map, _)) = chart_uvs[cid] else { continue };
+                let p0 = uv_map.lift(if axis == 0 { [0.0, 0.5] } else { [0.5, 0.0] });
+                let p1 = uv_map.lift(if axis == 0 { [1.0, 0.5] } else { [0.5, 1.0] });
+                let flip_ax = dot(sub(p1, p0), c_ax) < 0.0;
+                n_used += 1;
+                for vi in 0..7 {
+                    let perp = (vi as f64 + 0.5) / 7.0;
+                    for (ui, rp) in r_prof.iter_mut().enumerate().take(G + 1) {
+                        let raw_t = ui as f64 / G as f64;
+                        let t = if flip_ax { 1.0 - raw_t } else { raw_t };
+                        let uv = if axis == 0 { [t, perp] } else { [perp, t] };
+                        let p = uv_map.lift(uv);
+                        let d = sub(p, c_orig);
+                        let r = norm(sub(d, scale(c_ax, dot(d, c_ax))));
+                        *rp += r;
+                    }
+                }
+            }
+            if n_used == 0 {
+                continue;
+            }
+            for rp in &mut r_prof {
+                *rp /= (7 * n_used) as f64;
+            }
+            let r_min = r_prof.iter().copied().fold(f64::INFINITY, f64::min);
+            let r_max = r_prof.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            if r_max - r_min < 0.004 * diag {
+                continue;
+            }
+            // Detect exact base-valley transitions where radial bulges at t=0 and/or t=1 settle down
+            // onto the flat cylinder wall (`r <= r_min + 0.22 * (r_max - r_min)`), placing dead-horizontal
+            // rings squarely on the hoop/chime base valleys with 1 stretched quad across the flat wall!
+            let dr_span = r_max - r_min;
+            let r_thresh = r_min + 0.22 * dr_span;
+            let bulge_lo = (r_prof[0] - r_min).max(0.0);
+            let bulge_hi = (r_prof[G] - r_min).max(0.0);
+            let find_lo = || -> Option<f64> {
+                if bulge_lo < 0.30 * dr_span {
+                    return None;
+                }
+                for ui in 1..(G / 2) {
+                    if r_prof[ui] <= r_thresh {
+                        let r0 = r_prof[ui - 1];
+                        let r1 = r_prof[ui];
+                        let frac = if (r0 - r1).abs() > 1e-12 {
+                            ((r0 - r_thresh) / (r0 - r1)).clamp(0.0, 1.0)
+                        } else {
+                            1.0
+                        };
+                        return Some((((ui - 1) as f64 + frac) / G as f64).clamp(0.06, 0.35));
+                    }
+                }
+                None
+            };
+            let find_hi = || -> Option<f64> {
+                if bulge_hi < 0.30 * dr_span {
+                    return None;
+                }
+                for ui in ((G / 2)..G).rev() {
+                    if r_prof[ui] <= r_thresh {
+                        let r0 = r_prof[ui + 1];
+                        let r1 = r_prof[ui];
+                        let frac = if (r0 - r1).abs() > 1e-12 {
+                            ((r0 - r_thresh) / (r0 - r1)).clamp(0.0, 1.0)
+                        } else {
+                            1.0
+                        };
+                        return Some((((ui + 1) as f64 - frac) / G as f64).clamp(0.65, 0.94));
+                    }
+                }
+                None
+            };
+            // Only place tight valley breakpoints at interior hoop ridges — NEVER at disk-cap chime ends!
+            // Keeping the wall strip adjacent to a disk-cap chime wide ensures `refit` pairs the chime rim
+            // with the full outer cylinder wall rather than starving it into the inner chime recess.
+            let cap_corners: std::collections::HashSet<u32> = layout
+                .charts
+                .iter()
+                .filter(|c| c.is_disk_cap)
+                .flat_map(|c| c.corners.iter().copied())
+                .collect();
+            let mut lo_touches_cap = false;
+            let mut hi_touches_cap = false;
+            for &(sid, _) in &ring {
+                let sv = &layout.subsides[sid].vertices;
+                let v0 = sv[0];
+                let v1 = *sv.last().unwrap();
+                let sub_rev = dot(sub(m.positions[v1 as usize], m.positions[v0 as usize]), c_ax) < 0.0;
+                let (v_lo, v_hi) = if sub_rev { (v1, v0) } else { (v0, v1) };
+                if cap_corners.contains(&v_lo) {
+                    lo_touches_cap = true;
+                }
+                if cap_corners.contains(&v_hi) {
+                    hi_touches_cap = true;
+                }
+            }
+            let t_lo = if lo_touches_cap { None } else { find_lo() };
+            let t_hi = if hi_touches_cap { None } else { find_hi() };
+            let mut ts = Vec::with_capacity(n + 1);
+            ts.push(0.0);
+            match (n, t_lo, t_hi) {
+                (2, Some(tl), Some(th)) => {
+                    ts.push(if bulge_lo >= bulge_hi { tl } else { th });
+                }
+                (2, Some(tl), None) => ts.push(tl),
+                (2, None, Some(th)) => ts.push(th),
+                (n_k, Some(tl), Some(th)) if n_k >= 3 => {
+                    ts.push(tl);
+                    let mid_segs = n_k - 2;
+                    for m_i in 1..mid_segs {
+                        ts.push(tl + (th - tl) * (m_i as f64 / mid_segs as f64));
+                    }
+                    ts.push(th);
+                }
+                (n_k, Some(tl), None) if n_k >= 3 => {
+                    ts.push(tl);
+                    let rem = n_k - 1;
+                    for m_i in 1..rem {
+                        ts.push(tl + (1.0 - tl) * (m_i as f64 / rem as f64));
+                    }
+                }
+                (n_k, None, Some(th)) if n_k >= 3 => {
+                    let rem = n_k - 1;
+                    for m_i in 1..rem {
+                        ts.push(th * (m_i as f64 / rem as f64));
+                    }
+                    ts.push(th);
+                }
+                _ => {
+                    for k in 1..n {
+                        ts.push(k as f64 / n as f64);
+                    }
+                }
+            }
+            ts.push(1.0);
+            for &(sid, _) in &ring {
+                is_axial[sid] = true;
+                let sv = &layout.subsides[sid].vertices;
+                let p_start = m.positions[sv[0] as usize];
+                let p_end = m.positions[*sv.last().unwrap() as usize];
+                let sub_rev = dot(sub(p_end, p_start), c_ax) < 0.0;
+                if sub_rev {
+                    fracs[sid] = ts.iter().rev().map(|&t| 1.0 - t).collect();
+                } else {
+                    fracs[sid] = ts.clone();
+                }
+            }
+            continue;
+        }
+
+        // Accumulate symmetric 1D height-gradient density E[0..G] along this axis across all charts in the ring!
+        let mut energy = vec![0.0f64; G];
+        let mut h_range_max = 0.0f64;
+        for &(cid, axis, flip) in &ring_charts {
+            let Some((ref uv_map, n_ch)) = chart_uvs[cid] else { continue };
+            let mut h_min = f64::INFINITY;
+            let mut h_max = f64::NEG_INFINITY;
+            let mut hs = [[0.0f64; G + 1]; 9];
+            for (vi, row) in hs.iter_mut().enumerate() {
+                let perp = (vi as f64 + 0.5) / 9.0;
+                for (ui, cell) in row.iter_mut().enumerate() {
+                    let raw_t = ui as f64 / G as f64;
+                    let t = if flip { 1.0 - raw_t } else { raw_t };
+                    let uv = if axis == 0 { [t, perp] } else { [perp, t] };
+                    let h = dot(uv_map.lift(uv), n_ch);
+                    *cell = h;
+                    h_min = h_min.min(h);
+                    h_max = h_max.max(h);
+                }
+            }
+            h_range_max = h_range_max.max(h_max - h_min);
+            for row in &hs {
+                for ui in 0..G {
+                    energy[ui] += (row[ui + 1] - row[ui]).abs() / 9.0;
+                }
+            }
+        }
+        // Only activate adaptive spacing when faces genuinely have recessed steps (>= 1.5% of diag, e.g. > 25mm on 1m crate!)
+        if h_range_max < 0.015 * diag {
+            continue;
+        }
+        // Smooth energy lightly with 3-tap filter and symmetrize when already nearly symmetric
+        // (eliminates discrete voxel-grid quantization asymmetry on symmetric boxes/crates!)
+        let mut sm = vec![0.0f64; G];
+        for ui in 0..G {
+            let l = energy[ui.saturating_sub(1)];
+            let c = energy[ui];
+            let r = energy[(ui + 1).min(G - 1)];
+            sm[ui] = 0.25 * l + 0.5 * c + 0.25 * r;
+        }
+        let asym: f64 = (0..G / 2).map(|i| (sm[i] - sm[G - 1 - i]).abs()).sum();
+        let tot_sm: f64 = sm.iter().sum::<f64>().max(1e-12);
+        if asym / tot_sm < 0.35 {
+            for i in 0..G / 2 {
+                let avg = 0.5 * (sm[i] + sm[G - 1 - i]);
+                sm[i] = avg;
+                sm[G - 1 - i] = avg;
+            }
+        }
+        let mean_e = sm.iter().sum::<f64>() / G as f64;
+        if mean_e <= 1e-12 {
+            continue;
+        }
+        // Equidistribute `0.65 + 1.8 * (sm[ui] / mean_e).min(4.0)` across `[0, 1]`, keeping
+        // outer corner strips >= 0.19 so downstream quadric ring-collapse preserves the 8 sharp
+        // box corners across LOD0, LOD1, AND LOD2 (collapsing flat inner panel strips first!).
+        let mut cdf = vec![0.0; G + 1];
+        for ui in 0..G {
+            let w = 0.50 + 2.4 * (sm[ui] / mean_e).min(4.0);
+            cdf[ui + 1] = cdf[ui] + w;
+        }
+        let tot = cdf[G].max(1e-12);
+        let mut ts = Vec::with_capacity(n + 1);
+        ts.push(0.0);
+        for k in 1..n {
+            let target = tot * (k as f64 / n as f64);
+            let idx = cdf.partition_point(|&c| c < target).clamp(1, G);
+            let seg = (cdf[idx] - cdf[idx - 1]).max(1e-12);
+            let a = ((target - cdf[idx - 1]) / seg).clamp(0.0, 1.0);
+            let f = (((idx - 1) as f64 + a) / G as f64).clamp(0.10, 0.90);
+            ts.push(f);
+        }
+        ts.push(1.0);
+        // Protect outer corner strip width (`0.198` for n <= 5) so outer corner posts sit cleanly
+        // past the recess cliff and downstream quadric ring-collapse ALWAYS collapses inner strips first!
+        let min_outer = if n >= 4 { 0.198f64.min(1.00 / n as f64) } else { 0.25 };
+        if n >= 3 {
+            ts[1] = ts[1].max(min_outer);
+            ts[n - 1] = ts[n - 1].min(1.0 - min_outer);
+        }
+        for k in 1..n {
+            let lo_b = ts[k - 1] + 0.08;
+            let hi_b = 1.0 - 0.08 * (n - k) as f64;
+            ts[k] = ts[k].clamp(lo_b, hi_b.max(lo_b));
+        }
+
+        for &(sid, rev) in &ring {
+            if rev {
+                fracs[sid] = ts.iter().rev().map(|&t| 1.0 - t).collect();
+            } else {
+                fracs[sid] = ts.clone();
+            }
+        }
+    }
+
+    (fracs, is_axial)
+}
+
+/// Pre-sampled global boundary vertices for every subside of the patch layout (guarantees
+/// exact watertight stitching across adjacent charts).
+struct SubsideVertices {
+    /// Per subside `s`: `subside_n[s] + 1` global output vertex IDs from `s.vertices[0]` to `s.vertices.last()`.
+    verts: Vec<Vec<u32>>,
+    /// Per subside `s`: exact arc-length fraction in `[0, 1]` of each sampled vertex along `s.vertices`.
+    fracs: Vec<Vec<f64>>,
+}
+
+impl SubsideVertices {
+    fn build(
+        m: &TriMesh,
+        layout: &PatchLayout,
+        quant: &QuantResult,
+        cyl_axis: Option<(V3, V3)>,
+        positions: &mut Vec<V3>,
+        flags: &mut Vec<u8>,
+    ) -> Self {
+        let (fracs, is_axial) = compute_ring_adaptive_fracs(m, layout, quant, cyl_axis);
+        let mut corner_vid: HashMap<u32, u32> = HashMap::new();
+        let mut get_corner = |gv: u32, pos: &mut Vec<V3>, fl: &mut Vec<u8>| -> u32 {
+            *corner_vid.entry(gv).or_insert_with(|| {
+                let id = pos.len() as u32;
+                pos.push(m.positions[gv as usize]);
+                fl.push(2); // corner locked
+                id
+            })
+        };
+
+        let mut verts = Vec::with_capacity(layout.subsides.len());
+        for (sid, sub) in layout.subsides.iter().enumerate() {
+            let n = quant.subside_n[sid].max(1);
+            let ts = &fracs[sid];
+            let mut row = Vec::with_capacity(n + 1);
+            row.push(get_corner(sub.vertices[0], positions, flags));
+            for &t in ts.iter().take(n).skip(1) {
+                let p = if is_axial[sid] {
+                    if let Some((c_orig, c_ax)) = cyl_axis {
+                        sample_polyline_axial(m, &sub.vertices, t, c_orig, c_ax)
+                    } else {
+                        sample_polyline(m, &sub.vertices, t)
+                    }
+                } else {
+                    sample_polyline(m, &sub.vertices, t)
+                };
+                let id = positions.len() as u32;
+                positions.push(p);
+                // Lock feature & ridge edges (flag=1) so downstream cleanup::relax preserves hoops, rims, frames!
+                flags.push(if sub.is_feature { 1 } else { 0 });
+                row.push(id);
+            }
+            row.push(get_corner(*sub.vertices.last().unwrap(), positions, flags));
+            verts.push(row);
+        }
+
+        // On cylindrical disk-cap layouts, level interior circumferential curvature-ridge rings
+        // (rolling hoops) to their loop-mean axial coordinate so QEM triangle zig-zagging along the
+        // extracted ridge polyline never softens hoop flanks before refit & LOD ring-collapse.
+        if let Some((c_orig, c_ax)) = cyl_axis {
+            let mut seen_sub = vec![false; layout.subsides.len()];
+            for s0 in 0..layout.subsides.len() {
+                if seen_sub[s0] || is_axial[s0] {
+                    continue;
+                }
+                let touches_cap = (0..2).any(|k| {
+                    let cid = layout.subsides[s0].incident_charts[k];
+                    cid != usize::MAX && layout.charts[cid].is_disk_cap
+                });
+                if touches_cap {
+                    continue;
+                }
+                // Gather connected non-axial interior ridge subsides sharing corner endpoints
+                let mut loop_subs = vec![s0];
+                seen_sub[s0] = true;
+                let mut qi = 0;
+                while qi < loop_subs.len() {
+                    let s = loop_subs[qi];
+                    qi += 1;
+                    let a0 = verts[s][0];
+                    let b0 = *verts[s].last().unwrap();
+                    for (s1, row1) in verts.iter().enumerate() {
+                        if seen_sub[s1] || is_axial[s1] {
+                            continue;
+                        }
+                        let tcap = (0..2).any(|k| {
+                            let cid = layout.subsides[s1].incident_charts[k];
+                            cid != usize::MAX && layout.charts[cid].is_disk_cap
+                        });
+                        if tcap {
+                            continue;
+                        }
+                        let a1 = row1[0];
+                        let b1 = *row1.last().unwrap();
+                        if a1 == a0 || a1 == b0 || b1 == a0 || b1 == b0 {
+                            seen_sub[s1] = true;
+                            loop_subs.push(s1);
+                        }
+                    }
+                }
+                let mut ring_vids: Vec<u32> = Vec::new();
+                for &s in &loop_subs {
+                    for &vid in &verts[s] {
+                        if !ring_vids.contains(&vid) {
+                            ring_vids.push(vid);
+                        }
+                    }
+                }
+                if ring_vids.len() >= 8 {
+                    let z_mean = ring_vids
+                        .iter()
+                        .map(|&vid| dot(sub(positions[vid as usize], c_orig), c_ax))
+                        .sum::<f64>()
+                        / ring_vids.len() as f64;
+                    for &vid in &ring_vids {
+                        let p = positions[vid as usize];
+                        let z = dot(sub(p, c_orig), c_ax);
+                        positions[vid as usize] = add(p, scale(c_ax, z_mean - z));
+                    }
+                }
+            }
+        }
+        Self { verts, fracs }
+    }
+
+    /// Ordered boundary arc-length fractions in `[0, 1]` along side `side_idx` (length `side_n + 1`).
+    fn side_output_fracs(&self, chart: &Chart, side_idx: usize, quant: &QuantResult) -> Vec<f64> {
+        let side = &chart.sides[side_idx];
+        let side_n: usize = side.subsides.iter().map(|&s| quant.subside_n[s]).sum();
+        let mut acc = 0usize;
+        let mut out = Vec::with_capacity(side_n + 1);
+        for (j, &sid) in side.subsides.iter().enumerate() {
+            let sn = quant.subside_n[sid];
+            let t0 = acc as f64 / side_n.max(1) as f64;
+            let t1 = (acc + sn) as f64 / side_n.max(1) as f64;
+            let sf = &self.fracs[sid];
+            if side.reversed[j] {
+                for (k, &f) in sf.iter().rev().enumerate() {
+                    if j > 0 && k == 0 {
+                        continue;
+                    }
+                    out.push(t0 + (t1 - t0) * (1.0 - f));
+                }
+            } else {
+                for (k, &f) in sf.iter().enumerate() {
+                    if j > 0 && k == 0 {
+                        continue;
+                    }
+                    out.push(t0 + (t1 - t0) * f);
+                }
+            }
+            acc += sn;
+        }
+        out
+    }
+
+    /// Ordered boundary output vertex IDs along side `side_idx` of `chart` (length `side_n + 1`).
+    fn side_output_verts(&self, chart: &Chart, side_idx: usize) -> Vec<u32> {
+        let side = &chart.sides[side_idx];
+        let mut out = Vec::new();
+        for (j, &sid) in side.subsides.iter().enumerate() {
+            let rev = side.reversed[j];
+            let sv = &self.verts[sid];
+            let iter: Box<dyn Iterator<Item = u32>> = if rev {
+                Box::new(sv.iter().rev().copied())
+            } else {
+                Box::new(sv.iter().copied())
+            };
+            for (k, vid) in iter.enumerate() {
+                if j > 0 && k == 0 {
+                    continue; // shared intermediate subside corner
+                }
+                out.push(vid);
+            }
+        }
+        out
+    }
+
+    /// Assign boundary UV coordinates for every mesh vertex along each side of `chart` between the
+    /// given 2D polygon corner coordinates `corner_uvs` (arc-length proportional per subside!).
+    fn assign_polygon_bnd_uv(
+        m: &TriMesh,
+        layout: &PatchLayout,
+        quant: &QuantResult,
+        chart: &Chart,
+        corner_uvs: &[[f64; 2]],
+    ) -> HashMap<u32, [f64; 2]> {
+        let k = chart.sides.len();
+        let mut bnd_uv = HashMap::new();
+        for s_idx in 0..k {
+            let side = &chart.sides[s_idx];
+            let uv0 = corner_uvs[s_idx];
+            let uv1 = corner_uvs[(s_idx + 1) % k];
+            let side_n: usize = side.subsides.iter().map(|&s| quant.subside_n[s]).sum();
+            let mut acc_n = 0usize;
+            for (j, &sid) in side.subsides.iter().enumerate() {
+                let sub = &layout.subsides[sid];
+                let sn = quant.subside_n[sid];
+                let t_start = acc_n as f64 / side_n.max(1) as f64;
+                let t_end = (acc_n + sn) as f64 / side_n.max(1) as f64;
+                let rev = side.reversed[j];
+                let vs: Vec<u32> = if rev {
+                    sub.vertices.iter().rev().copied().collect()
+                } else {
+                    sub.vertices.clone()
+                };
+                let mut cum = vec![0.0; vs.len()];
+                for i in 1..vs.len() {
+                    cum[i] = cum[i - 1] + dist(m.positions[vs[i - 1] as usize], m.positions[vs[i] as usize]);
+                }
+                let tot = cum.last().copied().unwrap_or(1.0).max(1e-12);
+                for (i, &gv) in vs.iter().enumerate() {
+                    let frac = cum[i] / tot;
+                    let t = t_start + (t_end - t_start) * frac;
+                    bnd_uv.insert(gv, [uv0[0] + (uv1[0] - uv0[0]) * t, uv0[1] + (uv1[1] - uv0[1]) * t]);
+                }
+                acc_n += sn;
+            }
+        }
+        bnd_uv
+    }
+
+    /// Assign boundary UV coordinates on the unit circle for a 4-sided circular disk cap!
+    fn assign_disk_bnd_uv(
+        m: &TriMesh,
+        layout: &PatchLayout,
+        quant: &QuantResult,
+        chart: &Chart,
+    ) -> HashMap<u32, [f64; 2]> {
+        let mut bnd_uv = HashMap::new();
+        // Angles for the 4 quadrants: [-3pi/4, -pi/4], [-pi/4, +pi/4], [+pi/4, +3pi/4], [+3pi/4, +5pi/4]
+        let base_angles = [-3.0 * FRAC_PI_4, -FRAC_PI_4, FRAC_PI_4, 3.0 * FRAC_PI_4];
+        for s_idx in 0..4 {
+            let side = &chart.sides[s_idx];
+            let a0 = base_angles[s_idx];
+            let side_n: usize = side.subsides.iter().map(|&s| quant.subside_n[s]).sum();
+            let mut acc_n = 0usize;
+            for (j, &sid) in side.subsides.iter().enumerate() {
+                let sub = &layout.subsides[sid];
+                let sn = quant.subside_n[sid];
+                let t_start = acc_n as f64 / side_n.max(1) as f64;
+                let t_end = (acc_n + sn) as f64 / side_n.max(1) as f64;
+                let vs: Vec<u32> = if side.reversed[j] {
+                    sub.vertices.iter().rev().copied().collect()
+                } else {
+                    sub.vertices.clone()
+                };
+                let mut cum = vec![0.0; vs.len()];
+                for i in 1..vs.len() {
+                    cum[i] = cum[i - 1] + dist(m.positions[vs[i - 1] as usize], m.positions[vs[i] as usize]);
+                }
+                let tot = cum.last().copied().unwrap_or(1.0).max(1e-12);
+                for (i, &gv) in vs.iter().enumerate() {
+                    let frac = cum[i] / tot;
+                    let t = t_start + (t_end - t_start) * frac;
+                    let ang = a0 + FRAC_PI_2 * t;
+                    bnd_uv.insert(gv, [ang.cos(), ang.sin()]);
+                }
+                acc_n += sn;
+            }
+        }
+        bnd_uv
+    }
+}
+
+/// Extract a regular `W x H` all-quad grid from a 4-sided chart with `N0 == N2 = W` and `N1 == N3 = H`,
+/// aligning interior lattice coordinates to the adaptive boundary fractions of opposite sides!
+#[allow(clippy::too_many_arguments)]
+fn extract_regular_grid(
+    uv_map: &ChartUvMap,
+    sides_v: &[Vec<u32>; 4],
+    side_f: &[Vec<f64>; 4],
+    w: usize,
+    h: usize,
+    positions: &mut Vec<V3>,
+    flags: &mut Vec<u8>,
+    faces: &mut Vec<Vec<u32>>,
+) {
+    let mut grid = vec![vec![0u32; w + 1]; h + 1];
+    // Boundary vertices (shared with adjacent charts!):
+    // Side 0: bottom (0..=w, 0)
+    for i in 0..=w {
+        grid[0][i] = sides_v[0][i];
+    }
+    // Side 1: right (w, 0..=h)
+    for j in 0..=h {
+        grid[j][w] = sides_v[1][j];
+    }
+    // Side 2: top (w..=0, h) -> reversed along i!
+    for i in 0..=w {
+        grid[h][w - i] = sides_v[2][i];
+    }
+    // Side 3: left (0, h..=0) -> reversed along j!
+    for j in 0..=h {
+        grid[h - j][0] = sides_v[3][j];
+    }
+    // Interior Coons-bilinear UV lattice coordinates (exact integer grid when boundary fractions are uniform)
+    for j in 1..h {
+        let vf_l = 1.0 - side_f[3][h - j];
+        let vf_r = side_f[1][j];
+        for i in 1..w {
+            let uf_b = side_f[0][i];
+            let uf_t = 1.0 - side_f[2][w - i];
+            let vf = (1.0 - uf_b) * vf_l + uf_b * vf_r;
+            let uf = (1.0 - vf) * uf_b + vf * uf_t;
+            let p = uv_map.lift([uf * w as f64, vf * h as f64]);
+            let id = positions.len() as u32;
+            positions.push(p);
+            flags.push(0);
+            grid[j][i] = id;
+        }
+    }
+    for j in 0..h {
+        for i in 0..w {
+            faces.push(vec![grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]);
+        }
+    }
+}
+
+/// Extract a circular disk cap using the **1-ring + `W x H` inner grid** pattern!
+/// Outer boundary sits on the unit circle (matching `sides_v`), inner `W x H` grid sits on the
+/// elliptical disk of radius `r_in = chart.cap_ring_ratio` (so barrel chime lips + recessed lids
+/// get clean valence-4 rims and 4 valence-3 inner poles, and every grid line forms a closed
+/// longitudinal ring with the cylinder wall!).
+#[allow(clippy::too_many_arguments)]
+fn extract_disk_cap_ring_grid(
+    uv_map: &ChartUvMap,
+    sides_v: &[Vec<u32>; 4],
+    w: usize,
+    h: usize,
+    r_in: f64,
+    positions: &mut Vec<V3>,
+    flags: &mut Vec<u8>,
+    faces: &mut Vec<Vec<u32>>,
+) {
+    // Inner W x H grid vertices via elliptical square-to-disk mapping
+    let mut inner = vec![vec![0u32; w + 1]; h + 1];
+    for (j, row) in inner.iter_mut().enumerate().take(h + 1) {
+        let t = 2.0 * (j as f64 / h as f64) - 1.0;
+        for (i, cell) in row.iter_mut().enumerate().take(w + 1) {
+            let s = 2.0 * (i as f64 / w as f64) - 1.0;
+            let u = r_in * s * (1.0 - 0.5 * t * t).max(0.0).sqrt();
+            let v = r_in * t * (1.0 - 0.5 * s * s).max(0.0).sqrt();
+            let p = uv_map.lift([u, v]);
+            let id = positions.len() as u32;
+            positions.push(p);
+            // Lock inner chime-recess ring (boundary of inner grid) lightly? Keep 0 or 1 so refit can adjust,
+            // while flag=1 keeps cleanup::relax from smearing the chime recess step!
+            let on_ring = i == 0 || i == w || j == 0 || j == h;
+            flags.push(if on_ring { 1 } else { 0 });
+            *cell = id;
+        }
+    }
+
+    // Inner W x H quads
+    for j in 0..h {
+        for i in 0..w {
+            faces.push(vec![inner[j][i], inner[j][i + 1], inner[j + 1][i + 1], inner[j + 1][i]]);
+        }
+    }
+
+    // Outer radial ring connecting the 4 boundary sides to the 4 edges of the inner W x H grid:
+    // Side 0 (bottom, i = 0..w): outer sides_v[0][i] -> sides_v[0][i+1], inner inner[0][i] -> inner[0][i+1]
+    for i in 0..w {
+        faces.push(vec![sides_v[0][i], sides_v[0][i + 1], inner[0][i + 1], inner[0][i]]);
+    }
+    // Side 1 (right, j = 0..h): outer sides_v[1][j] -> sides_v[1][j+1], inner inner[j][w] -> inner[j+1][w]
+    for j in 0..h {
+        faces.push(vec![sides_v[1][j], sides_v[1][j + 1], inner[j + 1][w], inner[j][w]]);
+    }
+    // Side 2 (top, k = 0..w, going right-to-left): outer sides_v[2][k] -> sides_v[2][k+1], inner inner[h][w-k] -> inner[h][w-k-1]
+    for k in 0..w {
+        faces.push(vec![sides_v[2][k], sides_v[2][k + 1], inner[h][w - k - 1], inner[h][w - k]]);
+    }
+    // Side 3 (left, k = 0..h, going top-to-bottom): outer sides_v[3][k] -> sides_v[3][k+1], inner inner[h-k][0] -> inner[h-k-1][0]
+    for k in 0..h {
+        faces.push(vec![sides_v[3][k], sides_v[3][k + 1], inner[h - k - 1][0], inner[h - k][0]]);
+    }
+}
+
+/// Fill a general convex polygon (3-, 4-, 5-, or 6-sided with even perimeter sum >= 4) using
+/// QuadWild-style midpoint/singularity subdivision into all-quads!
+/// For any even-perimeter boundary loop `[b_0, b_1, ..., b_{2m-1}]`, placing 1 central ring
+/// (or a central valence-m pole when m in 3..=6, or recursive chord-halving) produces 100% quads!
+fn extract_general_polygon_quads(
+    uv_map: &ChartUvMap,
+    bnd_verts: &[u32],
+    bnd_uvs: &[[f64; 2]],
+    positions: &mut Vec<V3>,
+    flags: &mut Vec<u8>,
+    faces: &mut Vec<Vec<u32>>,
+) {
+    let m = bnd_verts.len();
+    if m < 4 {
+        if m == 3 {
+            faces.push(vec![bnd_verts[0], bnd_verts[1], bnd_verts[2]]);
+        }
+        return;
+    }
+    if m == 4 {
+        faces.push(vec![bnd_verts[0], bnd_verts[1], bnd_verts[2], bnd_verts[3]]);
+        return;
+    }
+    // Even perimeter >= 6: standard radial mid-edge pole pattern (exact for 3/4/5/6-sided patches!):
+    // Create center vertex `c` at UV centroid + `m/2` spoke midpoints (or direct spokes from `c` to every
+    // EVEN boundary vertex b_{2k}), producing `m/2` clean quads `[c, b_{2k}, b_{2k+1}, b_{2k+2}]`!
+    // If m > 12 (high valence pole), peel 1 radial ring inward first, reducing smoothly toward center.
+    let cur_v = bnd_verts.to_vec();
+    let cur_uv = bnd_uvs.to_vec();
+
+    // If perimeter is large and even, split the polygon across a chord connecting vertex 0 to vertex n/2
+    // so both halves have even perimeter and smaller size.
+    if cur_v.len() > 10 && (cur_v.len() & 1) == 0 {
+        let cen = [
+            cur_uv.iter().map(|p| p[0]).sum::<f64>() / cur_uv.len() as f64,
+            cur_uv.iter().map(|p| p[1]).sum::<f64>() / cur_uv.len() as f64,
+        ];
+        let n = cur_v.len();
+        // Split the polygon across a chord connecting vertex 0 to vertex n/2
+        // with `r` intermediate vertices chosen so BOTH halves have EVEN perimeter and smaller size!
+        let half = n / 2;
+        // Chord length = 1 if half is odd (so half + 1 is even!), else 2 if half is even (so half + 2 is even!).
+        let chord_segs = if (half & 1) == 1 { 1 } else { 2 };
+        let mut chord_v = Vec::with_capacity(chord_segs + 1);
+        let mut chord_uv = Vec::with_capacity(chord_segs + 1);
+        chord_v.push(cur_v[0]);
+        chord_uv.push(cur_uv[0]);
+        for s in 1..chord_segs {
+            let t = s as f64 / chord_segs as f64;
+            let u = cur_uv[0][0] + (cur_uv[half][0] - cur_uv[0][0]) * t;
+            let v = cur_uv[0][1] + (cur_uv[half][1] - cur_uv[0][1]) * t;
+            // Bias slightly toward centroid to stay strictly interior
+            let q = [0.8 * u + 0.2 * cen[0], 0.8 * v + 0.2 * cen[1]];
+            let id = positions.len() as u32;
+            positions.push(uv_map.lift(q));
+            flags.push(0);
+            chord_v.push(id);
+            chord_uv.push(q);
+        }
+        chord_v.push(cur_v[half]);
+        chord_uv.push(cur_uv[half]);
+
+        // Left half: cur[0..=half] + chord reversed (half-1 .. 1)
+        let mut lv = cur_v[0..=half].to_vec();
+        let mut luv = cur_uv[0..=half].to_vec();
+        for s in (1..chord_segs).rev() {
+            lv.push(chord_v[s]);
+            luv.push(chord_uv[s]);
+        }
+        // Right half: cur[half..n] + chord (0 .. chord_segs)
+        let mut rv = cur_v[half..n].to_vec();
+        let mut ruv = cur_uv[half..n].to_vec();
+        for s in 0..chord_segs {
+            rv.push(chord_v[s]);
+            ruv.push(chord_uv[s]);
+        }
+        extract_general_polygon_quads(uv_map, &lv, &luv, positions, flags, faces);
+        extract_general_polygon_quads(uv_map, &rv, &ruv, positions, flags, faces);
+        return;
+    }
+
+    let n = cur_v.len();
+    if (n & 1) == 0 && n >= 6 {
+        let cen = [
+            cur_uv.iter().map(|p| p[0]).sum::<f64>() / n as f64,
+            cur_uv.iter().map(|p| p[1]).sum::<f64>() / n as f64,
+        ];
+        let cid = positions.len() as u32;
+        positions.push(uv_map.lift(cen));
+        flags.push(0);
+        for k in (0..n).step_by(2) {
+            let a = cur_v[k];
+            let b = cur_v[(k + 1) % n];
+            let c = cur_v[(k + 2) % n];
+            faces.push(vec![cid, a, b, c]);
+        }
+    } else {
+        // Odd fallback (should never trigger after valid Bi-MDF): fan triangles
+        for k in 1..n - 1 {
+            faces.push(vec![cur_v[0], cur_v[k], cur_v[k + 1]]);
+        }
+    }
+}
+
+/// Extract a watertight, manifold, all-quad `PolyMesh` from a quantised `PatchLayout`.
+pub fn extract_quad_mesh(
+    m: &TriMesh,
+    layout: &PatchLayout,
+    quant: &QuantResult,
+) -> (PolyMesh, Vec<u8>) {
+    let mut positions: Vec<V3> = Vec::new();
+    let mut flags: Vec<u8> = Vec::new();
+    let mut faces: Vec<Vec<u32>> = Vec::new();
+
+    let cyl_axis = compute_cyl_axis(m, layout);
+    let sub_verts = SubsideVertices::build(m, layout, quant, cyl_axis, &mut positions, &mut flags);
+
+    for chart in &layout.charts {
+        let k_sides = chart.sides.len();
+        let side_out: Vec<Vec<u32>> = (0..k_sides).map(|s| sub_verts.side_output_verts(chart, s)).collect();
+        let side_n: Vec<usize> = side_out.iter().map(|v| v.len().saturating_sub(1)).collect();
+
+        if k_sides == 4 && side_n[0] == side_n[2] && side_n[1] == side_n[3] {
+            let (w, h) = (side_n[0], side_n[1]);
+            let sides_arr = [
+                side_out[0].clone(),
+                side_out[1].clone(),
+                side_out[2].clone(),
+                side_out[3].clone(),
+            ];
+            if chart.is_disk_cap {
+                let bnd_uv = SubsideVertices::assign_disk_bnd_uv(m, layout, quant, chart);
+                let uv_map = parameterize_chart(m, chart, &bnd_uv);
+                extract_disk_cap_ring_grid(
+                    &uv_map,
+                    &sides_arr,
+                    w,
+                    h,
+                    chart.cap_ring_ratio,
+                    &mut positions,
+                    &mut flags,
+                    &mut faces,
+                );
+            } else {
+                let side_f = [
+                    sub_verts.side_output_fracs(chart, 0, quant),
+                    sub_verts.side_output_fracs(chart, 1, quant),
+                    sub_verts.side_output_fracs(chart, 2, quant),
+                    sub_verts.side_output_fracs(chart, 3, quant),
+                ];
+                let uv_map = if let Some((c_orig, c_ax)) = cyl_axis {
+                    parameterize_cyl_wall_chart(m, chart, c_orig, c_ax, w as f64, h as f64).unwrap_or_else(|| {
+                        let corners_uv = [[0.0, 0.0], [w as f64, 0.0], [w as f64, h as f64], [0.0, h as f64]];
+                        let bnd_uv = SubsideVertices::assign_polygon_bnd_uv(m, layout, quant, chart, &corners_uv);
+                        parameterize_chart(m, chart, &bnd_uv)
+                    })
+                } else {
+                    let corners_uv = [[0.0, 0.0], [w as f64, 0.0], [w as f64, h as f64], [0.0, h as f64]];
+                    let bnd_uv = SubsideVertices::assign_polygon_bnd_uv(m, layout, quant, chart, &corners_uv);
+                    parameterize_chart(m, chart, &bnd_uv)
+                };
+                extract_regular_grid(&uv_map, &sides_arr, &side_f, w, h, &mut positions, &mut flags, &mut faces);
+            }
+        } else {
+            // General v-sided or non-matching-opposite-count chart (3, 4, 5, 6 sides, even perimeter sum)
+            let corners_uv: Vec<[f64; 2]> = (0..k_sides)
+                .map(|i| {
+                    let ang = 2.0 * PI * (i as f64 / k_sides as f64);
+                    [ang.cos(), ang.sin()]
+                })
+                .collect();
+            let bnd_uv = SubsideVertices::assign_polygon_bnd_uv(m, layout, quant, chart, &corners_uv);
+            let uv_map = parameterize_chart(m, chart, &bnd_uv);
+
+            // Build ordered perimeter vertex IDs and exact UV coordinates on the regular k-gon
+            let mut perim_v = Vec::new();
+            let mut perim_uv = Vec::new();
+            for s in 0..k_sides {
+                let n_s = side_n[s].max(1);
+                let u0 = corners_uv[s];
+                let u1 = corners_uv[(s + 1) % k_sides];
+                for (j, &vid) in side_out[s].iter().enumerate().take(n_s) {
+                    let t = j as f64 / n_s as f64;
+                    perim_v.push(vid);
+                    perim_uv.push([u0[0] + (u1[0] - u0[0]) * t, u0[1] + (u1[1] - u0[1]) * t]);
+                }
+            }
+            extract_general_polygon_quads(&uv_map, &perim_v, &perim_uv, &mut positions, &mut flags, &mut faces);
+        }
+    }
+
+    // Verify per-face orientation against underlying surface mesh isn't inverted globally
+    let pm = PolyMesh { positions, faces };
+    // Ensure flags length matches positions
+    flags.resize(pm.positions.len(), 0);
+    let _ = ekey;
+    (pm, flags)
+}

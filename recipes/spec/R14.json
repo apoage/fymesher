@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "id": "spec-r14-nanite-hero-prop-150k",
+  "doc": "[R14] Nanite hero prop (clean -> QEM 100k-200k before bake): clean.t210(passes=2, seal=false) -> decimate.qem(crease_deg=30, crease_weight=100). Missing: UV unwrap + normal bake, Nanite export.",
+  "budget": {
+    "tris": 150000
+  },
+  "load": {
+    "weld": {
+      "mode": "raw"
+    }
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "clean",
+      "module": "clean.t210",
+      "params": {
+        "passes": 2,
+        "seal": false
+      }
+    },
+    {
+      "do": "run",
+      "id": "decimate",
+      "module": "decimate.qem",
+      "params": {
+        "target_faces": "$budget.tris",
+        "crease_deg": 30.0,
+        "crease_weight": 100.0
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb"
+    }
+  ]
+}

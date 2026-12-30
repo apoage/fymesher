@@ -1,0 +1,50 @@
+{
+  "recipe": 1,
+  "id": "found-15-multi-part-hidden-dihedral-tri",
+  "doc": "FYM-M1 search-found recipe (multi-part-hidden; won 1 cell(s): flight_helmet_1pct)",
+  "budget": {
+    "tris": 2000,
+    "tolerance": 1.05
+  },
+  "load": {
+    "weld": {
+      "mode": "tol",
+      "tol": 0.0001
+    },
+    "provenance": "unknown"
+  },
+  "steps": [
+    {
+      "do": "run",
+      "id": "s0",
+      "module": "features.dihedral",
+      "params": {
+        "angle_deg": 179.0
+      }
+    },
+    {
+      "do": "run",
+      "id": "s1",
+      "module": "remesh.tri",
+      "params": {
+        "guarded": true,
+        "iterations": 6,
+        "max_normal_turn_deg": 90.0,
+        "min_angle_deg": 3.0,
+        "qem_trim": true,
+        "repair_input": true,
+        "smoothing": 0.25,
+        "target_faces": "$budget.tris"
+      },
+      "inputs": {
+        "features": "s0"
+      }
+    },
+    {
+      "do": "save",
+      "id": "out",
+      "path": "out.glb",
+      "what": "surface"
+    }
+  ]
+}

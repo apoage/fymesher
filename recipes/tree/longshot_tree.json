@@ -1,0 +1,1097 @@
+{
+  "schema": "fymesher.recipe_tree/1",
+  "lane": "FYM-R4b",
+  "root": "root_source_type",
+  "source_doc": "urn:fymesher:design:long_shot_recipes",
+  "manifest": "scripts/longshot/manifest_v01.json",
+  "results_csv": "out/FYM-R4b_v01/results.csv",
+  "nodes": [
+    {
+      "id": "root_source_type",
+      "question": "source_type (scan | sculpt | CAD | kitbash-multipart | thin-sheet | authored-low-poly)",
+      "branches": [
+        { "when": "source_type == 'kitbash-multipart'", "node": "kb_class" },
+        { "when": "source_type == 'scan'", "node": "scan_class" },
+        { "when": "source_type == 'sculpt'", "node": "sculpt_class" },
+        { "when": "source_type == 'CAD'", "node": "cad_class" },
+        { "when": "source_type == 'thin-sheet'", "node": "thin_class" },
+        { "when": "source_type == 'authored-low-poly'", "node": "authored_class" }
+      ]
+    },
+    {
+      "id": "kb_class",
+      "question": "asset_class and deformation (static building/architecture | static multi-part prop/kitbash)",
+      "branches": [
+        { "when": "asset_class == 'building-architecture' and static", "node": "kb_bldg_props" },
+        { "when": "asset_class == 'multi-part-prop' and static", "node": "kb_prop_props" }
+      ]
+    },
+    {
+      "id": "kb_bldg_props",
+      "question": "measurable_properties: boundary_edge_share >= 0.05 and components >= 20",
+      "branches": [
+        { "when": "boundary_edge_share >= 0.05 and components >= 20", "node": "kb_bldg_budget" },
+        { "when": "boundary_edge_share < 0.05", "node": "kb_prop_budget" }
+      ]
+    },
+    {
+      "id": "kb_bldg_budget",
+      "question": "budget_band (LOD0 >=15% | LOD1 3-15% | LOD2-far <=2% or <=1000 tris)",
+      "branches": [
+        { "when": "ratio >= 0.15 (LOD0)", "node": "leaf_kb_bldg_lod0" },
+        { "when": "0.02 < ratio < 0.15 (LOD1)", "node": "leaf_kb_bldg_lod1" },
+        { "when": "ratio <= 0.02 or target_tris <= 1000 (LOD2-far)", "node": "leaf_kb_bldg_lod2" }
+      ]
+    },
+    {
+      "id": "kb_prop_props",
+      "question": "measurable_properties: hidden_area_share >= 0.10 or components >= 20 or genus >= 10",
+      "branches": [
+        { "when": "hidden_area_share >= 0.10 or components >= 20 or genus >= 10", "node": "kb_prop_budget" },
+        { "when": "hidden_area_share < 0.10 and components < 20 and genus < 10", "node": "authored_prop_budget" }
+      ]
+    },
+    {
+      "id": "kb_prop_budget",
+      "question": "budget_band (LOD0 >=15% | LOD1 3-15% | LOD2-far <=2% or <=1000 tris | multi-LOD watertight ladder)",
+      "branches": [
+        { "when": "ratio >= 0.15 (LOD0)", "node": "leaf_kb_prop_lod0" },
+        { "when": "0.02 < ratio < 0.15 (LOD1)", "node": "leaf_kb_prop_lod1" },
+        { "when": "ratio <= 0.02 or target_tris <= 1000 (LOD2-far)", "node": "leaf_kb_prop_lod2" },
+        { "when": "require_watertight_all_lods", "node": "leaf_kb_prop_ladder" }
+      ]
+    },
+    {
+      "id": "scan_class",
+      "question": "asset_class and deformation (static photogrammetry rock/trunk/bust/environment)",
+      "branches": [
+        { "when": "asset_class == 'photogrammetry-scan' and static", "node": "scan_props" }
+      ]
+    },
+    {
+      "id": "scan_props",
+      "question": "measurable_properties: tris >= 50000 and crease_dihedral_35_share < 0.15",
+      "branches": [
+        { "when": "streaming_clusters_required", "node": "leaf_scan_cluster" },
+        { "when": "quad_retopo_handoff", "node": "leaf_scan_quad" },
+        { "when": "static_lod_chain", "node": "scan_budget" }
+      ]
+    },
+    {
+      "id": "scan_budget",
+      "question": "budget_band (LOD0 >=15% | LOD1-LOD2 <=10% | arbiter-selected)",
+      "branches": [
+        { "when": "ratio >= 0.15 (LOD0)", "node": "leaf_scan_lod0" },
+        { "when": "ratio < 0.15 (LOD1-LOD2)", "node": "leaf_scan_lod12" },
+        { "when": "select_lod_by_visual_threshold", "node": "leaf_arbiter" }
+      ]
+    },
+    {
+      "id": "sculpt_class",
+      "question": "asset_class and deformation (static organic/bust/AI-double-shell | deforming character)",
+      "branches": [
+        { "when": "asset_class == 'organic-sculpt' and static", "node": "sculpt_props" },
+        { "when": "deforming", "node": "leaf_sculpt_deforming" }
+      ]
+    },
+    {
+      "id": "sculpt_props",
+      "question": "measurable_properties: hidden_area_share >= 0.10 (double-shell) vs single-shell (mirror_asym_rel < 0.001)",
+      "branches": [
+        { "when": "hidden_area_share >= 0.10", "node": "leaf_sculpt_doubleshell" },
+        { "when": "hidden_area_share < 0.10 and mirror_asym_rel < 0.001", "node": "leaf_sculpt_symmetric" },
+        { "when": "hidden_area_share < 0.10 and mirror_asym_rel >= 0.001", "node": "leaf_sculpt_general" }
+      ]
+    },
+    {
+      "id": "cad_class",
+      "question": "asset_class and deformation (static machined/planar CAD | cylindrical mechanical part)",
+      "branches": [
+        { "when": "asset_class == 'cad-machined' and static", "node": "cad_props" }
+      ]
+    },
+    {
+      "id": "cad_props",
+      "question": "measurable_properties: quad_lod0_required | genus >= 10 (high-genus far LOD) | planar/sharp closed manifold",
+      "branches": [
+        { "when": "quad_lod0_required", "node": "leaf_cad_quad" },
+        { "when": "genus >= 10 and ratio <= 0.02", "node": "leaf_kb_prop_lod2" },
+        { "when": "closed_manifold and crease_dihedral_35_share >= 0.02", "node": "cad_budget" }
+      ]
+    },
+    {
+      "id": "cad_budget",
+      "question": "budget_band (LOD0 >=15% | LOD1-LOD2 <=10%)",
+      "branches": [
+        { "when": "ratio >= 0.15 (LOD0)", "node": "leaf_cad_lod0" },
+        { "when": "ratio < 0.15 (LOD1-LOD2)", "node": "leaf_cad_lod12" }
+      ]
+    },
+    {
+      "id": "thin_class",
+      "question": "asset_class and deformation (static foliage/thin-sheet/fences)",
+      "branches": [
+        { "when": "asset_class == 'thin-sheet-foliage' and static", "node": "thin_props" }
+      ]
+    },
+    {
+      "id": "thin_props",
+      "question": "measurable_properties: boundary_edge_share >= 0.04 and hidden_area_share < 0.01 (open single-sided sheet)",
+      "branches": [
+        { "when": "boundary_edge_share >= 0.04", "node": "thin_budget" }
+      ]
+    },
+    {
+      "id": "thin_budget",
+      "question": "budget_band (LOD0-LOD1 >=3% | LOD2-far <=2% / impostor)",
+      "branches": [
+        { "when": "ratio >= 0.03 (LOD0-LOD1)", "node": "leaf_thin_lod01" },
+        { "when": "ratio < 0.03 (LOD2-far / impostor)", "node": "leaf_thin_far" }
+      ]
+    },
+    {
+      "id": "authored_class",
+      "question": "asset_class and deformation (static authored prop/round object | geomorph LOD chain | offline arbiter)",
+      "branches": [
+        { "when": "geomorph_nested_lods_required", "node": "leaf_authored_geomorph" },
+        { "when": "offline_hero_arbiter", "node": "leaf_arbiter" },
+        { "when": "static_prop", "node": "authored_prop_budget" }
+      ]
+    },
+    {
+      "id": "authored_prop_budget",
+      "question": "budget_band (LOD0-LOD2 any ratio)",
+      "branches": [
+        { "when": "ratio >= 0.01", "node": "leaf_authored_general" }
+      ]
+    },
+    {
+      "id": "leaf_kb_bldg_lod0",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [9874],
+            "metrics_vs_baseline": "mean_vis 0.27x QEM & 0.21x Blender (0.000008 vs 0.000031/0.000040; 0.11x cw0 ablation!), sil 0.985",
+            "sheet_path": "out/FYM-R4b_v01/04_ph_portable_generator_b0_l07_sil_creases.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l15_prob_quadrics",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [9874],
+            "metrics_vs_baseline": "mean_vis 0.67x QEM & 0.52x Blender (0.000021); sil_iou_min 0.985 vs BL 0.876",
+            "sheet_path": "out/FYM-R4b_v01/07_ph_dead_tree_trunk_b1_l07_vs_l15.jpg"
+          },
+          "source_card_id": "L15",
+          "source_url": "https://graphics.rwth-aachen.de/publication/03308"
+        },
+        {
+          "recipe_id": "l06_image_weights",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [9874],
+            "metrics_vs_baseline": "mean_vis 0.77x min(QEM,BL), sil_iou_min 0.987",
+            "sheet_path": null
+          },
+          "source_card_id": "L06",
+          "source_url": "https://faculty.cc.gatech.edu/~turk/my_papers/image_simp_tog2000.pdf"
+        },
+        {
+          "recipe_id": "l18_cavity_ao",
+          "file": "recipes/longshot/l18_cavity_accessibility.json",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [9874],
+            "metrics_vs_baseline": "mean_vis 0.87x min(QEM,BL), sil_iou_min 0.988, pure router recipe",
+            "sheet_path": "out/FYM-R4b_v01/06_arena_trellis_sweatshirt_b0_l18_cavity_ao.jpg"
+          },
+          "source_card_id": "L18",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L18"
+        },
+        {
+          "recipe_id": "l24_delete_hidden",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [9874],
+            "metrics_vs_baseline": "mean_vis 0.70x min(QEM,BL) but silhouette drops 0.986 -> 0.761 from opened holes",
+            "sheet_path": null
+          },
+          "source_card_id": "L24",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L24"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_bldg_lod1",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l04_offset_flow",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [1975],
+            "metrics_vs_baseline": "exact 1974t WT (QEM/BL stall at 4831t/2597t); mean_vis 0.00163 (0.57x QEM, 0.27x BL), sil 0.569 vs 0.469/0.352, ndev 34.5d",
+            "sheet_path": "out/FYM-R4b_v01/02_crane_sdcc_building_b1_l04_offset_flow.jpg"
+          },
+          "source_card_id": "L04",
+          "source_url": "https://robust-low-poly-meshing.github.io/"
+        },
+        {
+          "recipe_id": "l03_visual_hull",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [1975],
+            "metrics_vs_baseline": "exact 1974t WT, mean_vis 0.00585 (beats BL 0.00599 but 3.6x worse than L04; 0/20 wins vs both overall)",
+            "sheet_path": null
+          },
+          "source_card_id": "L03",
+          "source_url": "https://lowpoly-modeling.github.io"
+        },
+        {
+          "recipe_id": "l10_vsa_proxies",
+          "file": "scripts/longshot/family_c_proxies.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [1975],
+            "metrics_vs_baseline": "stalls at 4297t on open building, mean_vis 0.00496 (1.74x QEM); needs watertight wrap first",
+            "sheet_path": null
+          },
+          "source_card_id": "L10",
+          "source_url": "https://doc.cgal.org/latest/Surface_mesh_approximation"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_bldg_lod2",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l04_offset_flow",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [395],
+            "metrics_vs_baseline": "exact 394t WT (QEM/BL stall at 4831t/2597t); mean_vis 0.00313 (0.52x BL at 6.6x fewer tris), sil 0.525 vs 0.469/0.352",
+            "sheet_path": "out/FYM-R4b_v01/02_crane_sdcc_building_b1_l04_offset_flow.jpg"
+          },
+          "source_card_id": "L04",
+          "source_url": "https://robust-low-poly-meshing.github.io/"
+        },
+        {
+          "recipe_id": "l01_alpha_wrap",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [395],
+            "metrics_vs_baseline": "exact 394t WT, sil 0.516 vs 0.469/0.352, mean_vis 0.00926 (behind L04 0.00313 on open thin-wall building)",
+            "sheet_path": null
+          },
+          "source_card_id": "L01",
+          "source_url": "https://doc.cgal.org/latest/Alpha_wrap_3/"
+        },
+        {
+          "recipe_id": "l03_visual_hull",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["crane-sdcc-building"],
+            "budgets": [395],
+            "metrics_vs_baseline": "exact 394t WT, mean_vis 0.01006, ndev 68.7d (3.2x worse than L04); patented US 12,094,060",
+            "sheet_path": null
+          },
+          "source_card_id": "L03",
+          "source_url": "https://lowpoly-modeling.github.io"
+        },
+        {
+          "recipe_id": "l12_coacd_boxes",
+          "file": "scripts/longshot/family_c_proxies.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["crane-sdcc-building", "khr-flight-helmet"],
+            "budgets": [395, 947],
+            "metrics_vs_baseline": "building 264t mv=0.0145 (4.6x worse than L04); helmet 324t mv=0.0202 (0.47x stalled baselines); med 6.18x QEM",
+            "sheet_path": null
+          },
+          "source_card_id": "L12",
+          "source_url": "https://github.com/SarahWeiii/CoACD"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_prop_lod0",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["ph-portable-generator", "ph-rusted-wheel-rim-01"],
+            "budgets": [6605, 4110],
+            "metrics_vs_baseline": "generator b0 0.28x min (0.00021 vs 0.00084/0.00076, 0.31x cw0, sil 0.994 vs 0.941); wheel b0 0.88x min, b2 0.84x min (sil 0.727 vs cw0 0.446)",
+            "sheet_path": "out/FYM-R4b_v01/04_ph_portable_generator_b0_l07_sil_creases.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l06_image_weights",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-portable-generator", "khr-flight-helmet"],
+            "budgets": [6605, 23680],
+            "metrics_vs_baseline": "generator b0 0.65x min(QEM,BL), sil 0.989; helmet b0 0.69x QEM",
+            "sheet_path": null
+          },
+          "source_card_id": "L06",
+          "source_url": "https://faculty.cc.gatech.edu/~turk/my_papers/image_simp_tog2000.pdf"
+        },
+        {
+          "recipe_id": "l18_cavity_ao",
+          "file": "recipes/longshot/l18_cavity_accessibility.json",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-portable-generator", "khr-flight-helmet"],
+            "budgets": [6605, 23680],
+            "metrics_vs_baseline": "generator b0 0.68x min(QEM,BL); pure router recipe, 0 new Rust LOC",
+            "sheet_path": "out/FYM-R4b_v01/06_arena_trellis_sweatshirt_b0_l18_cavity_ao.jpg"
+          },
+          "source_card_id": "L18",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L18"
+        },
+        {
+          "recipe_id": "l24_delete_hidden",
+          "file": "recipes/longshot/l24_clean_drop_hidden_qem.json",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-portable-generator", "khr-flight-helmet"],
+            "budgets": [6605, 23680],
+            "metrics_vs_baseline": "med 0.999x QEM; subsumed by soft L18/L06 without opening holes",
+            "sheet_path": null
+          },
+          "source_card_id": "L24",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L24"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_prop_lod1",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l06_image_weights",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["khr-flight-helmet"],
+            "budgets": [4736],
+            "metrics_vs_baseline": "helmet b1 0.88x min(QEM,BL) (0.79x QEM)",
+            "sheet_path": null
+          },
+          "source_card_id": "L06",
+          "source_url": "https://faculty.cc.gatech.edu/~turk/my_papers/image_simp_tog2000.pdf"
+        },
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-rusted-wheel-rim-01", "khr-flight-helmet"],
+            "budgets": [822, 4736],
+            "metrics_vs_baseline": "helmet b1 0.54x min (0.49x QEM, sil 0.986); wheel b1 0.60x QEM (sil 0.951 vs cw0 0.889); med 0.707x QEM / 0.861x BL across all 30 cells",
+            "sheet_path": null
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l28_rebuild_cylinders",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["ph-portable-generator", "ph-rusted-wheel-rim-01", "khr-flight-helmet"],
+            "budgets": [1321, 822, 4736],
+            "metrics_vs_baseline": "0/20 wins; generator b1 3.83x QEM (open/partial tubes misfit), 0 cyls detected on merged wheel-rim",
+            "sheet_path": null
+          },
+          "source_card_id": "L28",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L28"
+        },
+        {
+          "recipe_id": "l14_hybrid_billboard",
+          "file": null,
+          "status": "blocked(needs billboard_cloud + uv_bake + fill_rate_eval)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not testable: requires alpha-tested billboard cloud generator, UV/RGBA baker, and shader overdraw scorer",
+            "sheet_path": null
+          },
+          "source_card_id": "L14",
+          "source_url": "https://history.siggraph.org/learning/hybrid-billboard-clouds-for-model-simplification-by-bromberg-martin-jonsson-marai-and-mcguire"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_prop_lod2",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l01_alpha_wrap",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["khr-flight-helmet", "ph-rusted-wheel-rim-01", "ph-portable-generator"],
+            "budgets": [947, 300, 300],
+            "metrics_vs_baseline": "helmet b2 0.12x min (946t WT, sil 0.850 vs 0.368); wheel b2 0.22x min (300t WT, sil 0.887 vs 0.658); generator b2 0.44x min (300t WT, sil 0.834 vs 0.553)",
+            "sheet_path": "out/FYM-R4b_v01/01_khr_flight_helmet_b2_l01_vs_l22.jpg"
+          },
+          "source_card_id": "L01",
+          "source_url": "https://doc.cgal.org/latest/Alpha_wrap_3/"
+        },
+        {
+          "recipe_id": "l22_voxel_sharp",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["khr-flight-helmet"],
+            "budgets": [947],
+            "metrics_vs_baseline": "helmet b2 0.13x min (946t WT, sil 0.863, best ndev 13.4d, 0.45s, already in CLI); drops thin walls on open buildings",
+            "sheet_path": "out/FYM-R4b_v01/01_khr_flight_helmet_b2_l01_vs_l22.jpg"
+          },
+          "source_card_id": "L22",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L22"
+        },
+        {
+          "recipe_id": "l04_offset_flow",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["khr-flight-helmet", "ph-rusted-wheel-rim-01"],
+            "budgets": [947, 300],
+            "metrics_vs_baseline": "helmet b2 0.16x min (sil 0.897); wheel b2 0.64x min; slightly higher normal dev than L01/L22 on closed multi-part",
+            "sheet_path": "out/FYM-R4b_v01/02_crane_sdcc_building_b1_l04_offset_flow.jpg"
+          },
+          "source_card_id": "L04",
+          "source_url": "https://robust-low-poly-meshing.github.io/"
+        },
+        {
+          "recipe_id": "l11_coacd_hulls",
+          "file": "scripts/longshot/family_c_proxies.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["khr-flight-helmet", "ph-portable-generator", "ph-rusted-wheel-rim-01"],
+            "budgets": [947, 300, 300],
+            "metrics_vs_baseline": "helmet b2 0.18x min, generator b2 0.47x min, wheel b2 0.68x min (exact budget, dual LOD+collision, slightly behind L01)",
+            "sheet_path": "out/FYM-R4b_v01/05_ph_portable_generator_b2_l01_vs_l11.jpg"
+          },
+          "source_card_id": "L11",
+          "source_url": "https://github.com/SarahWeiii/CoACD"
+        },
+        {
+          "recipe_id": "l05_pamo_gpu",
+          "file": null,
+          "status": "blocked(needs CUDA+PyTorch+NVIDIA_warp_build; AGPL-3.0)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not tested: SarahWeiii/pamo is AGPL-3.0 and requires custom cumesh2sdf+pdmc+simp_cuda+NVIDIA warp_ build against /usr/local/cuda",
+            "sheet_path": null
+          },
+          "source_card_id": "L05",
+          "source_url": "https://arxiv.org/html/2509.05595v1"
+        }
+      ]
+    },
+    {
+      "id": "leaf_kb_prop_ladder",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l02_wrap_ladder",
+          "file": "scripts/longshot/family_a_wraps.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["khr-flight-helmet", "ph-rusted-wheel-rim-01", "ph-portable-generator"],
+            "budgets": [947, 300, 300],
+            "metrics_vs_baseline": "watertight at every LOD (sliv 0.0021); wins same 3 far-LOD cells (0.25x/0.48x/0.52x min) but 1.2-2.1x behind L01 fixed-alpha+QEM",
+            "sheet_path": "out/FYM-R4b_v01/03_ph_rusted_wheel_rim_b2_l01_alpha_wrap.jpg"
+          },
+          "source_card_id": "L02",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L02"
+        }
+      ]
+    },
+    {
+      "id": "leaf_scan_lod0",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["ph-dead-tree-trunk", "si-helen-keller-bust"],
+            "budgets": [25450, 37500],
+            "metrics_vs_baseline": "tree b0 0.95x min (0.87x QEM); bust b0 0.88x min (0.88x QEM)",
+            "sheet_path": "out/FYM-R4b_v01/07_ph_dead_tree_trunk_b1_l07_vs_l15.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l18_cavity_ao",
+          "file": "recipes/longshot/l18_cavity_accessibility.json",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["si-helen-keller-bust"],
+            "budgets": [37500],
+            "metrics_vs_baseline": "bust b0 0.98x min(QEM,BL), zero new Rust code",
+            "sheet_path": null
+          },
+          "source_card_id": "L18",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L18"
+        }
+      ]
+    },
+    {
+      "id": "leaf_scan_lod12",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["ph-dead-tree-trunk", "si-helen-keller-bust"],
+            "budgets": [5090, 1018, 7500, 1500],
+            "metrics_vs_baseline": "tree b1 0.95x min (0.35x QEM, sil 0.992), b2 0.99x BL (0.35x QEM); bust b1 0.82x min, b2 0.78x min (auto-drops noisy dihedral creases)",
+            "sheet_path": "out/FYM-R4b_v01/07_ph_dead_tree_trunk_b1_l07_vs_l15.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l15_prob_quadrics",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-dead-tree-trunk", "si-helen-keller-bust"],
+            "budgets": [5090, 1018, 7500, 1500],
+            "metrics_vs_baseline": "cuts slivers 40-45% (tree 0.0014 vs 0.0024, bust 0.0047 vs 0.0085) & beats QEM on tree (0.90-0.95x), but 1.49-2.57x behind BL",
+            "sheet_path": "out/FYM-R4b_v01/07_ph_dead_tree_trunk_b1_l07_vs_l15.jpg"
+          },
+          "source_card_id": "L15",
+          "source_url": "https://graphics.rwth-aachen.de/publication/03308"
+        },
+        {
+          "recipe_id": "l20_iso_qem",
+          "file": "recipes/longshot/l20_iso_qem_sandwich.json",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["ph-dead-tree-trunk", "si-helen-keller-bust"],
+            "budgets": [5090, 7500],
+            "metrics_vs_baseline": "med 1.33x QEM / 1.76x BL, 11.5s median wall, fails on non-manifold inputs (6/30 cells)",
+            "sheet_path": null
+          },
+          "source_card_id": "L20",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L20"
+        }
+      ]
+    },
+    {
+      "id": "leaf_scan_cluster",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l19_cluster_dag",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["ph-dead-tree-trunk", "si-helen-keller-bust", "khr-flight-helmet"],
+            "budgets": [5090, 7500, 947],
+            "metrics_vs_baseline": "med 3.74x QEM / 4.37x BL (locked cluster borders block collapses; sliv 0.042); only wins helmet b2 (0.59x)",
+            "sheet_path": null
+          },
+          "source_card_id": "L19",
+          "source_url": "https://github.com/zeux/meshoptimizer"
+        }
+      ]
+    },
+    {
+      "id": "leaf_scan_quad",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l31_squadgen",
+          "file": null,
+          "status": "blocked(needs CUDA>=13.0 + PyTorch>=2.9.1 + DualMesh-UDF + QuadTools4SquadGen + HF checkpoints)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not tested: microsoft/SQuadGen (MIT) requires CUDA >= 13.0 (host has 12.4) plus custom C++ submodules and multi-GB diffusion weights",
+            "sheet_path": null
+          },
+          "source_card_id": "L31",
+          "source_url": "https://arxiv.org/pdf/2604.27329.pdf"
+        }
+      ]
+    },
+    {
+      "id": "leaf_sculpt_doubleshell",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l18_cavity_ao",
+          "file": "recipes/longshot/l18_cavity_accessibility.json",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["arena-trellis-sweatshirt"],
+            "budgets": [12700, 2540, 508],
+            "metrics_vs_baseline": "sweatshirt b0 0.64x min(QEM,BL) (beats builtin:decimate-vis 0.73x!), b2 0.88x QEM; pure router recipe",
+            "sheet_path": "out/FYM-R4b_v01/06_arena_trellis_sweatshirt_b0_l18_cavity_ao.jpg"
+          },
+          "source_card_id": "L18",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L18"
+        },
+        {
+          "recipe_id": "l06_image_weights",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["arena-trellis-sweatshirt"],
+            "budgets": [12700],
+            "metrics_vs_baseline": "sweatshirt b0 0.65x min(QEM,BL), sil 0.998",
+            "sheet_path": null
+          },
+          "source_card_id": "L06",
+          "source_url": "https://faculty.cc.gatech.edu/~turk/my_papers/image_simp_tog2000.pdf"
+        },
+        {
+          "recipe_id": "l24_delete_hidden",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["arena-trellis-sweatshirt"],
+            "budgets": [12700],
+            "metrics_vs_baseline": "sweatshirt b0 0.70x min(QEM,BL), sil 0.998 (slightly behind soft L18 0.64x)",
+            "sheet_path": null
+          },
+          "source_card_id": "L24",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L24"
+        }
+      ]
+    },
+    {
+      "id": "leaf_sculpt_symmetric",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["crane-blub"],
+            "budgets": [710, 300],
+            "metrics_vs_baseline": "blub b1 0.92x min (0.84x QEM), b2 0.95x min (0.75x QEM), sil 0.973 vs 0.964/0.971",
+            "sheet_path": "out/FYM-R4b_v01/08_crane_blub_b2_l07_vs_l25.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l25_half_mirror",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-blub", "ph-rusted-wheel-rim-01"],
+            "budgets": [3552, 710, 300],
+            "metrics_vs_baseline": "exact bilateral symmetry at ~1.0x QEM when asym < 1e-4 (blub b2 0.98x QEM; wheel b2 0.61x BL); fails if gate > 1e-3",
+            "sheet_path": "out/FYM-R4b_v01/08_crane_blub_b2_l07_vs_l25.jpg"
+          },
+          "source_card_id": "L25",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L25"
+        }
+      ]
+    },
+    {
+      "id": "leaf_sculpt_general",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l16_mesh_saliency",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["si-helen-keller-bust", "crane-blub", "arena-trellis-sweatshirt"],
+            "budgets": [7500, 710, 2540],
+            "metrics_vs_baseline": "med 1.08x QEM / 1.19x BL (blub b1 1.23x QEM, bust b1 1.11x QEM); hurts geometric error",
+            "sheet_path": null
+          },
+          "source_card_id": "L16",
+          "source_url": "https://www.cs.umd.edu/~varshney/papers/mesh_saliency_sig05.pdf"
+        },
+        {
+          "recipe_id": "l29_neural_simp",
+          "file": null,
+          "status": "blocked(needs pretrained_weights; no official code released)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not tested: Potamias CVPR 2022 has no official release; unofficial martinnormark repo (MIT) has no pretrained checkpoints",
+            "sheet_path": null
+          },
+          "source_card_id": "L29",
+          "source_url": "https://github.com/martinnormark/neural-mesh-simplification"
+        }
+      ]
+    },
+    {
+      "id": "leaf_sculpt_deforming",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l31_squadgen",
+          "file": null,
+          "status": "blocked(needs CUDA>=13.0 + PyTorch>=2.9.1 + DualMesh-UDF + QuadTools4SquadGen + HF checkpoints)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "quad layout hand-off candidate for deforming characters; blocked on CUDA 13.0+ & weights",
+            "sheet_path": null
+          },
+          "source_card_id": "L31",
+          "source_url": "https://arxiv.org/pdf/2604.27329.pdf"
+        },
+        {
+          "recipe_id": "l25_half_mirror",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["crane-blub"],
+            "budgets": [3552, 710, 300],
+            "metrics_vs_baseline": "guarantees exact mirror symmetry for skinning/rigging when mirror_asym_rel < 1e-4",
+            "sheet_path": "out/FYM-R4b_v01/08_crane_blub_b2_l07_vs_l25.jpg"
+          },
+          "source_card_id": "L25",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L25"
+        }
+      ]
+    },
+    {
+      "id": "leaf_cad_lod0",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l18_cavity_ao",
+          "file": "recipes/longshot/l18_cavity_accessibility.json",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["t10k-1483721-gopro-longboard-clamp"],
+            "budgets": [11858],
+            "metrics_vs_baseline": "clamp b0 0.97x QEM & 0.18x BL (pure router recipe)",
+            "sheet_path": null
+          },
+          "source_card_id": "L18",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L18"
+        }
+      ]
+    },
+    {
+      "id": "leaf_cad_lod12",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["t10k-1483721-gopro-longboard-clamp"],
+            "budgets": [474],
+            "metrics_vs_baseline": "clamp b1 0.76x min, b2 0.74x QEM & 0.36x BL (sil 0.989 vs cw0 0.980)",
+            "sheet_path": null
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l06_image_weights",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["t10k-1483721-gopro-longboard-clamp"],
+            "budgets": [2372],
+            "metrics_vs_baseline": "clamp b1 0.86x QEM & 0.35x BL",
+            "sheet_path": null
+          },
+          "source_card_id": "L06",
+          "source_url": "https://faculty.cc.gatech.edu/~turk/my_papers/image_simp_tog2000.pdf"
+        },
+        {
+          "recipe_id": "l17_sdf_thickness",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["t10k-1483721-gopro-longboard-clamp"],
+            "budgets": [2372, 474],
+            "metrics_vs_baseline": "clamp b1/b2 1.13-1.14x QEM (0.46-0.56x BL), trims slivers slightly (0.092 vs 0.102)",
+            "sheet_path": null
+          },
+          "source_card_id": "L17",
+          "source_url": "https://doc.cgal.org/5.6/Surface_mesh_segmentation/index.html"
+        },
+        {
+          "recipe_id": "l10_vsa_proxies",
+          "file": "scripts/longshot/family_c_proxies.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["t10k-1483721-gopro-longboard-clamp", "ph-rusted-wheel-rim-01"],
+            "budgets": [2372, 474, 300],
+            "metrics_vs_baseline": "med 1.80x QEM / 2.71x BL (facets CAD fillets; stalls on open building); only won wheel b2 (0.80x min)",
+            "sheet_path": null
+          },
+          "source_card_id": "L10",
+          "source_url": "https://doc.cgal.org/latest/Surface_mesh_approximation"
+        }
+      ]
+    },
+    {
+      "id": "leaf_cad_quad",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l30_quadwild_bimdf",
+          "file": "scripts/longshot/family_f_quadwild.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["crane-blub", "ph-rusted-wheel-rim-01", "t10k-1483721-gopro-longboard-clamp"],
+            "budgets": [3552, 822, 2372],
+            "metrics_vs_baseline": "3/13 cells ok (10/13 timeout >120s or fail on open/high-genus); ok cells 2.28-5.83x worse mean_vis than QEM/BL; GPL-3.0",
+            "sheet_path": null
+          },
+          "source_card_id": "L30",
+          "source_url": "https://github.com/cgg-bern/quadwild-bimdf"
+        }
+      ]
+    },
+    {
+      "id": "leaf_thin_lod01",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["ph-anthurium-botany-01"],
+            "budgets": [16788, 3358],
+            "metrics_vs_baseline": "anthurium b0 0.68x min (0.77x cw0, sil 0.991 vs cw0 0.957), b1 0.90x min (0.82x cw0, sil 0.964), b2 0.95x min (0.63x cw0, sil 0.886 vs cw0 0.721)",
+            "sheet_path": null
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l17_sdf_thickness",
+          "file": "scripts/longshot/family_d_weights.py",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["ph-anthurium-botany-01"],
+            "budgets": [3358, 672],
+            "metrics_vs_baseline": "anthurium b1 0.97x QEM, b2 0.94x QEM (0.0000 slivers vs QEM 0.0045), but 1.81-2.07x behind BL",
+            "sheet_path": null
+          },
+          "source_card_id": "L17",
+          "source_url": "https://doc.cgal.org/5.6/Surface_mesh_segmentation/index.html"
+        }
+      ]
+    },
+    {
+      "id": "leaf_thin_far",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l08_diffrender_polish",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["ph-anthurium-botany-01", "crane-blub"],
+            "budgets": [672, 300],
+            "metrics_vs_baseline": "0/20 wins vs both (med 1.73x QEM, 2.55x BL; anthurium b2 1.78x QEM / 3.92x BL); geometry-only polish hurts",
+            "sheet_path": null
+          },
+          "source_card_id": "L08",
+          "source_url": "https://arxiv.org/abs/2104.03989"
+        },
+        {
+          "recipe_id": "l13_billboard_cloud",
+          "file": null,
+          "status": "blocked(needs uv_bake + alpha_tested_billboard_eval)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not testable: requires plane-cover solver, UV layout, alpha-cutout RGBA baker, and fill-rate/image-error bench",
+            "sheet_path": null
+          },
+          "source_card_id": "L13",
+          "source_url": "https://graphics.cs.yale.edu/publications/billboard-clouds-extreme-model-simplification"
+        },
+        {
+          "recipe_id": "l14_hybrid_billboard",
+          "file": null,
+          "status": "blocked(needs billboard_cloud + uv_bake + fill_rate_eval)",
+          "evidence": {
+            "models": [],
+            "budgets": [],
+            "metrics_vs_baseline": "not testable: requires L13 billboard cloud + UV/alpha baker + fill-rate swapper",
+            "sheet_path": null
+          },
+          "source_card_id": "L14",
+          "source_url": "https://history.siggraph.org/learning/hybrid-billboard-clouds-for-model-simplification-by-bromberg-martin-jonsson-marai-and-mcguire"
+        }
+      ]
+    },
+    {
+      "id": "leaf_authored_geomorph",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l27_nested_chain",
+          "file": "recipes/longshot/l27_nested_qem_step.json",
+          "status": "tested-ok",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [25, 5, 1],
+            "metrics_vs_baseline": "chained QEM costs only +1.6% median error vs direct QEM (1.016x); strict vertex-subset half-edge QEM costs +48% (1.482x)",
+            "sheet_path": null
+          },
+          "source_card_id": "L27",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L27"
+        }
+      ]
+    },
+    {
+      "id": "leaf_authored_general",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l07_sil_creases_k15",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [25, 5, 1],
+            "metrics_vs_baseline": "med 0.707x QEM, 0.861x BL, 0.908x min(QEM,BL); 21/30 wins vs both (25/30 vs QEM); beats cw0 on 9/30 & boosts sil IoU up to +0.28",
+            "sheet_path": "out/FYM-R4b_v01/04_ph_portable_generator_b0_l07_sil_creases.jpg"
+          },
+          "source_card_id": "L07",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L07"
+        },
+        {
+          "recipe_id": "l21_qem_iso_proj_qem",
+          "file": "recipes/longshot/l21_qem_iso_qem.json",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [5, 1],
+            "metrics_vs_baseline": "med 1.11x QEM (with orig reproject) / 1.39x QEM (recipe only), 1.73x BL, 0/20 wins vs both",
+            "sheet_path": null
+          },
+          "source_card_id": "L21",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L21"
+        },
+        {
+          "recipe_id": "l26_lod_up",
+          "file": "scripts/longshot/family_e_chains.py",
+          "status": "tested-bad",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [25, 5, 1],
+            "metrics_vs_baseline": "med 2.35x QEM / 2.66x BL, 0/30 wins; coarse 1% start loses topology/creases that subdivision cannot recover",
+            "sheet_path": null
+          },
+          "source_card_id": "L26",
+          "source_url": "https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf"
+        }
+      ]
+    },
+    {
+      "id": "leaf_arbiter",
+      "question": null,
+      "branches": [],
+      "candidates": [
+        {
+          "recipe_id": "l23_best_of_n",
+          "file": "scripts/longshot/run_all.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [25, 5, 1],
+            "metrics_vs_baseline": "med 0.597x QEM, 0.787x BL, 0.851x min(QEM,BL), 24/30 wins (>5%) vs both, 28/30 vs QEM, med sliv 0.0039 (20.4s pool wall)",
+            "sheet_path": "out/FYM-R4b_v01/01_khr_flight_helmet_b2_l01_vs_l22.jpg"
+          },
+          "source_card_id": "L23",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L23"
+        },
+        {
+          "recipe_id": "l09_render_arbiter",
+          "file": "scripts/longshot/family_b_image.py",
+          "status": "tested-best",
+          "evidence": {
+            "models": ["all 10 manifest models"],
+            "budgets": [25, 5, 1],
+            "metrics_vs_baseline": "at shaded L1<=0.030 selects 2.5x fewer tris on noisy bust (2999t vs 7500t) & 5x fewer on CAD clamp (474t vs 2372t) while protecting thin foliage",
+            "sheet_path": null
+          },
+          "source_card_id": "L09",
+          "source_url": "urn:fymesher:design:long_shot_recipes#L09"
+        }
+      ]
+    }
+  ]
+}
