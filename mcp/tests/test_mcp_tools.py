@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from fymesher_mcp import tools
+from scripts._test_process import survivor
 
 CUBE = """v -0.5 -0.5 -0.5\nv 0.5 -0.5 -0.5\nv 0.5 0.5 -0.5\nv -0.5 0.5 -0.5
 v -0.5 -0.5 0.5\nv 0.5 -0.5 0.5\nv 0.5 0.5 0.5\nv -0.5 0.5 0.5
@@ -139,18 +140,19 @@ def test_cli_unrunnable_and_timeout_are_structured(tmp_path, monkeypatch):
     assert "timed out" in r["error"]
 
 
-def _pid_gone_or_zombie(pid: int) -> bool:
+def _grandchild_survivor(pid: int) -> str | None:
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
-        return True
+        return None
     if Path("/proc/self/stat").exists():
         try:
             raw = Path(f"/proc/{pid}/stat").read_text()
         except (FileNotFoundError, ProcessLookupError):  # ENOENT at the open, ESRCH at the read: gone
-            return True
-        return raw.rsplit(")", 1)[1].split()[0] == "Z"
-    return False
+            return None
+        if raw.rsplit(")", 1)[1].split()[0] == "Z":
+            return None
+    return survivor(pid)
 
 
 def _stat_read_gives(monkeypatch, pid: int, outcome) -> None:
@@ -179,9 +181,9 @@ def test_pid_gone_or_zombie_when_the_stat_read_goes_wrong(monkeypatch, outcome, 
     _stat_read_gives(monkeypatch, pid, outcome)
     if isinstance(expected, type):
         with pytest.raises(expected):
-            _pid_gone_or_zombie(pid)
+            _grandchild_survivor(pid)
     else:
-        assert _pid_gone_or_zombie(pid) is expected
+        assert (_grandchild_survivor(pid) is None) is expected
 
 
 def test_timeout_kills_background_grandchild(tmp_path, monkeypatch):
@@ -199,11 +201,11 @@ def test_timeout_kills_background_grandchild(tmp_path, monkeypatch):
     pid = int(pidfile.read_text().strip())
     try:
         deadline = time.monotonic() + 2.0
-        while not _pid_gone_or_zombie(pid) and time.monotonic() < deadline:
+        while (live := _grandchild_survivor(pid)) and time.monotonic() < deadline:
             time.sleep(0.05)
-        assert _pid_gone_or_zombie(pid), f"grandchild pid {pid} still alive after timeout"
+        assert not live, f"grandchild still alive after timeout: {live}"
     finally:
-        if not _pid_gone_or_zombie(pid):
+        if _grandchild_survivor(pid):
             try:
                 os.kill(pid, signal.SIGKILL)
             except ProcessLookupError:

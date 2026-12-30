@@ -200,7 +200,33 @@ impl C {
         C { re: self.re * s, im: self.im * s }
     }
     fn abs(self) -> f64 {
-        self.re.hypot(self.im)
+        // Hard constraints are normalised by this length. Some libm builds use an
+        // FMA hypot and some do not; one ulp here moves vertices after relaxation.
+        // Borges, "An Improved Algorithm for hypot(a,b)": correct the rounded
+        // root by (r² - x² - y²)/(2r), grouping around an exact subtraction.
+        let (x, y) = (self.re.abs(), self.im.abs());
+        let (x, y) = if x < y { (y, x) } else { (x, y) };
+        if y <= x * (f64::EPSILON / 4.0) {
+            return x + y;
+        }
+        // Keep the correction products normal even for extreme input scales.
+        let scale = if x > 2.0_f64.powi(511) {
+            2.0_f64.powi(-600)
+        } else if y < 2.0_f64.powi(-459) {
+            2.0_f64.powi(600)
+        } else {
+            1.0
+        };
+        let (x, y) = (x * scale, y * scale);
+        let r = (x * x + y * y).sqrt();
+        let residual = if r <= 2.0 * y {
+            let d = r - y;
+            x * (2.0 * d - x) + d * (d - 2.0 * (x - y))
+        } else {
+            let d = r - x;
+            2.0 * d * (x - 2.0 * y) + (y * (4.0 * d - y) + d * d)
+        };
+        (r - residual / (2.0 * r)) / scale
     }
     fn arg(self) -> f64 {
         self.im.atan2(self.re)

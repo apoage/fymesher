@@ -5,7 +5,8 @@
 //! stderr, and compares with `tests/golden/legacy_v1.json`.
 //!
 //! Modes:
-//! - normal: compare. Per mismatch it prints the invocation, which output differed, the old and new hash, and the
+//! - normal: compare. `libm_profile` selects a fixed delta for two measured trig implementations before comparison.
+//!   Per mismatch it prints the invocation, which output differed, the old and new hash, and the
 //!   path of the run directory, which is then KEPT (deleted on success).
 //! - `FYM_GOLDEN_UPDATE=1 cargo test -p fymesher-cli --test legacy_golden`: rewrites the golden file (sorted keys, one
 //!   entry per line, so diffs are reviewable). Refuses when the binary lacks route B (the file would lose entries).
@@ -1145,6 +1146,47 @@ fn write_golden(hashes: &BTreeMap<String, String>, invocations: &BTreeMap<String
     std::fs::write(&p, serde_json::to_string_pretty(&doc).unwrap() + "\n").unwrap();
 }
 
+// Select from independent arithmetic, NEVER from the CLI output or a failed comparison.
+// The probes are the first divergent atan2 (non-FMA) and sincos (glibc 2.35) in
+// `field fx/prism.obj`. Both the normal and amd64v3 builds of glibc 2.43 use
+// the original hashes. Unknown results must also face the original gate.
+fn libm_profile() -> Option<&'static str> {
+    use std::hint::black_box;
+    let a = black_box(0.08563274355255596_f64).atan2(black_box(0.14298535242968052));
+    let (_, c) = black_box(black_box(-5.5205368807194315_f64).sin_cos());
+    match (a.to_bits(), c.to_bits()) {
+        (0x3fe14470015aa98a, 0x3fe722e396861602) => Some("scalar"),
+        (0x3fe14470015aa98b, 0x3fe722e396861602) => Some("older"),
+        _ => None,
+    }
+}
+
+// In addition to exact per-profile hashes, bound drift against the reference
+// output without committing mesh blobs. The torus can be reindexed, so use
+// the second moment about the origin, not a zip of two vertex arrays.
+fn check_libm_geometry(root: &Path) {
+    for (file, sum, tol) in [("field/f3", -0.8995434170353658, 2e-4), ("angle_default/fpa", 40.55145850955715, 1e-12)] {
+        let bytes = std::fs::read(root.join(file).join("field_dirs.f32")).unwrap();
+        let (values, tail) = bytes.as_chunks::<4>();
+        assert!(tail.is_empty(), "{file}: truncated direction");
+        let got: f64 = values.iter().map(|&b| f32::from_le_bytes(b) as f64).sum();
+        assert!((got - sum).abs() <= tol, "{file}: direction component sum {got} vs {sum}");
+    }
+    for (file, faces, quads, moment, tol) in [
+        ("quad_ico3/q", 186, 180, 188.08973456901253, 3e-6),
+        ("remesh_quad_ignored/rq", 186, 180, 188.08973456901253, 3e-6),
+        ("quad_torus/q", 278, 274, 333.7059732018673, 5e-4),
+    ] {
+        let obj = std::fs::read_to_string(root.join(file).join("lod0_quads_v01.obj")).unwrap();
+        let polygons = obj.lines().filter(|s| s.starts_with("f "));
+        assert_eq!(polygons.clone().count(), faces, "{file}");
+        assert_eq!(polygons.filter(|s| s.split_whitespace().count() == 5).count(), quads, "{file}");
+        let got: f64 = obj.lines().filter_map(|s| s.strip_prefix("v ")).flat_map(str::split_whitespace)
+            .map(|s| s.parse::<f64>().unwrap().powi(2)).sum();
+        assert!((got - moment).abs() <= tol, "{file}: squared radius sum {got} vs {moment}");
+    }
+}
+
 fn read_golden() -> (BTreeMap<String, String>, BTreeMap<String, String>) {
     let p = golden_path();
     let t = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e} (create it with FYM_GOLDEN_UPDATE=1)", p.display()));
@@ -1153,7 +1195,16 @@ fn read_golden() -> (BTreeMap<String, String>, BTreeMap<String, String>) {
     let m = |k: &str| -> BTreeMap<String, String> {
         v[k].as_object().unwrap().iter().map(|(a, b)| (a.clone(), b.as_str().unwrap().to_string())).collect()
     };
-    (m("hashes"), m("invocations"))
+    let mut hashes = m("hashes");
+    if let Some(profile) = libm_profile() {
+        let variants: BTreeMap<String, BTreeMap<String, String>> =
+            serde_json::from_str(include_str!("golden/legacy_libm.json")).unwrap();
+        eprintln!("libm profile {profile}: exact alternate hashes for {} outputs", variants[profile].len());
+        for (key, value) in &variants[profile] {
+            *hashes.get_mut(key).expect("libm delta without primary golden") = value.clone();
+        }
+    }
+    (hashes, m("invocations"))
 }
 
 /// Mismatches between `want` and `got` restricted to keys accepted by `scope`, as printable lines.
@@ -1232,6 +1283,7 @@ fn legacy_golden() {
     fails.extend(bad.iter().cloned());
     fails.extend(thread_diff.iter().map(|d| format!("[1 vs 4 threads] {d}")));
     if update {
+        assert!(libm_profile().is_none(), "update the primary golden only on the reference libm");
         assert!(fails.is_empty(), "refusing to write the golden file:\n{}", fails.join("\n"));
         write_golden(&hashes, &invocations);
         eprintln!("legacy_golden: wrote {} ({} hashes)", golden_path().display(), hashes.len());
@@ -1246,6 +1298,9 @@ fn legacy_golden() {
                 want_inv.get(k).map(String::as_str).unwrap_or("(absent)"), invocations.get(k).map(String::as_str).unwrap_or("(absent)")))
             .collect();
         fails.extend(inv_diff);
+        if fails.is_empty() {
+            check_libm_geometry(&root.join("o"));
+        }
     }
     if fails.is_empty() {
         let _ = std::fs::remove_dir_all(&root);
@@ -1870,15 +1925,7 @@ fn router_l1b4_builtin_golden() {
     let bin = std::env::var_os("FYM_GOLDEN_BIN")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_BIN_EXE_fymesher")));
-    let golden_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/legacy_v1.json");
-    let old: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(&golden_path).expect("missing tests/golden/legacy_v1.json")).unwrap();
-    let want: BTreeMap<String, String> = old["hashes"]
-        .as_object()
-        .unwrap()
-        .iter()
-        .map(|(k, v)| (k.clone(), v.as_str().unwrap().to_string()))
-        .collect();
+    let (want, _) = read_golden();
 
     let root = temp_root("router_l1b4_golden");
     write_fixtures(&root);

@@ -21,6 +21,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from scripts._test_process import survivor
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -1425,21 +1426,14 @@ def test_prepare_retries_the_plain_clean_when_close_outer_opens_a_closed_input(t
 
 
 # ------------------------------------------------------------------ FYM-FIX211: the cap of _run
-def _gone(pid: int, wait_s: float = 3.0) -> bool:
-    import signal
-    import time
-
+def _cap_survivor(pid: int, wait_s: float = 3.0) -> str | None:
     end = time.monotonic() + wait_s
-    while time.monotonic() < end:
-        try:
-            if Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
-                return True
-        except OSError:
-            return True
+    while (live := survivor(pid)) and time.monotonic() < end:
         time.sleep(0.05)
-    with contextlib.suppress(ProcessLookupError):  # went away after the last look; still too late
-        os.kill(pid, signal.SIGKILL)
-    return False
+    if live:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGKILL)
+    return live
 
 
 def test_run_timeout_leaves_no_grandchild_in_another_session(tmp_path):
@@ -1449,8 +1443,8 @@ def test_run_timeout_leaves_no_grandchild_in_another_session(tmp_path):
               f"setsid sleep 40 >/dev/null 2>&1 & echo $! > {own}; "
               f"sleep 40 >/dev/null 2>&1 & echo $! > {same}; wait")
     rc, _, _, secs = make_lods._run(["sh", "-c", script], 2)
-    survivors = [f.name for f in (own, same) if not _gone(int(f.read_text()))]
-    assert survivors == []
+    survivors = {f.name: live for f in (own, same) if (live := _cap_survivor(int(f.read_text())))}
+    assert not survivors, survivors
     assert rc == 124 and secs < 15.0
     assert cleaned.is_file(), "the child got no SIGTERM, so it could not clean up"
 
@@ -1458,7 +1452,8 @@ def test_run_timeout_leaves_no_grandchild_in_another_session(tmp_path):
 def test_run_cap_bounds_a_leftover_that_holds_the_pipe(tmp_path):
     pidfile = tmp_path / "left.pid"
     rc, _, _, secs = make_lods._run(["sh", "-c", f"sleep 40 & echo $! > {pidfile}; exit 3"], 2)
-    assert _gone(int(pidfile.read_text()))
+    live = _cap_survivor(int(pidfile.read_text()))
+    assert not live, live
     assert rc == 3 and secs < 15.0
 
 

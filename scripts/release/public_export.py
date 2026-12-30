@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export committed main as a single root commit in a fresh directory.
+"""Export committed main as a single root commit, or --append to a clean public clone.
 
 Never edit files to hide findings: a public tree
 must be identical to main. Audit failures discard the private staging clone.
@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 
 ADDRESS = b'lukas@apothekary.dev'
+PUBLIC_ROOT = b'28571e0faee46a2c0b9277f8d08650578d41095e'
 OWNER = b'Lukas Langsadl <' + ADDRESS + b'>'
 EMAIL = re.compile(rb'[\w.+%-]{1,64}@[\w.-]+\.[a-zA-Z]{2,}')
 # Public upstream attributions must remain intact. Example domains are fixtures.
@@ -46,17 +47,30 @@ def git(repo, *args, data=None):
     return subprocess.check_output(['git', *args], cwd=repo, input=data)
 
 
-def check_destination(source, dest):
+def check_destination(source, dest, append=False):
     roots = git(source, 'worktree', 'list', '--porcelain', '-z').split(b'\0')
     protected = [Path(os.fsdecode(r[9:])).resolve() for r in roots if r.startswith(b'worktree ')]
     protected.append((Path.home() / 'fymesher').resolve())
-    if dest.exists() or any(dest.is_relative_to(root) for root in protected):
+    if (dest.exists() and not append) or any(dest.is_relative_to(root) for root in protected):
         raise SystemExit('Refusing existing destination or source worktree')
     if not dest.parent.is_dir() or any((p / '.git').exists() for p in dest.parents):
         raise SystemExit('Choose an existing parent outside Git checkouts')
+    if not append:
+        return None
+    if not (dest / '.git').is_dir() or (dest / '.git').is_symlink() or \
+            git(dest, 'rev-parse', '--show-toplevel').strip() != os.fsencode(dest):
+        raise SystemExit('Expected a standalone public clone')
+    parent = git(dest, 'rev-parse', 'HEAD').strip()
+    if (git(dest, 'branch', '--show-current').strip() != b'main'
+            or git(dest, 'rev-parse', 'refs/remotes/origin/main').strip() != parent
+            or git(dest, 'rev-list', '--max-parents=0', 'HEAD').splitlines() != [PUBLIC_ROOT]
+            or git(dest, 'rev-list', '--merges', 'HEAD')
+            or git(dest, 'status', '--porcelain', '--ignored', '--untracked-files=all')):
+        raise SystemExit('Expected clean main at origin/main with linear public history')
+    return parent
 
 
-def snapshot(source, clean, original, tree, message):
+def snapshot(source, clean, original, tree, message, dest, parent):
     # Pack from the tree, not the commit: private history never enters clean.
     fmt = git(source, 'rev-parse', '--show-object-format').strip().decode()
     git(source, 'init', '-q', '--template=', '-b', 'main', '--object-format=' + fmt, clean)
@@ -71,7 +85,11 @@ def snapshot(source, clean, original, tree, message):
     for role in ('AUTHOR', 'COMMITTER'):
         env[f'GIT_{role}_NAME'] = 'Lukas Langsadl'
         env[f'GIT_{role}_EMAIL'] = ADDRESS.decode()
-    root = subprocess.check_output(['git', 'commit-tree', tree.strip(), '-m', message],
+    parents = []
+    if parent:
+        git(clean, 'fetch', '--quiet', '--no-tags', dest, parent)
+        parents = ['-p', parent]
+    root = subprocess.check_output(['git', 'commit-tree', tree.strip(), *parents, '-m', message],
                                    cwd=clean, env=env).strip()
     git(clean, 'update-ref', 'refs/heads/main', root)
     addresses = git(source, 'log', '--format=%ae%n%ce', original)
@@ -176,11 +194,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('-m', '--message', help='message for the single root commit')
+    mode.add_argument('-m', '--message', help='message for the new commit')
+    parser.add_argument('--append', action='store_true', help='fast-forward a clean public main at origin/main; never push')
     mode.add_argument('--keep-history', action='store_true', help='rewrite and audit all main commits instead')
     parser.add_argument('--deny-regex', action='append', required=True,
                         help='case-insensitive private name pattern (repeatable; paths, blobs, messages)')
     args = parser.parse_args()
+    if args.append and args.keep_history:
+        parser.error('--append requires --message')
     if not args.keep_history and not args.message.strip():
         parser.error('Supply a nonempty commit message')
     try:
@@ -195,7 +216,7 @@ def main():
     if any(key in os.environ for key in overrides):
         raise SystemExit('Unset Git repository overrides before exporting')
     source = Path(os.fsdecode(git(Path.cwd(), 'rev-parse', '--show-toplevel').strip()))
-    check_destination(source, dest)
+    parent = check_destination(source, dest, args.append)
     original = git(source, 'rev-parse', 'refs/heads/main').strip()
     tree = git(source, 'rev-parse', original + b'^{tree}')
     count = b'1\n'
@@ -211,7 +232,9 @@ def main():
             git(source, *clone, '--config', 'core.logAllRefUpdates=false', '--no-checkout', stage, clean)
             git(clean, 'remote', 'remove', 'origin')
         else:
-            old = snapshot(source, clean, original, tree, args.message)
+            old = snapshot(source, clean, original, tree, args.message, dest, parent)
+            if parent:
+                count = b'%d\n' % (1 + int(git(dest, 'rev-list', '--count', parent)))
         if git(clean, 'for-each-ref', '--format=%(refname)') != b'refs/heads/main\n':
             raise SystemExit('Unexpected refs')
         if git(clean, 'rev-parse', 'main^{tree}') != tree or git(clean, 'rev-list', '--count', 'main') != count:
@@ -225,8 +248,16 @@ def main():
             raise SystemExit('Unexpected unreachable objects')
         if git(source, 'rev-parse', 'refs/heads/main').strip() != original:
             raise SystemExit('main moved; retry')
-        check_destination(source, dest)
-        clean.rename(dest)
+        if check_destination(source, dest, args.append) != parent:
+            raise SystemExit('Public main moved; retry')
+        if parent:
+            tip = git(clean, 'rev-parse', 'HEAD').strip()
+            git(dest, 'fetch', '--quiet', '--no-tags', clean, tip)
+            git(dest, 'merge', '--ff-only', '--no-overwrite-ignore', tip)
+            if git(dest, 'rev-parse', 'HEAD').strip() != tip or git(dest, 'status', '--porcelain'):
+                raise SystemExit('Verify the public checkout before publishing')
+        else:
+            clean.rename(dest)
 
 
 if __name__ == '__main__':

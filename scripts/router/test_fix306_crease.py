@@ -48,11 +48,22 @@ def subdivide(src: Path, dst: Path, times: int) -> None:
 
 
 @needs_cli
+@pytest.mark.bench_mesh
 @pytest.mark.parametrize("name", sorted(MESHES))
 def test_leaf_does_not_change_when_the_input_is_subdivided(name, tmp_path):
     src = CACHE / MESHES[name]
-    if not src.is_file():
-        pytest.skip(f"bench cache mesh absent: {src}")
+    assert src.is_file(), f"bench cache mesh absent: {src}"
+    check_subdivision(name, src, tmp_path)
+
+
+@needs_cli
+def test_generated_crease(tmp_path):
+    src = tmp_path / "tetra.obj"
+    src.write_text("v 0 0 0\nv 2 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4\n")
+    assert check_subdivision("tetra", src, tmp_path) > 0
+
+
+def check_subdivision(name, src, tmp_path):
     fine = tmp_path / "fine.obj"
     subdivide(src, fine, 3)
     tree = json.loads(route.DEFAULT_TREE.read_text(encoding="utf-8"))
@@ -66,3 +77,4 @@ def test_leaf_does_not_change_when_the_input_is_subdivided(name, tmp_path):
     (leaf0, p0), (leaf1, p1) = got
     assert leaf0 == leaf1, f"{name}: {leaf0} -> {leaf1}"
     assert p1["crease35_length"] == pytest.approx(p0["crease35_length"], rel=1e-6)
+    return p0["crease35_length"]

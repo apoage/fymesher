@@ -68,8 +68,8 @@ def test_root_export(tmp_path):
     def git(*args, cwd=source):
         return subprocess.check_output(['git', *args], cwd=cwd).strip()
 
-    def export(dest, message='First release'):
-        return subprocess.run([sys.executable, script, dest, '--message', message,
+    def export(dest, message='First release', *args):
+        return subprocess.run([sys.executable, script, dest, '--message', message, *args,
                                '--deny-regex', 'hidden ?project', '--deny-regex', 'secret'],
                               cwd=source, capture_output=True)
 
@@ -131,3 +131,29 @@ def test_root_export(tmp_path):
     git('add', '.')
     git('commit', '-m', 'extensionless JPEG')
     blocked(b'tip rights-review')
+
+    clone = tmp_path / 'clone'
+    git('clone', dest, clone)
+    root = git('rev-parse', 'HEAD', cwd=clone)
+    assert export(clone, 'Update', '--append').returncode  # wrong public history
+    script = Path(script)
+    script.write_text(script.read_text().replace('28571e0faee46a2c0b9277f8d08650578d41095e', root.decode()))
+    assert b'tip rights-review' in export(clone, 'Update', '--append').stdout
+    git('rm', 'unlisted')
+    data.write_text('updated')
+    git('commit', '-am', 'clean')
+    assert b'messages' in export(clone, 'secret', '--append').stdout
+    (clone / 'extra').touch()
+    assert export(clone, 'Update', '--append').returncode
+    (clone / 'extra').unlink()
+    (clone / 'data').write_text('local')
+    assert export(clone, 'Update', '--append').returncode
+    assert (clone / 'data').read_text() == 'local'
+    git('restore', 'data', cwd=clone)
+    result = export(clone, 'Update', '--append')
+    assert not result.returncode, result.stderr
+    assert git('rev-parse', 'HEAD^', cwd=clone) == root == git('rev-parse', 'HEAD', cwd=dest)
+    assert git('rev-parse', 'HEAD^{tree}', cwd=clone) == git('rev-parse', 'main^{tree}')
+    assert git('log', '-1', '--format=%an <%ae>%n%cn <%ce>%n%B', cwd=clone) == b'\n'.join([owner, owner, b'Update'])
+    assert not git('status', '--porcelain', cwd=clone)
+    assert export(clone, 'Update', '--append').returncode  # unpushed commit

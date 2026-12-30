@@ -4,6 +4,9 @@
 It reads OBJ, GLB, glTF and PLY. Use it to inspect a scan, reduce a game asset to a triangle budget, or build
 triangle and quad meshes. The [user guide](docs/guide/README.md) covers large inputs, Blender and known limits.
 
+At low triangle budgets, `decimate` can fold a surface so visible faces point backwards. Check the result and try a higher budget if this happens.
+Different system math libraries can slightly change `field` directions and `quad` vertex positions. Vertex and face order can also differ.
+
 AI models wrote and reviewed code in this project.
 
 From the repository root with [Rust](https://rustup.rs) and a C linker installed:
@@ -269,7 +272,7 @@ MB = MiB: a `peak_kb` column is printed as kB / 1024 rounded to whole MB; a `pea
 
 <!-- facts:begin tests -->
 
-Counted, not run: `cargo test --locked -- --list` over the default workspace members (fymesher-cli, fymesher-core, fymesher-mikk, fymesher-quadriflow, fymesher-quadwild) lists **2160 tests** (20 of them `#[ignore]`d, run with `-- --ignored`); `python -m pytest --collect-only -q` collects **2152 tests** (495 deselected by `pytest.ini`'s default marker filter).
+Counted, not run: `cargo test --locked -- --list` over the default workspace members (fymesher-cli, fymesher-core, fymesher-mikk, fymesher-quadriflow, fymesher-quadwild) lists **2160 tests** (20 of them `#[ignore]`d, run with `-- --ignored`); `python -m pytest --collect-only -q` collects **2151 tests** (497 deselected by default without the benchmark cache).
 
 | suite | target | tests | ignored |
 |---|---|---:|---:|
@@ -585,7 +588,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | pytest | scripts/router/test_f2_constant_drift.py | 3 | - |
 | pytest | scripts/router/test_fix281_dropped_warning.py | 3 | - |
 | pytest | scripts/router/test_fix299_replay.py | 9 | - |
-| pytest | scripts/router/test_fix306_crease.py | 2 | - |
+| pytest | scripts/router/test_fix306_crease.py | 1 | - |
 | pytest | scripts/router/test_k1_inner_parts.py | 18 | - |
 | pytest | scripts/router/test_purpose.py | 17 | - |
 | pytest | scripts/router/test_r5_consolidate.py | 20 | - |

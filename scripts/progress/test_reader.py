@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts._test_process import survivor
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 FAKE = HERE / "fake_cli.py"
@@ -342,18 +344,6 @@ def test_forwarder_multi_cli_stage_and_widening_stay_monotone(tmp_path):
     assert evs[-1]["event"] == "done" and evs[-1]["exit_code"] == 0
 
 
-def _pid_alive(pid: int) -> bool:
-    try:
-        st = Path(f"/proc/{pid}/stat").read_text()
-        state = st[st.rfind(")") + 2:].split()[0]
-        if state == "Z":
-            return False
-        os.kill(pid, 0)
-        return True
-    except OSError:
-        return False
-
-
 # A dedicated subreaper for ONE cancelled wrapper (never pytest itself): the wrapper's orphaned descendants are
 # adopted here and waited for, so none stays Z under an outer strict supervisor. It only waits, never signals. A live
 # survivor stays alive and, once this shim exits, passes to the outer supervisor where it is still visible.
@@ -453,18 +443,18 @@ def test_reaped_can_start_more_than_one_target_in_one_test(reaped):
         assert (proc.returncode, out) == (0, f"{n}\n"), err
 
 
-def _observe_leaks(child_pid: int, grand_pid: int) -> tuple[bool, bool]:
+def _observe_leaks(child_pid: int, grand_pid: int) -> tuple[str | None, str | None]:
     import time
 
     deadline = time.monotonic() + 0.5
-    while time.monotonic() < deadline and (_pid_alive(child_pid) or _pid_alive(grand_pid)):
+    while time.monotonic() < deadline and (survivor(child_pid) or survivor(grand_pid)):
         time.sleep(0.05)
-    return _pid_alive(child_pid), _pid_alive(grand_pid)
+    return survivor(child_pid), survivor(grand_pid)
 
 
-def _assert_no_leak(label: str, child_pid: int, grand_pid: int, child_leaked: bool, grand_leaked: bool) -> None:
-    assert not child_leaked, f"{label} leaked orphan CLI child pid {child_pid}"
-    assert not grand_leaked, f"{label} leaked orphan grandchild pid {grand_pid}"
+def _assert_no_leak(label: str, child: str | None, grandchild: str | None) -> None:
+    assert not child, f"{label} leaked orphan CLI child: {child}"
+    assert not grandchild, f"{label} leaked orphan grandchild: {grandchild}"
 
 
 def _publish_pids(pid_file: Path) -> str:
@@ -521,11 +511,11 @@ def test_run_cli_cancel_leak_check_fails_when_terminate_pgrp_does_nothing(tmp_pa
         leaked = _observe_leaks(child_pid, grand_pid)
         assert proc.returncode == 130, (proc.returncode, out, err)
         if noop_kill:
-            assert leaked == (True, True), ("no live witness", child_pid, grand_pid, leaked)
+            assert all(leaked), ("no live witness", child_pid, grand_pid, leaked)
             with pytest.raises(AssertionError, match="leaked orphan"):
-                _assert_no_leak("mutant", child_pid, grand_pid, *leaked)
+                _assert_no_leak("mutant", *leaked)
         else:
-            _assert_no_leak("run_cli", child_pid, grand_pid, *leaked)
+            _assert_no_leak("run_cli", *leaked)
     finally:
         for p in (child_pid, grand_pid):
             try:
@@ -611,7 +601,7 @@ def test_cancelled_wrapper_kills_cli_children_no_orphan_and_emits_130(tmp_path, 
                 pass
     exp_rc = (128 + signal.SIGTERM) if kind == "make_lods" else 130
     assert proc.returncode == exp_rc, (kind, proc.returncode, out, err)
-    _assert_no_leak(kind, child_pid, grand_pid, child_leaked, grand_leaked)
+    _assert_no_leak(kind, child_leaked, grand_leaked)
     evs = _events(ev.read_text()) if ev.exists() else []
     assert evs and evs[-1]["event"] == "error", (kind, evs, err)
     assert evs[-1]["reason"] == "cancelled" and evs[-1]["exit_code"] == exp_rc, evs[-1]
@@ -658,9 +648,10 @@ def test_second_signal_inside_the_grace_leaves_no_survivor(tmp_path, module, nam
         with pytest.raises(Second):
             terminate(proc, grace_s=5.0)
         deadline = time.monotonic() + 1
-        while time.monotonic() < deadline and any(map(_pid_alive, pids)):
+        while time.monotonic() < deadline and any(map(survivor, pids)):
             time.sleep(0.02)
-        assert [p for p in pids if _pid_alive(p)] == []
+        live = list(filter(None, map(survivor, pids)))
+        assert not live, live
         assert proc.returncode == -signal.SIGKILL
         assert member.wait(timeout=2) == -signal.SIGKILL
     finally:
@@ -809,7 +800,7 @@ def test_cancelled_route_during_consolidation_kills_cli_children_no_orphan_no_ou
             except OSError:
                 pass
     assert proc.returncode == 130, (proc.returncode, out, err)
-    assert not child_leaked and not grand_leaked, (child_pid, grand_pid)
+    _assert_no_leak("route", child_leaked, grand_leaked)
     assert not list(out_dir.glob("routed.*")) and not (out_dir / "route.json").exists(), sorted(out_dir.iterdir())
     evs = _events(ev.read_text())
     assert evs[-1]["event"] == "error" and evs[-1]["reason"] == "cancelled" and evs[-1]["exit_code"] == 130, evs[-1]

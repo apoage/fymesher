@@ -10,6 +10,9 @@ _SELF_LEASED_BLENDER_PREFIXES = (("scripts", "bake"), ("scripts", "lod"))
 
 
 def pytest_terminal_summary(terminalreporter):
+    bench = sum(it.get_closest_marker("bench_mesh") is not None for it in terminalreporter.stats.get("deselected", []))
+    if bench:
+        terminalreporter.write_line(f"{bench} bench_mesh test(s) deselected; populate ~/.cache/fymesher-bench and run with -m bench_mesh")
     deselected = [it for it in terminalreporter.stats.get("deselected", []) if it.get_closest_marker("blender")]
     if deselected:
         root = Path(terminalreporter.config.rootpath)
@@ -231,6 +234,14 @@ def pytest_collection_modifyitems(config, items):
     FYM-KL2mw: a test marked `needs_facts_file` (the guard that those tests really run without cargo) is opt-in the
     same way: without the file there is nothing for it to prove."""
     root = Path(config.rootpath)
+    # Keep cached landing and nightly runs mandatory (even a partial cache must fail).
+    # README collection always describes a public checkout, independent of local assets.
+    if "bench_mesh" not in config.option.markexpr and (os.environ.get("FYM_PUBLIC_COLLECTION") or
+            not (Path.home() / ".cache/fymesher-bench").is_dir()):
+        excluded = [it for it in items if it.get_closest_marker("bench_mesh")]
+        if excluded:
+            config.hook.pytest_deselected(items=excluded)
+            items[:] = [it for it in items if not it.get_closest_marker("bench_mesh")]
     for it in items:
         try:
             rel = Path(str(it.path)).resolve().relative_to(root)

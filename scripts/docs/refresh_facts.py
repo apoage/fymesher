@@ -312,7 +312,8 @@ def parse_pytest(stdout: str) -> dict:
 
 
 def collect_pytest() -> dict:
-    r = _run([_python(), "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"])
+    r = _run([_python(), "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
+             env={"FYM_PUBLIC_COLLECTION": "1"})
     if r.returncode != 0:
         raise CollectError(f"pytest --collect-only exited {r.returncode}:\n{(r.stdout + r.stderr)[-2000:]}")
     return parse_pytest(r.stdout)
@@ -451,7 +452,7 @@ def render_tests(facts: dict) -> str:
     out = [f"Counted, not run: `cargo test --locked -- --list` over the default workspace members "
            f"({', '.join(crates)}) lists **{total} tests** ({ign} of them `#[ignore]`d, run with `-- --ignored`); "
            f"`python -m pytest --collect-only -q` collects **{py['collected']} tests** "
-           f"({py['deselected']} deselected by `pytest.ini`'s default marker filter).", "",
+           f"({py['deselected']} deselected by default without the benchmark cache).", "",
            "| suite | target | tests | ignored |", "|---|---|---:|---:|"]
     for r in cargo:
         if r["tests"] or r["ignored"]:
