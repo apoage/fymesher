@@ -23,6 +23,8 @@ pub enum DecimateMode {
         /// FYM-DC1: staged stall recovery (FYM-D1 passes 2-4, WATERTIGHT RULE kept) when strict QEM stalls above the
         /// budget (`--stall-recovery on|off`)
         stall_recovery: bool,
+        /// Sample visible back faces before accepting late collapses.
+        guard_folds: bool,
         /// FYM-FIX319: [`DecimateParams::volume_floor`] (binds each closed component; FYM-FIX333).
         volume_floor: Option<f64>,
         /// FYM-FIX333: [`DecimateParams::volume_scale`] (after a pre-pass only).
@@ -52,6 +54,7 @@ impl DecimateMode {
             crease_weight: CLI_CREASE_WEIGHT,
             max_normal_turn_deg: CLI_MAX_NORMAL_TURN_DEG,
             stall_recovery: CLI_STALL_RECOVERY,
+            guard_folds: false,
             volume_floor: None,
             volume_scale: None,
         }
@@ -64,6 +67,7 @@ impl DecimateMode {
             crease_weight,
             max_normal_turn_deg: DecimateParams::default().max_normal_turn_deg,
             stall_recovery: false,
+            guard_folds: false,
             volume_floor: None,
             volume_scale: None,
         }
@@ -156,7 +160,7 @@ pub fn decimate(mut m: TriMesh, target_faces: usize, mode: DecimateMode) -> Deci
             let (d, st) = crate::decimate::working_copy(&m, &wp);
             DecimateOut { mesh: d, pinch_vertices_split: pinch, run: DecimateRun::Work { params: wp, stats: st }, volume: None, vanished: None }
         }
-        DecimateMode::Plain { crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, volume_floor, volume_scale } => {
+        DecimateMode::Plain { crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, guard_folds, volume_floor, volume_scale } => {
             decimate_params(
                 m,
                 false,
@@ -167,6 +171,7 @@ pub fn decimate(mut m: TriMesh, target_faces: usize, mode: DecimateMode) -> Deci
                     crease_weight,
                     max_normal_turn_deg,
                     stall_recovery,
+                    guard_folds,
                     volume_floor,
                     volume_scale,
                     zero_ties_by_length: true,

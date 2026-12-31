@@ -20,6 +20,8 @@ Options:
           Refuse a collapse that turns a face normal by more than this many degrees (FYM-DC1 default 90; before: 60) [default: 90]
       --stall-recovery <STALL_RECOVERY>
           When strict QEM stalls above the budget: staged stall recovery (relaxed placements, then topology-simplifying contractions; a closed mesh stays closed). on (FYM-DC1 default) | off (before DC1: stop above the budget). The pre-DC1 output: --crease-deg 35 --crease-weight 100 --max-normal-turn-deg 60 --stall-recovery off [default: on] [possible values: on, off]
+      --guard-folds
+          Reject late collapses (at most 40000 faces) that increase sampled visible back faces. May miss the budget; not a guarantee against folds
       --keep-components
           FYM-DC3 (opt-in, default off): no collapse deletes a closed part (vertex-connected component) of the input, opens it or loses its volume sign (outward-wound stays outward, inward-wound stays inward; nesting is not checked: a cavity part may end up outside its solid); when the budget needs that, the output stops above it (a missed budget: exit 4 outside the BH1 tolerance band, exit 0 inside it; an open output's exit 3 first) and the JSON `keep_components` says so (`target_met`). Fail closed (FYM-DC3f): a flat closed part, or an output that would still lose / open / flip a part (e.g. at a GLB's f32 precision), is refused with nothing written (exit 2). Plain QEM with --stall-recovery on only (refused with --work / --weights / --controls / --prepass)
       --work <WORK>

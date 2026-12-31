@@ -1,4 +1,4 @@
-//! FYM-C1: `clean` param `close: outer` ends CLOSED. One synthetic fixture per refused-loop class of the census
+//! `close: outer` should close repairable loops but not retain a pierced cap. One fixture per refused-loop class of the census
 //! (`CloseStats::census`): a loop whose fill a separate part pierces far from it (`through_body`), a loop whose rim
 //! crosses another layer (`crossing_layer`), and a loop whose fill its own neighbourhood pierces (`near_fold`, closed
 //! by the MeshFix erosion without a pierced fill). Without the param every fixture stays open (`big_pierced`).
@@ -147,6 +147,57 @@ fn c1_near_fold_loop_is_eroded_and_refilled_without_a_pierced_fill() {
     assert_eq!(forced_pierced, 0, "closed by erosion + refill, not by a pierced fill: {:?}", c.rounds);
     assert_eq!(c.input_vertex_share, 1.0, "only the spike's vertex ring goes, no vertex moves");
     assert_eq!(topo_summary(&out).components, 1);
+}
+
+#[test]
+fn clean_outer_leaves_the_bowl_rim_open_when_the_cap_still_pierces_a_post() {
+    // Missing strip at the lip of a thick square bowl. The inner floor rises into a post
+    // above both rims, too far from the lip in vertex rings for local erosion to remove.
+    let mut m = open_top_cube();
+    let mut ring = |r: f64, z: f64, first: bool| {
+        let start = m.n_verts() as u32;
+        for (x, y) in [(-r, -r), (r, -r), (r, r), (-r, r)] {
+            m.positions.push([x, y, z]);
+        }
+        if !first {
+            for i in 0..4 {
+                let (a, b) = (start + i, start + (i + 1) % 4);
+                m.triangles.extend([[a - 4, b - 4, b], [a - 4, b, a]]);
+            }
+        }
+        start
+    };
+    for i in 0..=30 {
+        ring(0.42, 0.48 - 0.029 * i as f64, i == 0);
+    }
+    ring(0.08, -0.39, false);
+    let v = ring(0.08, 0.7, false);
+    m.triangles.extend([[v, v + 1, v + 2], [v, v + 2, v + 3]]);
+    append(&mut m, &scaled_xyz(&cube(), [0.1, 0.1, 0.3], [0.23, 0.1, 0.45]));
+
+    let (open, _) = run(&m, "");
+    let messages = std::sync::Mutex::new(Vec::new());
+    let (_, default) = run(&m, "outer");
+    assert!(!default.close.unwrap().undone);
+    let params = CleanParams { close: "outer".into(), close_reject_crossings: true, ..base() };
+    let (guarded, report) = clean(&m, &params, &|_| {});
+    assert!(report.close.unwrap().undone);
+    assert_eq!(guarded.triangles, open.triangles);
+    assert_eq!(guarded.positions, open.positions);
+    let params = CleanParams { close_max_hidden_gain: 1e-12, ..params };
+    let (out, rep) = clean(&m, &params, &|s| messages.lock().unwrap().push(s.to_owned()));
+    let c = rep.close.unwrap();
+    assert!(c.rounds.iter().any(|r| r.forced_pierced_tris > 0));
+    assert!(c.undone, "unresolved cap must not survive skin.outer");
+    assert_eq!((c.hidden_area_before, c.hidden_area_after, c.hidden_gain), (None, None, None));
+    let messages = messages.into_inner().unwrap();
+    assert_eq!(messages.iter().filter(|s| s.contains("close undone")).count(), 1);
+    assert!(messages.iter().any(|s| s.contains("fill crossings remain")));
+    assert!(!c.watertight_after);
+    assert_eq!(c.boundary_edges_after, topo_summary(&open).boundary_edges);
+    assert_eq!(out.triangles, open.triangles);
+    assert_eq!(out.positions, open.positions);
+    assert!(rep.boundary_edges_final > 0);
 }
 
 #[test]

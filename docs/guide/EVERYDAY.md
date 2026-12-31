@@ -3,8 +3,10 @@
 These commands are solid on meshes up to about a million triangles. For bigger inputs, read
 [BIG_MESHES.md](BIG_MESHES.md) first.
 
-File names in the commands: `model.glb` is a small textured game model, `generated.glb` is a mesh from an AI
-generator, `in.glb` is any mesh. Python scripts run from the repository root with a Python that has numpy and scipy
+Use your own files in the commands: `model.glb` is a small textured model, `generated.glb` is a mesh from an AI
+generator, `prop.glb` is a textured generated prop with UVs and a base-colour texture, and `in.glb` is any mesh.
+For the specialised examples, use a nested mesh (`nested.glb`), a symmetric mesh (`symmetric.glb`), a part
+(`part.glb` or `part.obj`) or a quad mesh (`quads.obj`). Python scripts run from the repository root with numpy and scipy
 (the repository's `.venv`). Set `FYMESHER_BIN` to your binary, or pass `--fymesher <path>`.
 
 ## Output, errors and exit codes
@@ -79,6 +81,8 @@ planes. The other defaults are `--crease-weight 0.5`, `--max-normal-turn-deg 90`
 pre-DC1 output comes from `--crease-deg 35 --crease-weight 100 --max-normal-turn-deg 60 --stall-recovery off`.
 Geometry only. The output is checked against the input. A closed input that comes out open exits 3, and an output
 more than 10 % over `--target-faces` exits 4 (see "Output, errors and exit codes").
+
+If thin walls on a closed mesh turn inside out at low budgets, try `--guard-folds`: it rejects collapses that expose more back-facing samples in 14 views, but costs time and memory, can miss the budget and cannot guarantee a fold-free result.
 
 Decimation protects every closed part, whichever way its faces are wound; open parts are not protected and are counted
 in the report. A closed part whose next collapse would take it below 80 % of its volume is frozen there, and the other
@@ -159,14 +163,15 @@ python3 scripts/lod/make_lods.py --in prop.glb --out lods --faces 12000,3200,160
 Which command to run for which kind of generated mesh (closed prop, open garment, double wall, multi-part, huge), with measured
 results against Blender and the failures to expect: the decision table at the top of [GENERATED_MESHES.md](GENERATED_MESHES.md#which-path-for-which-generated-mesh-measured).
 
-A big original (millions of faces): `--reduce-first N` decimates it to N faces first, runs the geometry steps on that
-copy and still bakes the textures from the original.
+`--reduce-first N` runs the geometry steps on a copy decimated to N faces and still bakes the textures from the
+original. Choose N above the largest LOD budget and below the input face count. For the prop above, try:
 
 ```bash
-python3 scripts/lod/make_lods.py --in big.glb --out lods --faces 3200,1600,500 --tex 2048 --source generated --reduce-first 1000000
+python3 scripts/lod/make_lods.py --in prop.glb --out lods --faces 3200,1600,500 --tex 2048 --source generated --reduce-first 8000
 ```
 
-It is off by default and applies to the bake routes only (`keep-uv` and `best` are refused: the reduced copy has no
+For an original with several million faces, try `--reduce-first 1000000` instead.
+The option is off by default and applies to the bake routes only (`keep-uv` and `best` are refused: the reduced copy has no
 UVs). Above 4,000,000 faces a run without it prints one line that names it.
 
 `--source auto|generated|authored` (also on `route.py` and as a Source control in the Blender panel) is the hint:

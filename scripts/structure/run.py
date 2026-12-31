@@ -458,8 +458,67 @@ def _main_parsed(a: argparse.Namespace) -> int:
             shutil.rmtree(work, ignore_errors=True)
 
 
+def _compare_plain(cli, inp, out, work, lv, program, V, F, vis, timeout_s):
+    """Use the actual emitted count, not the requested ceiling. Never substitute an unguarded mesh."""
+    import fym_io
+    import output_guard as OG
+    import terms_engine as TE
+
+    n = lv["tris"]
+    plain = work / "plain.obj"
+    plain.unlink(missing_ok=True)
+    note = lv["comparison"] = {"selected": "program", "faces": n, "program": program.get("quality")}
+    try:
+        args = ["decimate", str(inp), "-o", str(plain), "--target-faces", str(n)]
+        rc, _, err = fym_io._run_fymesher(cli, args, timeout_s)
+        welded = work / "input_welded.glb"
+        if rc == 2 and welded.is_file():
+            plain.unlink(missing_ok=True)
+            args[1] = str(welded)
+            rc, _, err = fym_io._run_fymesher(cli, args, timeout_s)
+        if rc not in fym_io.CLI_WRITTEN or not plain.is_file():
+            raise ValueError(f"exit {rc}, no usable output: {err.strip()[-120:]}".rstrip(": "))
+        vp, fp = fym_io.load_any_mesh(plain, weld=False)
+        if not len(fp):
+            raise ValueError("empty output")
+    except (ValueError, OSError, IndexError) as e:
+        note["why"] = f"plain decimate target {n}: {e}"
+        lv.setdefault("cook_failures", []).append(note["why"])
+        return program
+    if len(fp) != n:
+        note["why"] = f"plain decimate returned {len(fp)} faces, not {n}"
+        return program
+    be = TE.boundary_edge_count(vp, fp)
+    if be and lv["watertight"]["input_closed"]:
+        note["why"] = "plain would open the closed input"
+        return program
+    check = OG.check(cli, inp, plain, V, F, vis, timeout_s=timeout_s, ref_fallback=welded)
+    note["plain"] = check.get("quality")
+    take, note["why"] = OG.prefer_plain(program, check)
+    if not take:
+        return program
+
+    # --keep-work preserves the rejected drawing for inspection alongside the cook scratch.
+    (out / lv["obj"]).replace(out / "work" / f"program_{lv['level']}.obj")
+    plain.replace(out / lv["obj"])
+    note["selected"] = "plain"
+    # Keep the history of partial redraw attempts, not their face indices on the discarded mesh.
+    residual = {"faces_in": len(F), "recipe": f"fymesher decimate --target-faces {n}", "budget": n, "tris": n}
+    if "partial" in lv["residual"]:
+        residual["partial"] = {"cooks": lv["residual"]["partial"]["cooks"], "selected": False}
+    lv.update(program_tris=0, residual_tris=n, residual=residual, per_region=[], dropped_detail=[],
+              resolution_used=lv["resolution"], term_detail_coarsened_steps=0, components_moved_to_residual=0)
+    lv["watertight"]["output_boundary_edges"] = be
+    guides = out / lv["guides"]
+    g = json.loads(guides.read_text())
+    g.update(strokes=[], loops=[])
+    g["meta"]["note"] = "plain reduction: no program guides"
+    guides.write_text(json.dumps(g, indent=1, sort_keys=True) + "\n")
+    return check
+
+
 def _guard_levels(cli: Path, inp: Path, out: Path, objs: list[tuple[str, str]], V0, F0, timeout_s: int,
-                  min_silhouette: bool = False) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+                  min_silhouette: bool = False, terms_levels=None) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
     """FYM-FS12 output guard (output_guard.py) on every emitted mesh [(level, file name in out)]: returns the per-level
     verdicts and the first failing one (None = all pass). A failing mesh is kept as guard_rejected_<level>.obj for
     inspection; the run then DECLINES (exit 10): a wrong shape is never returned as `ok`."""
@@ -475,6 +534,11 @@ def _guard_levels(cli: Path, inp: Path, out: Path, objs: list[tuple[str, str]], 
         for level, name in objs:
             r = OG.check(cli, inp, out / name, V0, F0, vis, timeout_s=min(600, max(30, timeout_s)),
                          sil_applies=(level != "min" or min_silhouette), ref_fallback=welded)
+            if terms_levels and level != "min":
+                lv = terms_levels[level]
+                start, end = lv["residual"].get("partial", {}).get("redrawn_face_range", (0, 0))
+                if lv["program_tris"] or end > start:
+                    r = _compare_plain(cli, inp, out, gw, lv, r, V0, F0, vis, min(600, max(30, timeout_s)))
             row = {"level": level, "pass": r["pass"], "why": r["why"], "measured": r["measured"],
                    "thresholds": r["thresholds"], "reference": r["reference"].split(" (")[0]}
             rows.append(row)
@@ -561,6 +625,14 @@ def _run_terms(a, inp: Path, out: Path, cli: Path, fixes: tuple[str, ...], level
         doc["levels"].append(TE.emit_level(an, b, out, TE.level_name(b), cli, max(30, a.timeout - 30), fixes))
     first = doc["levels"][0]
     bad_lv = [lv for lv in doc["levels"] if lv.get("status") == "declined"]
+    objs = [(str(lv["level"]), lv["obj"]) for lv in doc["levels"] if lv.get("obj")]
+    bad = None
+    if objs and not bad_lv:
+        doc["guard"], bad = _guard_levels(cli, inp, out, objs, V0, F0, a.timeout, a.guard_min_silhouette,
+                                         {lv["level"]: lv for lv in doc["levels"]})
+    for lv in doc["levels"]:
+        for failure in lv.get("cook_failures", []):
+            print(f"structure: WARNING level {lv['level']} cook failed: {failure}", file=sys.stderr)
     if bad_lv:  # FYM-FS1b budget / watertight guard (c): no mesh, exit 10: the router takes another arm
         doc["status"] = "declined"
         doc["mesh"] = None
@@ -570,17 +642,13 @@ def _run_terms(a, inp: Path, out: Path, cli: Path, fixes: tuple[str, ...], level
         print(json.dumps({"status": "declined", "level": bad_lv[0]["level"], "why": bad_lv[0]["declined_why"]}))
         return EXIT_DECLINED
     ok = all(lv["obj"] for lv in doc["levels"])
-    objs = [(str(lv["level"]), lv["obj"]) for lv in doc["levels"] if lv.get("obj")]
-    if objs:  # FYM-FS12 output guard
-        doc["guard"], bad = _guard_levels(cli, inp, out, objs, V0, F0, a.timeout,
-                                         a.guard_min_silhouette)
-        if bad is not None:
-            doc["status"] = "declined"
-            doc["mesh"] = None
-            doc["decision"] = {**dec, "declined_level": bad["level"], "why": _guard_why(bad)}
-            (out / "program.json").write_text(_dump(doc))
-            print(json.dumps({"status": "declined", "level": bad["level"], "why": doc["decision"]["why"]}))
-            return EXIT_DECLINED
+    if bad is not None:
+        doc["status"] = "declined"
+        doc["mesh"] = None
+        doc["decision"] = {**dec, "declined_level": bad["level"], "why": _guard_why(bad)}
+        (out / "program.json").write_text(_dump(doc))
+        print(json.dumps({"status": "declined", "level": bad["level"], "why": doc["decision"]["why"]}))
+        return EXIT_DECLINED
     if first["obj"]:
         shutil.copyfile(out / first["obj"], out / "structure.obj")
         if a.copy_to is not None:

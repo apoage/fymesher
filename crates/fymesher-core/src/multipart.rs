@@ -1136,6 +1136,7 @@ fn build_dp(
         stall_keep_components: false,
         stall_track_parts: false,
         stall_min_volume_ratio: crate::decimate::RECOVERY_MIN_VOLUME_RATIO,
+        guard_folds: false,
         report_volume: false,
         volume_floor: None,
         volume_scale: None,

@@ -227,7 +227,8 @@ def test_ladder_from_one_program_is_deterministic_and_drops_the_bevel_at_low_lev
     outs = []
     for k in (1, 2):
         o = tmp_path / f"o{k}"
-        rc, so, err = _run("--in", m, "--out", o, "--levels", "min,200,20000", "--fymesher", BIN, "--no-csg-hint")
+        rc, so, err = _run("--in", m, "--out", o, "--levels", "min,200,20000", "--fymesher", BIN, "--no-csg-hint",
+                           "--keep-work")
         assert rc == 0, err
         outs.append(o)
     for name in ("program.json", "level_min.obj", "level_200.obj", "level_20000.obj", "guides_20000.json"):
@@ -237,9 +238,23 @@ def test_ladder_from_one_program_is_deterministic_and_drops_the_bevel_at_low_lev
     assert abs(doc["terms"][0]["params"]["bevel"] - 0.15) < 0.02
     tris = {lv["level"]: lv["tris"] for lv in doc["levels"]}
     assert tris["min"] == 12 and tris["200"] == 12 and tris["20000"] > 12
-    # FYM-STR1: the written levels match the program, are closed, and sit on the box of half-extents 0.8 x 0.5 x 0.4
+    # The 12-face box loses on silhouette. Check the delivered meshes against decimate independently,
+    # and keep the original bounds, closure and budget checks on the actual program drawings as well.
+    assert doc["levels"][1]["comparison"]["selected"] == "plain"
+    assert "sil_iou_mean" in doc["levels"][1]["comparison"]["why"]
     for lv, budget in (("min", None), ("200", 200), ("20000", 20000)):
-        m = meshfile(outs[0] / f"level_{lv}.obj")
+        delivered = outs[0] / f"level_{lv}.obj"
+        actual = meshfile(delivered)
+        assert actual.tris == tris[lv] and actual.boundary_edges == 0 and (budget is None or actual.tris <= budget)
+        drawing = delivered
+        if budget is not None:
+            plain = tmp_path / f"plain_{lv}.obj"
+            subprocess.run([BIN, "decimate", tmp_path / "bev.obj", "-o", plain, "--target-faces", str(tris[lv])],
+                           check=True, timeout=60)
+            assert delivered.read_bytes() == plain.read_bytes()
+            drawing = outs[0] / "work" / f"program_{lv}.obj"
+            assert drawing.read_bytes() == (outs[1] / "work" / drawing.name).read_bytes()
+        m = meshfile(drawing)
         assert m.tris == tris[lv] and m.boundary_edges == 0 and (budget is None or m.tris <= budget), (lv, m.tris)
         ext = m.positions.max(0) - m.positions.min(0)
         assert np.allclose(ext, (1.6, 1.0, 0.8), atol=0.02), (lv, ext)

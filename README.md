@@ -36,7 +36,7 @@ From `fymesher --help` (fymesher 0.0.1):
 | `diagnose <INPUT>` | Read-only defect report: components (all, classified), non-manifold edges (faces per edge, clusters), boundary loops, duplicate / degenerate faces, T-junctions, orientation, double walls, self-intersections (opt-in), attributes and a verdict with the cleanup commands that address each finding | `--json`, `--progress`, `--mark`, `--mark-max-faces`, `--max-list`, `--weld`, `--debris-area`, `--self-intersections`, `--visibility`, `--uv-overlaps` |
 | `features <INPUT>` | Sharp-feature detection summary | `--angle`, `--progress`, `--weld`, `--mode`, `--params`, `--dump`, `--guides`, `--length-per-area` |
 | `field <INPUT>` | S4 cross-field (M2): [pre-decimate] -> features -> 4-RoSy field solve; writes \<out>/field_report.json, \<out>/features.json, \<out>/field_dirs.f32 (per face x,y,z of one cross direction), \<out>/singularities.json and, when pre-decimated, \<out>/work.glb | `-o/--out` (required), `--progress`, `--predecimate`, `--weld`, `--features`, `--feature-angle`, `--feature-params`, `--params`, `--guides`, `--thin-bands`, `--thin-min-edges`, `--parallel-nms`, `--allow-open` |
-| `decimate <INPUT>` | S1b working copy: pinch-vertex split + crease-aware QEM decimation to N faces | `-o/--output` (required), `--target-faces` (required), `--progress`, `--crease-deg`, `--crease-weight`, `--max-normal-turn-deg`, `--stall-recovery`, `--keep-components`, `--work`, `--weights`, `--controls`, `--allow-open`, `--allow-over-budget`, `--allow-volume-loss`, `--prepass`, `--prepass-faces`, `--prepass-threshold`, `--prepass-crease-deg` |
+| `decimate <INPUT>` | S1b working copy: pinch-vertex split + crease-aware QEM decimation to N faces | `-o/--output` (required), `--target-faces` (required), `--progress`, `--crease-deg`, `--crease-weight`, `--max-normal-turn-deg`, `--stall-recovery`, `--guard-folds`, `--keep-components`, `--work`, `--weights`, `--controls`, `--allow-open`, `--allow-over-budget`, `--allow-volume-loss`, `--prepass`, `--prepass-faces`, `--prepass-threshold`, `--prepass-crease-deg` |
 | `remesh <INPUT>` | Remesh to one output: feature-preserving isotropic triangles (--mode tri, the default) or one quad LOD (--mode quad\|quad-dominant) | `-o/--output` (required), `--progress`, `--target-edge`, `--target-faces`, `--target-rel`, `--iterations`, `--feature-angle`, `--guides`, `--weld`, `--mode`, `--features`, `--predecimate`, `--budget-iterations`, `--guarded`, `--no-repair`, `--backend`, `--allow-open`, `--allow-over-budget` |
 | `quad <INPUT>` | M3 quads: working copy -> cross-field -> backend extraction -> cleanup -> ring-collapse LODs at the budgets -> Hoppe refit to the input (the cleaned HIGH). | `-o/--out` (required), `--budgets` (required), `--progress`, `--mode`, `--backend`, `--params`, `--rb-params`, `--work`, `--guides`, `--allow-open`, `--allow-over-budget`, `--prepass`, `--prepass-faces`, `--prepass-threshold`, `--prepass-crease-deg` |
 | `guide-check <MESH>` | M4 gate check of one output against a guide file: exact loops exist, flow-stroke alignment, poles, mirror identity | `--guides` (required), `--surface` (required), `--s0` (required), `--progress`, `--params`, `--report`, `--lod` |
@@ -71,7 +71,7 @@ See [known problems](docs/guide/KNOWN_PROBLEMS.md) before relying on a result.
 - **Levels of detail:** [make_lods.py](scripts/lod/README.md) can keep existing UVs or bake new maps.
   The [router](scripts/router/README.md) can try several methods and score their results. No method wins on
   every input: in the [original five-prop benchmark](docs/m6/BENCH_v02.md), none beat the voxel baseline overall.
-- **Thin separate bush leaves** (opt-in): `fymesher run builtin:decimate bush.glb -o lod --attributes --set decimate.target_faces=1000 --set 'decimate.thin_leaves={"uv":[0.5,0,1,1],"seed":17}'`. Replace the example UV0 rectangle `[min_u,min_v,max_u,max_v]` with one containing only whole leaf islands, clear of all support UVs. No automatic detection: at least two separate leaf components and some support are required; partial triangles, mixed welded components and vertex controls are refused. Each vertex-connected leaf group is one unit. From the same input and seed, smaller targets keep prefixes of the same order within the leaves' input face share. Survivors grow by the square root of the total-to-kept leaf area ratio (at most 2×) about their vertex nearest the original support. Attribute QEM gets the remaining budget; it can stall or move branches away from those pivots. See `decimate[].thin_leaves` and `decimate[].support` in the report. Not designed for individual leaflets on palm fronds.
+- **Thin separate bush leaves** (opt-in): replace `bush.glb` with your own bush mesh in `fymesher run builtin:decimate bush.glb -o lod --attributes --set decimate.target_faces=1000 --set 'decimate.thin_leaves={"uv":[0.5,0,1,1],"seed":17}'`. Replace the example UV0 rectangle `[min_u,min_v,max_u,max_v]` with one containing only whole leaf islands, clear of all support UVs. No automatic detection: at least two separate leaf components and some support are required; partial triangles, mixed welded components and vertex controls are refused. Each vertex-connected leaf group is one unit. From the same input and seed, smaller targets keep prefixes of the same order within the leaves' input face share. Survivors grow by the square root of the total-to-kept leaf area ratio (at most 2×) about their vertex nearest the original support. Attribute QEM gets the remaining budget; it can stall or move branches away from those pivots. See `decimate[].thin_leaves` and `decimate[].support` in the report. Not designed for individual leaflets on palm fronds.
 - **Quads:** the default backend uses a cross-field. The alternative QuadWild-style backend is GPL.
   The optional `quadriflow` feature needs a separately installed QuadriFlow executable.
 - **Tools:** the [Blender extension](blender_addon/README.md) calls the CLI. The [MCP server](mcp/README.md)
@@ -272,7 +272,7 @@ MB = MiB: a `peak_kb` column is printed as kB / 1024 rounded to whole MB; a `pea
 
 <!-- facts:begin tests -->
 
-Counted, not run: `cargo test --locked -- --list` over the default workspace members (fymesher-cli, fymesher-core, fymesher-mikk, fymesher-quadriflow, fymesher-quadwild) lists **2160 tests** (20 of them `#[ignore]`d, run with `-- --ignored`); `python -m pytest --collect-only -q` collects **2151 tests** (497 deselected by default without the benchmark cache).
+Counted, not run: `cargo test --locked -- --list` over the default workspace members (fymesher-cli, fymesher-core, fymesher-mikk, fymesher-quadriflow, fymesher-quadwild) lists **2170 tests** (20 of them `#[ignore]`d, run with `-- --ignored`); `python -m pytest --collect-only -q` collects **2206 tests** (514 deselected by default without the benchmark cache).
 
 | suite | target | tests | ignored |
 |---|---|---:|---:|
@@ -323,6 +323,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | cargo fymesher-cli | tests/fix342_guide_check_hostile.rs | 5 | 0 |
 | cargo fymesher-cli | tests/fix345_floor_freeze_cli.rs | 6 | 0 |
 | cargo fymesher-cli | tests/fix347_bake_honest.rs | 4 | 0 |
+| cargo fymesher-cli | tests/fix365_decimate_folds.rs | 3 | 0 |
 | cargo fymesher-cli | tests/gm1_consolidate_cli.rs | 5 | 1 |
 | cargo fymesher-cli | tests/gm1v_cli.rs | 2 | 0 |
 | cargo fymesher-cli | tests/gm4_recipe_closed_cli.rs | 1 | 0 |
@@ -368,7 +369,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | cargo fymesher-cli | tests/voxel_cli.rs | 17 | 0 |
 | cargo fymesher-cli | tests/w1_material_passthrough.rs | 20 | 0 |
 | cargo fymesher-cli | tests/wt1_watertight.rs | 9 | 0 |
-| cargo fymesher-cli | unit src/main.rs | 22 | 0 |
+| cargo fymesher-cli | unit src/main.rs | 23 | 0 |
 | cargo fymesher-core | tests/a11_nonmanifold_cut.rs | 9 | 0 |
 | cargo fymesher-core | tests/a12_multipart_attrs.rs | 7 | 0 |
 | cargo fymesher-core | tests/a13_floor.rs | 5 | 0 |
@@ -382,7 +383,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | cargo fymesher-core | tests/a7_normal_creases.rs | 7 | 0 |
 | cargo fymesher-core | tests/a8_normal_repair.rs | 18 | 0 |
 | cargo fymesher-core | tests/a9_normal_quadric.rs | 10 | 0 |
-| cargo fymesher-core | tests/attributes_slide.rs | 14 | 0 |
+| cargo fymesher-core | tests/attributes_slide.rs | 16 | 0 |
 | cargo fymesher-core | tests/attributes_step1.rs | 2 | 0 |
 | cargo fymesher-core | tests/attributes_step1_extra.rs | 23 | 0 |
 | cargo fymesher-core | tests/attributes_step2.rs | 10 | 0 |
@@ -396,7 +397,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | cargo fymesher-core | tests/bk5_known_gaps.rs | 11 | 0 |
 | cargo fymesher-core | tests/bk7_bake_fast.rs | 3 | 0 |
 | cargo fymesher-core | tests/bvh_nocopy_g7v.rs | 9 | 0 |
-| cargo fymesher-core | tests/c1_close_outer.rs | 7 | 0 |
+| cargo fymesher-core | tests/c1_close_outer.rs | 8 | 0 |
 | cargo fymesher-core | tests/c2_closed_input.rs | 11 | 1 |
 | cargo fymesher-core | tests/c2_decimate_coincident.rs | 7 | 0 |
 | cargo fymesher-core | tests/c3_one_skin.rs | 7 | 0 |
@@ -481,7 +482,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | cargo fymesher-core | tests/visibility.rs | 23 | 0 |
 | cargo fymesher-core | tests/voxel.rs | 38 | 0 |
 | cargo fymesher-core | tests/x3b_seam_free.rs | 9 | 0 |
-| cargo fymesher-core | unit src/lib.rs | 564 | 2 |
+| cargo fymesher-core | unit src/lib.rs | 567 | 2 |
 | cargo fymesher-mikk | unit src/lib.rs | 1 | 0 |
 | cargo fymesher-quadriflow | tests/module.rs | 12 | 0 |
 | cargo fymesher-quadriflow | tests/timeout_echild.rs | 1 | 0 |
@@ -511,7 +512,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | pytest | blender_addon/tests/test_polish6_fast_mesh.py | 6 | - |
 | pytest | blender_addon/tests/test_polish6_live_cancel.py | 14 | - |
 | pytest | blender_addon/tests/test_polish6_node_ownership.py | 10 | - |
-| pytest | blender_addon/tests/test_polish7_cli_ops.py | 3 | - |
+| pytest | blender_addon/tests/test_polish7_cli_ops.py | 4 | - |
 | pytest | blender_addon/tests/test_polish7_commands.py | 2 | - |
 | pytest | blender_addon/tests/test_polish7_geo_groups.py | 4 | - |
 | pytest | blender_addon/tests/test_polish7_operators.py | 1 | - |
@@ -576,9 +577,9 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | pytest | scripts/docs/test_status_index.py | 7 | - |
 | pytest | scripts/guides_quads/test_loops.py | 2 | - |
 | pytest | scripts/lod/test_fit_check.py | 11 | - |
-| pytest | scripts/lod/test_frond_cards.py | 2 | - |
+| pytest | scripts/lod/test_frond_cards.py | 3 | - |
 | pytest | scripts/lod/test_kl2_source.py | 35 | - |
-| pytest | scripts/lod/test_make_lods.py | 118 | - |
+| pytest | scripts/lod/test_make_lods.py | 170 | - |
 | pytest | scripts/mutants/test_mutants_runner.py | 39 | - |
 | pytest | scripts/progress/test_reader.py | 100 | - |
 | pytest | scripts/quads_after_consolidation/test_gm2_recipe.py | 1 | - |
@@ -596,7 +597,7 @@ Counted, not run: `cargo test --locked -- --list` over the default workspace mem
 | pytest | scripts/router/test_r7_preferences.py | 21 | - |
 | pytest | scripts/router/test_r7v_defaults.py | 5 | - |
 | pytest | scripts/router/test_refresh_cells.py | 2 | - |
-| pytest | scripts/router/test_route.py | 90 | - |
+| pytest | scripts/router/test_route.py | 91 | - |
 | pytest | scripts/router/test_route_kl2_source.py | 7 | - |
 | pytest | scripts/structure_uv/test_structure_uv.py | 13 | - |
 | pytest | scripts/topo_purpose/test_silhouette_budget.py | 4 | - |

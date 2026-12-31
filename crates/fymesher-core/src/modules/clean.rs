@@ -132,6 +132,7 @@ impl Module for CleanT210 {
             o.insert("keep_inner_parts".into(), Value::Null);
             // FYM-C3b: same rule for the two opt-in steps of `close: outer`
             o.insert("close_resolve_fill_crossings".into(), json!(false));
+            o.insert("close_reject_crossings".into(), json!(false));
             o.insert("close_skin_arrangement".into(), json!(false));
             o.insert("close_max_hidden_gain".into(), json!(0.0));
             // FYM-GM4c: same rule for `order_free` (opt-in)

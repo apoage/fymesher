@@ -168,7 +168,9 @@ def generate(args):
     report = dict(atlas=list(atlas.shape[1::-1]), atlas_bytes=len(raw),
                   source_bytes=glb_tools.texture_bytes(args.source), lods=[])
     # Synthetic unique names survive the CLI even when source names are absent or duplicated.
+    source_names = {}
     for i, mat in enumerate(doc['materials']):
+        source_names[f'support-{i}'] = mat.get('name')
         mat['name'] = f'support-{i}'
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
@@ -201,6 +203,19 @@ def generate(args):
             if not len(geometry) < faces <= budget:
                 raise ValueError(f'support missed budget ({faces}/{budget})')
             out, binary = glb_tools.read_glb(path)
+            # Restore names only after matching materials, and only disambiguate surviving slots.
+            used = {'Fronds'}
+            reserved = {source_names[m['name']] for m in out['materials']}
+            for mat in out['materials']:
+                original_name = source_names[mat['name']]
+                base_name = original_name or mat['name']
+                name = base_name
+                suffix = 1
+                while name in used or (name != original_name and name in reserved):
+                    name = f'{base_name}-{suffix}'
+                    suffix += 1
+                mat['name'] = name
+                used.add(name)
             buf = bytearray(binary)
             out.setdefault('images', []).append(dict(bufferView=append(out, buf, raw), mimeType='image/png'))
             out.setdefault('samplers', []).append(dict(minFilter=9729, magFilter=9729, wrapS=33071, wrapT=33071))

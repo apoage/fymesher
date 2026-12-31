@@ -919,7 +919,7 @@
         "h": 346,
         "id": "grp_modules_all",
         "layer": "modules",
-        "title": "4 \u00b7 MODULES + RECIPES \u2014 26 Registered Rust Modules \u00b7 IO \u00b7 21 Builtin Chains \u00b7 137 File Recipes (7 Families)",
+        "title": "4 \u00b7 MODULES + RECIPES \u2014 26 Registered Rust Modules \u00b7 IO \u00b7 21 Builtin Chains \u00b7 138 File Recipes (7 Families)",
         "w": 2244,
         "x": 18,
         "y": 914
@@ -15424,6 +15424,17 @@
           "analysis.visibility",
           "decimate.qem_multipart"
         ]
+      },
+      {
+        "doc": "",
+        "file": "recipes/attrs/textured.json",
+        "id": "textured",
+        "missing_blocks": [],
+        "status": "runnable",
+        "steps": [
+          "clean.t210",
+          "decimate.qem"
+        ]
       }
     ],
     "crowd": [
@@ -28930,6 +28941,17 @@
             "analysis.visibility",
             "decimate.qem_multipart"
           ]
+        },
+        {
+          "doc": "",
+          "file": "recipes/attrs/textured.json",
+          "id": "textured",
+          "missing_blocks": [],
+          "status": "runnable",
+          "steps": [
+            "clean.t210",
+            "decimate.qem"
+          ]
         }
       ],
       "files": [
@@ -28945,7 +28967,7 @@
       ],
       "layer": "modules",
       "state": "main-spike",
-      "subtitle": "3 recipes \u00b7 main",
+      "subtitle": "4 recipes \u00b7 main",
       "title": "Attribute Recipes (A12/A13)",
       "w": 400,
       "x": 1838,

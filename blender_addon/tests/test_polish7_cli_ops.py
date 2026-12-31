@@ -135,3 +135,36 @@ def test_function_search_missing_level_obj_removes_scratch_dir(monkeypatch, tmp_
     assert mod.FYM_OT_function_search.execute(me, None) == {"CANCELLED"}
     assert me.reports and me.reports[0][0] == {"ERROR"} and "gone.obj" in me.reports[0][1]
     assert set(os.listdir(tmp_path)) == before
+
+
+def test_function_search_reports_comparisons_and_incomplete_levels(monkeypatch, tmp_path):
+    mod, ops, bridge = _load(monkeypatch, tmp_path)
+    cmd = mod.commands
+    monkeypatch.setattr(cmd, "function_search_status", lambda: (True, ""))
+    monkeypatch.setattr(cmd, "repo_root", lambda: tmp_path)
+    monkeypatch.setattr(cmd, "structure_args", lambda py, run, src, out, *a, **k: [out])
+
+    def write_report(args, **kw):
+        os.makedirs(args[0])
+        Path(args[0], "program.json").write_text('''{"levels": [
+            {"level":"24", "obj":"a.obj", "comparison":{"selected":"plain", "why":"program worse"}},
+            {"level":"12", "obj":"b.obj", "comparison":{"selected":"program"}, "cook_failures":["bad input"]},
+            {"level":"8", "obj":"c.obj", "comparison":{"why":"missing score"}}]}''')
+
+    class Object(dict):
+        name = "Cube"
+        matrix_world = []
+
+    monkeypatch.setattr(cmd, "run_checked", write_report)
+    ops._active_mesh = lambda op, ctx: Object()
+    ops._mesh_arrays = lambda obj: (_Arr(), _Arr())
+    ops._new_object = lambda *args: Object()
+    bridge.write_obj = lambda *args: None
+    bridge.find_spike_python = lambda: "py"
+    bridge.find_cli = lambda: "cli"
+    bridge.read_poly_obj = lambda path: ([], [])
+    me = _Self(levels="24,12,8", split_parts=False, timeout_s=30)
+    assert mod.FYM_OT_function_search.execute(me, None) == {"FINISHED"}
+    kind, msg = me.reports[-1]
+    assert kind == {"INFO"} and "plain: program worse" in msg and "failed cooks: bad input" in msg
+    assert msg.count("not compared") == 2

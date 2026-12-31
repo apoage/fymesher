@@ -5,6 +5,8 @@ A mesh from an image-to-3D generator is not a modelled mesh. This page says what
 
 ## Which path for which generated mesh (measured)
 
+Replace `mesh.glb` with your generated mesh and `N` with your target face count.
+
 Numbers: 12 public generated models x budgets of 5 % and 1 % of the faces (24 cells), against
 Blender 5.3 Decimate and Voxel Remesh + Decimate, quality = `bench-score` mean_vis (lower is better). It was run with
 the CLI of `4efdc9df`, before the new plain-`decimate` default; the router arm there is `route.py` with its

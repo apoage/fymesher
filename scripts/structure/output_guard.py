@@ -38,6 +38,17 @@ SIL_IOU_MIN = 0.5                # FYM-FSv: a part counts as found at IoU >= 0.5
 PART_FOUND_MIN = 0.5             # the same FSv line, on the share of a component's visible area the output explains
 COMPONENT_COVERAGE_DELTA = 0.05  # scripts/bench/score.py (FYM-M2): dropped-parts line of the win rule
 GUARD_SAMPLES = 200_000          # bench-score's default sample count
+QUALITY_KEYS = ("mean_vis", "sil_iou_mean", "back_facing_vis_share")
+
+
+def _number(fields, key):
+    value = fields.get(key) if isinstance(fields, dict) else None
+    if type(value) not in (int, float):
+        return None
+    try:
+        return value if math.isfinite(value) else None
+    except OverflowError:  # JSON integers can exceed the float range
+        return None
 
 
 def _lines() -> dict[str, float]:
@@ -103,11 +114,12 @@ def decide(score: dict[str, Any] | None, unit: dict[str, float], parts: dict[str
     if not score or score.get("status") != "ok":
         st = None if not score else score.get("status")
         return {"pass": False, "why": [f"bench-score status {st!r}"], "measured": {}, "thresholds": th}
-    m = score.get("metrics") or {}
-    d = float(score.get("d") or 0.0)
+    m = score.get("metrics")
+    m = {k: _number(m, k) for k in (*QUALITY_KEYS, "sil_iou_min", "haus_vis", "component_coverage")}
+    d = _number(score, "d")
     sil = m.get("sil_iou_mean")
     mv = m.get("mean_vis")
-    mv_abs = None if mv is None else float(mv) * d
+    mv_abs = None if mv is None or d is None else float(mv) * d
     why = []
     if sil_applies and (sil is None or float(sil) < SIL_IOU_MIN):
         why.append(f"silhouette IoU (mean of 32 views) {sil} < {SIL_IOU_MIN}")
@@ -141,6 +153,8 @@ def check(cli: Path, ref: Path, cand: Path, V: np.ndarray, F: np.ndarray, vis: n
     if rc == 0:
         try:
             score = json.loads(out)
+            if not isinstance(score, dict):
+                score = None
         except ValueError:
             score = None
     try:
@@ -153,4 +167,29 @@ def check(cli: Path, ref: Path, cand: Path, V: np.ndarray, F: np.ndarray, vis: n
     if score is None:
         res["why"] = [f"bench-score exit {rc}: {(err.strip().splitlines() or [''])[-1][:200]}"]
     res["reference"] = used
+    if score and score.get("status") == "ok":
+        res["quality"] = {k: _number(score.get("metrics"), k) for k in QUALITY_KEYS}
     return res
+
+
+def prefer_plain(program: dict | None, plain: dict | None) -> tuple[bool, str]:
+    """Only a complete passing plain can replace the program. Compare before report rounding."""
+    for name, report in (("plain", plain), ("program", program)):
+        if not isinstance(report, dict):
+            return name == "program", f"not compared: {name} missing report"
+        missing = next((k for k in QUALITY_KEYS if _number(report.get("quality"), k) is None), None)
+        if missing or report.get("pass") is not True:
+            why = report.get("why")
+            if isinstance(why, list):
+                why = "; ".join(str(reason) for reason in why)
+            reason = f"{name} rejected" if report.get("pass") is False else f"not compared: {name} missing verdict"
+            if missing:
+                reason = f"not compared: {name} missing {missing}"
+            return name == "program", f"{reason}: {why}" if why else reason
+
+    worse = []
+    for key in QUALITY_KEYS:
+        a, b = program["quality"][key], plain["quality"][key]
+        if a < b if key == "sil_iou_mean" else a > b:
+            worse.append(key)
+    return (True, "program worse: " + ", ".join(worse)) if worse else (False, "program matches or improves all three")

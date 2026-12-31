@@ -1128,6 +1128,35 @@ def guard_reasons(row: Mapping[str, Any], selfrow: Mapping[str, Any], budget: in
     return out
 
 
+def _exact_slivers(candidate: Mapping[str, Any], selfrow: Mapping[str, Any], budget: int) -> bool:
+    """Only waive excess slivers on an apparently unchanged closed surface, never missing scores."""
+    reasons = candidate["guard_reasons"]
+    if not reasons or not all(r.startswith(("sliver_area_share ", "sliver_tri_share ")) for r in reasons):
+        return False
+    m = candidate["metrics"]
+    for row in (selfrow, m):
+        if row.get("manifold") is not True or row.get("watertight") is not True:
+            return False
+        for key in ("sliver_area_share", "sliver_tri_share"):
+            share = _num(row.get(key))
+            if share is None or not 0 <= share <= 1:
+                return False
+    components = _num(selfrow.get("components_out"))
+    if components is None or _num(m.get("components_out")) != components or _num(m.get("tris_out")) != budget:
+        return False
+    # Round-off only: normalized two-sided distances and visible facet angles (degrees).
+    for key, cap in (("mean_vis", 1e-9), ("haus_vis", 1e-7), ("normal_dev_vis_deg", 1e-5),
+                     ("normal_dev_vis_p95_deg", 1e-5)):
+        v = _num(m.get(key))
+        if v is None or not 0 <= v <= cap:
+            return False
+    area = _num(m.get("area_ratio"))
+    return (area is not None and abs(area - 1) <= 1e-7
+            and _num(m.get("sil_iou_min")) == _num(m.get("component_coverage")) == 1
+            and all(_num(m.get(k)) == 0 for k in ("sil_contour_px_max", "back_facing_vis_share", "bake_wrong_share",
+                                                   "hidden_area_share", "pinch_vertices", "boundary_edges")))
+
+
 def comparator_for(row: Mapping[str, Any] | None, selfrow: Mapping[str, Any], budget: int) -> Mapping[str, Any] | None:
     """The comparative-guard anchor: the plain-decimation row, but ONLY when it passes the absolute guards itself
     (a comparator that is itself unacceptable, e.g. stalled over budget or folded normals, would distort the anchor)."""
@@ -1657,7 +1686,7 @@ def route(mesh: Path, budget: int, out: Path, *, backend: Any, tree: Mapping[str
           consolidate_rule: str = DEFAULT_CONSOLIDATE_RULE,
           wt_preference: str = DEFAULT_WT_PREFERENCE,
           keep_inner_parts: str | None = None, inner_parts: str | None = None,
-          source: str = DEFAULT_SOURCE) -> dict[str, Any]:
+          source: str = DEFAULT_SOURCE, exact_slivers: bool = False) -> dict[str, Any]:
     t_start = time.monotonic()
     # FYM-RT6: the purpose (default static_prop = the router before RT6: every guard kept, lowest mean_vis wins)
     pplan = purpose_plan if purpose_plan is not None else purpose_mod.plan(None)
@@ -1965,6 +1994,11 @@ def route(mesh: Path, budget: int, out: Path, *, backend: Any, tree: Mapping[str
     sel_trace: dict[str, Any] = {"mode": "static_rank1"} if not arbiter else {}
     ip_rec: dict[str, Any] = {"checked": []}
     if arbiter:
+        # Late admission only: never anchor comparative guards or suppress widening / second tries.
+        if (exact_slivers and want == "tris" and list(pplan["names"]) == ["static_prop"]
+                and comp is not None and _exact_slivers(comp, selfrow, budget)):
+            comp["waived_sliver_reasons"] = comp["guard_reasons"]
+            comp["guard_reasons"] = []
         cons_wt = bool(cons["fired"]) and not cons.get("skipped")
         in_be = input_boundary_edges(props, selfrow)
         wt_active, skipped_open = wt_preference_state(wt_preference, cons_active=cons_wt, input_boundary_edges=in_be)
@@ -2168,6 +2202,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--screen-px", type=int, default=purpose_mod.DEFAULT_SCREEN_PX,
                     help="object size on screen in px (default %(default)s): low_poly takes the contour guard and "
                          "ranking at this size (a deviation below 1 px is free) and runs M2 at this resolution")
+    ap.add_argument("--exact-slivers", action="store_true",
+                    help="Allow plain decimation with long triangles if surface scores match the input "
+                         "to round-off (static_prop triangle arbiter only).")
     ap.add_argument("--m2", choices=("on", "off"), default="on",
                     help="low_poly: compute M2 (silhouette-free triangle share, python, ~60 s per 1,280 tris) for rows "
                          "still tied after the cheap keys (default on)")
@@ -2281,7 +2318,8 @@ def _main_parsed(a: argparse.Namespace) -> int:
                     second_try=a.second_try, purpose_plan=pplan, m2=a.m2 == "on",
                     families_extra=parse_families(a.families, DEFAULT_FAMILIES), consolidate=a.consolidate,
                     consolidate_rule=a.consolidate_rule, wt_preference=a.wt_preference,
-                    keep_inner_parts=a.keep_inner_parts, inner_parts=a.inner_parts, source=a.source)
+                    keep_inner_parts=a.keep_inner_parts, inner_parts=a.inner_parts, source=a.source,
+                    exact_slivers=a.exact_slivers)
     except Refused as e:
         print(f"route: {e}", file=sys.stderr)
         return EXIT_REFUSED

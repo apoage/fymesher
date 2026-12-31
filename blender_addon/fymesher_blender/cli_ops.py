@@ -381,7 +381,7 @@ class FYM_OT_function_search(bpy.types.Operator):
             ob["fymesher_watertight"] = json.dumps(lv["watertight"], sort_keys=True)
             ob["fymesher_watertight_summary"] = summary
             ob["fymesher_level"] = json.dumps({k: lv[k] for k in ("level", "tris", "budget_reached")})
-            made.append(f"{lv['level']}: {len(fs)} faces, {summary}")
+            made.append(f"{lv['level']}: {len(fs)} faces, {summary}{lv['note']}")
         obj["fymesher_function_search_dir"] = d
         self.report({"INFO"}, "fymesher function search: " + "; ".join(made))
         return {"FINISHED"}

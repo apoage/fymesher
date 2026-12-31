@@ -67,6 +67,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import signal
@@ -302,6 +303,12 @@ def build_parser() -> argparse.ArgumentParser:
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--lods", default=None, help="LOD budgets in %% of the input faces (default 50,25,10,4)")
     g.add_argument("--faces", default=None, help="LOD budgets as absolute face counts, e.g. 20000,8000,2000")
+    seams = ap.add_mutually_exclusive_group()
+    seams.add_argument("--textured", action="store_true",
+                       help="Use keep-uv with adaptive texture weights and seam retry (requires UV0)")
+    seams.add_argument("--relax-seams", action="store_true",
+                       help="Use keep-uv with free seams and soft normal creases (requires UV0); small charts may "
+                            "vanish and textures may stretch")
     ap.add_argument("--route", choices=ROUTES, default=None,
                     help="auto (rule file), keep-uv, bake, best, aggressive (generated props: weld + drop inner parts + "
                          "close + decimate + new UVs + bake; default auto, aggressive with --source generated)")
@@ -311,6 +318,14 @@ def build_parser() -> argparse.ArgumentParser:
                          "(--route auto, inner parts keep); auto (default) = unchanged, prints '%s' when the router's "
                          "generated signal fired. --route aggressive refuses (exit 2) an input whose clean skin loses "
                          "visible parts unless --source generated" % SOURCE_ADVICE)
+    ap.add_argument("--outline-fallback", action="store_true",
+                    help="Bake: when no router candidate passes, compare a softer crease weight with fold guards "
+                         "against plain decimation before baking. Extra geometry scoring, no second bake.")
+    ap.add_argument("--guard-folds", action="store_true",
+                    help="Aggressive route: pass --guard-folds to each decimate call, including --reduce-first; "
+                         "may miss budgets. Does not affect voxel remeshing.")
+    ap.add_argument("--close-reject-crossings", action="store_true",
+                    help="Aggressive route: undo a forced close with surviving fill crossings. May leave an open skin.")
     ap.add_argument("--solid", action="store_true",
                     help="With --source generated: voxelize a hollow solid body before decimation for every LOD. "
                          "Can fill intentional openings; do not use on bowls or thin sheets.")
@@ -564,18 +579,23 @@ def _last_line(s: str) -> str:
     return lines[-1][:300] if lines else ""
 
 
-def keep_uv_recipe(target: int) -> dict:
+def keep_uv_recipe(target: int, textured: bool = False, relax_seams: bool = False) -> dict:
+    if textured and relax_seams:
+        raise ValueError("textured and relax_seams are mutually exclusive")
+    attrs = {"textured": True} if textured else {"seam_mode": "slide"}
+    if relax_seams:
+        attrs = {"seam_mode": "free"}
     return {"recipe": 1, "id": "lod_keep_uv", "load": {"weld": {"mode": "raw"}}, "steps": [
         {"do": "run", "id": "clean", "module": "clean.t210", "params": dict(CLEAN_PARAMS)},
         {"do": "run", "id": "decimate", "module": "decimate.qem",
-         "params": {"target_faces": target, "attributes": {"seam_mode": "slide"}}},
+         "params": {"target_faces": target, "attributes": attrs}},
         {"do": "save", "id": "save", "path": "out.glb"}]}
 
 
-def run_keep_uv(cli: str, inp: Path, target: int, wd: Path) -> dict:
+def run_keep_uv(cli: str, inp: Path, target: int, wd: Path, textured: bool = False, relax_seams: bool = False) -> dict:
     wd.mkdir(parents=True, exist_ok=True)
     rec = wd / "recipe.json"
-    rec.write_text(json.dumps(keep_uv_recipe(target), indent=1))
+    rec.write_text(json.dumps(keep_uv_recipe(target, textured, relax_seams), indent=1))
     rc, so, se, dt = _run([cli, "run", rec, inp, "-o", wd / "run", "--attributes"], 900)
     res: dict[str, Any] = {"ok": False, "seconds": round(dt, 3), "rc": rc, "command": "fymesher run recipe.json IN "
                            "-o run --attributes"}
@@ -597,12 +617,69 @@ def run_keep_uv(cli: str, inp: Path, target: int, wd: Path) -> dict:
                report={k: at.get(k) for k in ("budget_reached", "budget_message", "seam_mode", "seam_edges_in",
                                               "seam_edges_out", "locked_junctions", "uv_flips_out", "opened_seams",
                                               "stretch_p95", "normals_opposed_out")})
+    locked = (at.get("stall_edges") or {}).get("locked", 0)
+    live = at.get("stall_edges_live", 0)
+    if res["missed_pct"] > BUDGET_TOL_PCT and live and locked > live / 2 and at.get("stopped") == "no_legal_collapse":
+        res["report"].update(locked_edges=locked, live_edges=live, normal_crease_edges_in=at.get("normal_crease_edges_in"))
     (wd / "keep_uv_report.json").write_text(json.dumps(rep, indent=1))
     return res
 
 
+def _outline_fallback(cli: str, geo: Path, target: int, plain: Path, report: dict) -> Path:
+    """Spend less of the quadric cost on creases, but veto folds and compare at equal count."""
+    alt = plain.with_name("outline.glb")
+    rc, _, _, dt = _run([cli, "decimate", geo, "--target-faces", target, "--crease-weight", 0.05,
+                         "--guard-folds", "-o", alt], 900)
+    report.update(rc=rc, selected="plain", seconds=round(dt, 3))
+    if rc or not alt.is_file():
+        return plain
+    keys = ("sil_iou_mean", "mean_vis", "back_facing_vis_share")
+    for name, mesh in (("plain", plain), ("guarded", alt)):
+        rc, so, se, dt = _run([cli, "bench-score", geo, mesh], 900)
+        report["seconds"] = round(report["seconds"] + dt, 3)
+        prefix = f"{name} bench-score"
+        if rc:
+            report["error"] = f"{prefix} exit {rc}: {_last_line(se)}".rstrip(": ")
+            return plain
+        try:
+            row = json.loads(so)
+        except ValueError:
+            report["error"] = f"{prefix}: invalid JSON"
+            return plain
+        if not isinstance(row, dict):
+            report["error"] = f"{prefix}: expected JSON object"
+            return plain
+        if row.get("status") != "ok":
+            report["error"] = f"{prefix} status {row.get('status')!r}"
+            return plain
+        metrics = row.get("metrics")
+        if not isinstance(metrics, dict):
+            report["error"] = f"{prefix}: missing or invalid metrics"
+            return plain
+        if type(row.get("tris_out")) is not int:
+            report["error"] = f"{prefix}: missing or invalid tris_out"
+            return plain
+        for key in keys:
+            value = metrics.get(key)
+            try:
+                valid = type(value) in (float, int) and math.isfinite(value)
+            except OverflowError:
+                valid = False
+            if not valid:
+                report["error"] = f"{prefix}: missing or invalid {key}"
+                return plain
+        report[name] = {"faces": row["tris_out"], **{k: metrics[k] for k in keys}}
+    a, b = report["plain"], report["guarded"]
+    if (a["faces"] == b["faces"] == target and b["sil_iou_mean"] > a["sil_iou_mean"] + 0.001
+            and b["mean_vis"] <= a["mean_vis"] and b["back_facing_vis_share"] <= a["back_facing_vis_share"]):
+        report["selected"] = "guarded"
+        return alt
+    return plain
+
+
 def run_bake(cli: str, inp: Path, target: int, wd: Path, tex: int, k: int, time_cap_s: float,
-             inner_parts: str = "keep", source: str = "auto", geo: Path | None = None) -> dict:
+             inner_parts: str = "keep", source: str = "auto", geo: Path | None = None,
+             outline_fallback: bool = False) -> dict:
     """`geo` (FYM-LOD351, --reduce-first): the mesh the geometry is made from; the bake still takes `inp`."""
     geo = geo or inp
     wd.mkdir(parents=True, exist_ok=True)
@@ -635,6 +712,9 @@ def run_bake(cli: str, inp: Path, target: int, wd: Path, tex: int, k: int, time_
             res["error"] = f"geometry: route.py exit {rc}, fymesher decimate exit {rc2}: {_last_line(se2)}"
             res["seconds"] = round(time.perf_counter() - t0, 3)
             return res
+        if outline_fallback and rc == 3 and rc2 == 0:
+            res["route"]["outline"] = {}
+            low = _outline_fallback(cli, geo, target, low, res["route"]["outline"])
     res["low"] = str(low)
     rc, so, se, dt = _run([py, REPO / "scripts/bake/bake.py", "--high", inp, "--low", low, "--out", wd / "bake",
                            "--size", tex, "--unwrap", "smart"], 7200)
@@ -756,14 +836,16 @@ def check_obj_libraries(src: Path) -> str | None:
     return None
 
 
-def reduce_input(cli: str, src: Path, faces: int, out: Path) -> dict | None:
+def reduce_input(cli: str, src: Path, faces: int, out: Path, guard_folds: bool = False) -> dict | None:
     """FYM-LOD351: `src` -> `out` with about `faces` faces (geometry only). None + one stderr line when it fails."""
-    rc, _so, se, dt = _run([cli, "decimate", src, "--target-faces", faces, "--prepass", "auto", "-o", out], 3600)
+    flags = ["--guard-folds"] if guard_folds else []
+    rc, _so, se, dt = _run([cli, "decimate", src, "--target-faces", faces, "--prepass", "auto", "-o", out, *flags], 3600)
     if rc not in CLI_WRITTEN or not out.is_file():
         print(f"make_lods: --reduce-first: fymesher decimate exit {rc}: {_last_line(se)}", file=sys.stderr, flush=True)
         return None
     return {"requested": faces, "faces": glb_tools.scene_triangles(out), "file": "work/reduced.glb",
-            "command": f"fymesher decimate IN --target-faces {faces} --prepass auto -o work/reduced.glb",
+            "command": f"fymesher decimate IN --target-faces {faces} --prepass auto -o work/reduced.glb" +
+                       (" --guard-folds" if guard_folds else ""),
             "seconds": round(dt, 3)}
 
 
@@ -801,7 +883,16 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
         raise Refused(f"--k {a.k} outside 1..8")
     if not a.time_cap_s > 0:
         raise Refused("--time-cap-s must be > 0")
+    preset = "--textured" if a.textured else "--relax-seams" if a.relax_seams else None
+    if preset:
+        if a.route not in (None, "keep-uv"):
+            raise Refused(f"{preset} requires --route keep-uv or no explicit route")
+        a.route = "keep-uv"
     a.route = resolve_route(a)  # FYM-KL2: --route unset -> the --source hint -> auto
+    if a.outline_fallback and a.route not in ("auto", "bake", "best"):
+        raise Refused("--outline-fallback requires --route auto, bake or best")
+    if (a.guard_folds or a.close_reject_crossings) and (a.route != "aggressive" or a.solid):
+        raise Refused("--guard-folds and --close-reject-crossings require --route aggressive without --solid")
     if a.functions is not None and a.route != "aggressive":
         raise Refused("--functions applies to --route aggressive only")
     tree = load_tree(a.tree) if a.route == "auto" else None
@@ -829,6 +920,8 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
         faces_in = glb_tools.scene_triangles(src)  # node instances counted, like fymesher's loader
     except (glb_tools.GlbError, KeyError, IndexError, TypeError, ValueError) as e:
         raise Refused(f"input: cannot count its triangles ({type(e).__name__}: {str(e)[:120]})") from None
+    if preset and not probe.get("has_uv"):
+        raise Refused(f"{preset} requires texture coordinates (UV0 / TEXCOORD_0)")
     if faces_in < 8:
         raise Refused(f"input has {faces_in} triangles; nothing to reduce")
     lods = lod_targets(faces_in, a.lods, a.faces)
@@ -869,7 +962,7 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
         if _PROGRESS is not None:
             _PROGRESS.stage(f"reduce the input to {reduce_to} faces", stage_off,
                             len(lods) + stage_off + 1 + int(a.route == "aggressive"))
-        reduced = reduce_input(cli, src, reduce_to, work / "reduced.glb")
+        reduced = reduce_input(cli, src, reduce_to, work / "reduced.glb", a.guard_folds)
         if reduced is None:
             return EXIT_FAIL
         geo_src = work / "reduced.glb"
@@ -891,7 +984,8 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
                             len(lods) + stage_off + 1, calls=1 if a.solid else 1 + 3 * len(set(lod_policies)))
         stage_off += 1
         doc["aggressive"] = aggressive.prepare(_run, cli, geo_src, work / "aggressive", [lod["target"] for lod in lods],
-                                               lod_policies, solid=a.solid)
+                                               lod_policies, solid=a.solid, guard_folds=a.guard_folds,
+                                               close_reject_crossings=a.close_reject_crossings)
         if doc["aggressive"].get("ok") and a.source != "generated":
             # FYM-KL2 step 5: the authored-asset guard (--source generated overrides it)
             g = doc["aggressive"]["guard"] = aggressive.guard(_run, cli, geo_src, doc["aggressive"])
@@ -911,6 +1005,8 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
                         "texture_bytes": doc["input"]["texture_bytes"], "sha256": sha256(src)})
     rc_all = EXIT_OK
     geo_kw = {} if reduced is None else {"geo": geo_src}
+    if a.outline_fallback:
+        geo_kw["outline_fallback"] = True
     stage_tot = len(lods) + stage_off
     for i_lod, lod in enumerate(lods):
         lod_ip = lod_policies[i_lod]
@@ -933,7 +1029,7 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
                   f"{entry['seconds']:.1f}s", file=sys.stderr, flush=True)
             continue
         if a.route in ("auto", "keep-uv", "best"):
-            keep = run_keep_uv(cli, src, lod["target"], wd / "keep_uv")
+            keep = run_keep_uv(cli, src, lod["target"], wd / "keep_uv", a.textured, a.relax_seams)
         facts = lod_facts(base, lod, keep, a.tex)
         if a.route == "auto":
             decision = evaluate_rules(tree, facts)
@@ -942,6 +1038,20 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
         else:
             decision = {"id": "forced", "pick": a.route, "why": f"--route {a.route}"}
         want_bake = a.route in ("bake", "best") or (decision and decision["pick"] == "bake")
+        report = (keep or {}).get("report", {})
+        if "locked_edges" in report:
+            advice = "Raise the target"
+            if base["bake_possible"]:
+                advice = "Trying bake with new UVs" if want_bake else "Try --route bake with new UVs"
+            if not a.relax_seams and probe.get("has_uv") and not want_bake:
+                advice += " or use --relax-seams"
+                if a.textured:
+                    advice += " instead of --textured"
+                advice += " (may lose small charts)"
+            creases = report["normal_crease_edges_in"]
+            detail = f"; input had {creases} normal-only creases" if creases else ""
+            print(f"{lod['name']}: keep-uv stalled at {keep['faces']} faces: {report['locked_edges']}/"
+                  f"{report['live_edges']} edges locked{detail}. {advice}.", file=sys.stderr, flush=True)
         if want_bake:
             if base["bake_possible"]:
                 bake = run_bake(cli, src, lod["target"], wd / "bake", a.tex, a.k, a.time_cap_s, lod_ip,
@@ -964,7 +1074,7 @@ def _make_lods(a: argparse.Namespace, tmp: Path) -> int:
             other = "bake" if pick == "keep-uv" else "keep-uv"
             if other == "keep-uv" and keep is None and reduced is None:
                 keep = run_keep_uv(cli, src, lod["target"], wd / "keep_uv")
-            if other == "bake" and bake is None and base["bake_possible"]:
+            if other == "bake" and bake is None and base["bake_possible"] and not preset:
                 bake = run_bake(cli, src, lod["target"], wd / "bake", a.tex, a.k, a.time_cap_s, lod_ip,
                                 **_source_kw(a), **geo_kw)
             alt = {"keep-uv": keep, "bake": bake}[other]

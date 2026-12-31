@@ -165,6 +165,9 @@ Example:\n  fymesher diagnose scan.glb --json report.json --mark defects.glb\n  
         /// The pre-DC1 output: --crease-deg 35 --crease-weight 100 --max-normal-turn-deg 60 --stall-recovery off.
         #[arg(long, default_value = CLI_STALL_RECOVERY_STR, value_parser = ["on", "off"])]
         stall_recovery: String,
+        /// Reject late collapses (at most 40000 faces) that increase sampled visible back faces. May miss the budget; not a guarantee against folds.
+        #[arg(long, conflicts_with_all = ["work", "keep_components"])]
+        guard_folds: bool,
         /// FYM-DC3 (opt-in, default off): no collapse deletes a closed part (vertex-connected component) of the input,
         /// opens it or loses its volume sign (outward-wound stays outward, inward-wound stays inward; nesting is not
         /// checked: a cavity part may end up outside its solid); when the budget needs that, the output stops above it
@@ -1127,6 +1130,31 @@ fn volume_loss(v: Option<&fymesher_core::decimate::VolumeReport>) -> fymesher_co
     Ok(lost.map(serde_json::to_value).transpose()?)
 }
 
+// Open sheets legitimately show backs. Keep the default report sparse, but
+// include measured zeroes when the user explicitly requested the guard.
+fn warn_folds(closed_input: bool, share: f64) -> bool {
+    closed_input && share >= 0.01
+}
+
+#[test]
+fn decimate_fold_warning_starts_at_one_percent() {
+    assert!(!warn_folds(true, 0.009999));
+    assert!(warn_folds(true, 0.01));
+    assert!(!warn_folds(false, 0.5));
+}
+
+fn report_folds(j: &mut serde_json::Value, mesh: &fymesher_core::TriMesh, closed_input: bool, guarded: bool) {
+    if !closed_input && !guarded { return; }
+    if let Some(share) = fymesher_core::decimate::visible_backface_share(mesh) {
+        if guarded || share > 0.0 {
+            j["visible_backface_share"] = json!(share);
+        }
+        if warn_folds(closed_input, share) {
+            eprintln!("warning: decimate: {:.2}% of visible samples face backwards; check for folds or reversed winding", 100.0 * share);
+        }
+    }
+}
+
 fn run(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
     // FYM-FIX329: what the loaders dropped or changed is said for every command that did not say it itself; the
     // measurement tools (bench, bench-score) say nothing
@@ -1248,12 +1276,13 @@ fn run_cmd(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
             }
             j
         }
-        Cmd::Decimate { input, output, target_faces, crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, keep_components, work, weights, controls, allow_open, allow_over_budget, allow_volume_loss, pre } => {
+        Cmd::Decimate { input, output, target_faces, crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, guard_folds, keep_components, work, weights, controls, allow_open, allow_over_budget, allow_volume_loss, pre } => {
             let t0 = std::time::Instant::now();
             let stall_recovery = stall_recovery == "on";
             // FYM-DC1: the QEM settings this run used (plain / --weights / --controls paths)
             let mut qem = json!({"crease_deg": crease_deg, "crease_weight": crease_weight,
                              "max_normal_turn_deg": max_normal_turn_deg, "stall_recovery": stall_recovery});
+            if guard_folds { qem["guard_folds"] = json!(true); }
             if keep_components {
                 // FYM-DC3: the guard lives in plain QEM (strict pass 1 since DC3f, and the stall recovery); refuse every mode it would not cover
                 let other = if work.is_some() {
@@ -1372,6 +1401,7 @@ fn run_cmd(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
                     crease_weight,
                     max_normal_turn_deg,
                     stall_recovery,
+                    guard_folds,
                     crease_edges,
                     face_weights: wf.face_weights,
                     locked,
@@ -1410,6 +1440,7 @@ fn run_cmd(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
                     why = if why == fallback { drift } else { format!("{why}; {drift}") };
                 }
                 watertight_post(&mut j, &fymesher_core::watertight::watertight_check(&wt_in, &d, false), allow_open);
+                report_folds(&mut j, &d, wt_in.closed(), guard_folds);
                 let miss = decimate_miss(j.get("stats"), d.n_faces(), target_faces, why);
                 budget::post(&mut j, miss.as_slice(), allow_over_budget);
                 return Ok(j);
@@ -1420,7 +1451,7 @@ fn run_cmd(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
                     bounds::check_params("--work", &wp)?;
                     drivers::decimate::DecimateMode::Work(wp)
                 }
-                None => drivers::decimate::DecimateMode::Plain { crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, volume_floor: None, volume_scale: None },
+                None => drivers::decimate::DecimateMode::Plain { crease_deg, crease_weight, max_normal_turn_deg, stall_recovery, guard_folds, volume_floor: None, volume_scale: None },
             };
             check_output(&output)?;
             refuse_overwrite(&[&input], &output)?;
@@ -1483,6 +1514,7 @@ fn run_cmd(cli: Cli) -> fymesher_core::Result<serde_json::Value> {
                            "topology": fymesher_core::topology_report(d)})
                 }
             };
+            report_folds(&mut j, d, wt_in.closed(), guard_folds);
             let whole = whole_in.filter(|&v| v > 0.0 && (pre_rep.is_some() || matches!(r.run, drivers::decimate::DecimateRun::Work { .. })));
             let volume = match whole {
                 Some(v0) => Some(fymesher_core::decimate::closed_volume(d) / v0)

@@ -1411,7 +1411,7 @@ def _finish_fsearch(src, job, secs):
             line = meshing.result_line(nf, nq, b, nm, None)
             ob["fymesher_level"] = json.dumps({k: lv[k] for k in ("level", "tris", "budget_reached")})
             _tag(ob, src, "fsearch", job, f"level {lv['level']}: {line}")
-            parts.append(f"{lv['level']}: {nf} f {'WT' if b + nm == 0 else 'OPEN'}")
+            parts.append(f"{lv['level']}: {nf} f {'WT' if b + nm == 0 else 'OPEN'}{lv['note']}")
     except BaseException:
         _rollback(owned)
         raise

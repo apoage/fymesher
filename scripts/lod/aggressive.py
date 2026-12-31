@@ -112,7 +112,7 @@ def clean_params(policy: str) -> dict:
 
 
 def prepare(run: Run, cli: str, src: Path, wd: Path, targets: list[int], policies: list[str] | None = None,
-            *, solid: bool = False) -> dict:
+            *, solid: bool = False, guard_folds: bool = False, close_reject_crossings: bool = False) -> dict:
     """Once per input: diagnose + one clean (close outer) per inner-parts policy the chain uses.
     Returns {'ok', 'diagnose', 'skins': {policy: skin}, 'clean', 'clean_mesh' (the first policy's skin), ...}.
     For solid bodies diagnose only, and pass the geometry source through as 'solid_input'."""
@@ -136,7 +136,9 @@ def prepare(run: Run, cli: str, src: Path, wd: Path, targets: list[int], policie
     res["skins"] = {}
     for pol in dict.fromkeys(policies):
         sk_dir = wd if pol == policies[0] else wd / f"skin_{pol}"
-        sk = _make_skin(run, cli, src, sk_dir, pol, res["diagnose"].get("bbox_diag"))
+        sk = _make_skin(run, cli, src, sk_dir, pol, res["diagnose"].get("bbox_diag"), close_reject_crossings)
+        if guard_folds:
+            sk["guard_folds"] = True
         sk.update(targets=[t for t, p in zip(targets, policies) if p == pol], diagnose=res["diagnose"])
         res["skins"][pol] = sk
         if not sk.get("ok"):
@@ -170,7 +172,8 @@ def _choose_skin(run: Run, cli: str, src: Path, wd: Path, res: dict, diag: float
     res["invented"] = inv
     if "p99_rel" not in inv or inv["p99_rel"] <= INVENTED_MAX:
         return
-    params = dict(res["clean"].get("retry", {}).get("params") or res["clean"]["params"], keep_closed=True)
+    clean = res["clean"]
+    params = dict(clean.get("retry", clean)["params"], keep_closed=True)
     alt = wd / "clean_keep_closed.glb"
     rc, so, se, dt = run([cli, "clean", src, "-o", alt, "--params", json.dumps(params),
                           "--report", wd / "clean_keep_closed_report.json"], 3600)
@@ -195,10 +198,13 @@ def _choose_skin(run: Run, cli: str, src: Path, wd: Path, res: dict, diag: float
         ch["why"] = "does not invent less"
 
 
-def _make_skin(run: Run, cli: str, src: Path, wd: Path, policy: str, diag: float | None = None) -> dict:
+def _make_skin(run: Run, cli: str, src: Path, wd: Path, policy: str, diag: float | None = None,
+               close_reject_crossings: bool = False) -> dict:
     wd.mkdir(parents=True, exist_ok=True)
     res: dict[str, Any] = {"ok": False, "dir": str(wd), "inner_parts": policy}
     params = clean_params(policy)
+    if close_reject_crossings:
+        params["close_reject_crossings"] = True
     clean = wd / "clean.glb"
     rc, so, se, dt = run([cli, "clean", src, "-o", clean, "--params", json.dumps(params),
                           "--report", wd / "clean_report.json"], 3600)
@@ -209,7 +215,7 @@ def _make_skin(run: Run, cli: str, src: Path, wd: Path, policy: str, diag: float
         # input needs no closing: retry without `close` (it keeps a closed input closed, FYM-C2), else use the input.
         res["clean"]["first_error"] = _last(se)
         clean.unlink(missing_ok=True)
-        rparams = {k: v for k, v in params.items() if k != "close"}
+        rparams = {k: v for k, v in params.items() if k not in ("close", "close_reject_crossings")}
         cmd = [cli, "clean", src, "-o", clean, "--report", wd / "clean_report.json"]
         if rparams:
             cmd += ["--params", json.dumps(rparams)]
@@ -354,6 +360,8 @@ def _attempt(run: Run, cli: str, kind: str, prep: dict, target: int, wd: Path) -
     else:
         cmd = [cli, "voxel", prep["clean_mesh"], "--faces", target, "-o", out]
     if cmd is not None:
+        if cmd[1] == "decimate" and prep.get("guard_folds"):
+            cmd.append("--guard-folds")
         rc, so, se, dt = run(cmd, 1800)
         a.update(rc=rc, seconds=round(dt, 3))
         if rc not in CLI_WRITTEN or not out.is_file():
@@ -402,7 +410,8 @@ def functions_candidate(run: Run, cli: str, py: str, src: Path, prep: dict, geo:
     res: dict[str, Any] = {"kept": False}
     n_in = min(FUNCTIONS_MAX_INPUT, 16 * target)
     base = fd / "input.glb"
-    rc, _so, se, _dt = run([cli, "decimate", prep["clean_mesh"], "--target-faces", n_in, "-o", base], 1800)
+    flags = ["--guard-folds"] if prep.get("guard_folds") else []
+    rc, _so, se, _dt = run([cli, "decimate", prep["clean_mesh"], "--target-faces", n_in, "-o", base, *flags], 1800)
     if rc not in CLI_WRITTEN or not base.is_file():
         res["error"] = f"input decimate exit {rc}: {_last(se)}"
         return res

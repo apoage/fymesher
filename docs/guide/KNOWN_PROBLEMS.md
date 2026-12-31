@@ -3,6 +3,9 @@
 Open defects on `main`, each with a way to see it. "Reproduced for this guide" means the command was run again for
 this page, with the result shown. Everything else is quoted from earlier [test reports](../status/INDEX.md).
 All test models are public: the Khronos glTF samples, Kenney, the Stanford and Poly Haven scans, and fandisk.
+Supply your own copies for the commands below: `scan.glb` (your scan), `firetruck.glb` (Kenney fire truck),
+`lantern.glb` (Khronos lantern), `fandisk.obj` (the original CAD mesh) and `flat2m.glb` (its noise-free
+subdivision to about two million faces).
 
 ## Big meshes
 

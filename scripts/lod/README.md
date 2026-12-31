@@ -19,6 +19,33 @@ no mesh; 2 refused (nothing written); **4 (FYM-KL1, FYM-BH1: was 3) every file w
 its budget by more than 2 %** (`reached: false`, `all_reached: false` in `lods.json`; one stderr line names the LODs).
 Before FYM-KL1 a missed budget exited 0.
 
+## Textured
+
+To keep existing UVs without baking, use the `textured` recipe for a single reduction or `--textured` for a
+chain. From the repository root with `FYMESHER_BIN` set to the built CLI and `TMPDIR` a writable directory
+outside a checkout or mounted source tree, try the included UV fixture:
+
+```sh
+sample=crates/fymesher-core/tests/data/a4_f1_component.glb
+"$FYMESHER_BIN" run recipes/attrs/textured.json "$sample" --attributes --set decimate.target_faces=600 -o "$TMPDIR/textured-one"
+python3 scripts/lod/make_lods.py --in "$sample" --out "$TMPDIR/textured-chain" --faces 600 --textured --fymesher "$FYMESHER_BIN"
+```
+
+Replace the sample with your model and `600` with a decreasing list for multiple LODs in the second command.
+Both require texture coordinates (UV0). `--textured` selects keep-uv without a bake fallback. It lets seams
+slide, adapts crease and normal costs, and retries with welded but unpinned seams at the achieved face count
+when slide stalls or too many junctions remain fixed. A retry can lose small charts; inspect silhouettes and
+check actual counts. The existing routes and their defaults are unchanged.
+
+If most remaining edges are locked when keep-uv runs out of legal collapses, the diagnostic shows how many
+and reports the input's normal-only creases. These are shading splits, not UV cuts. Sliding preserves seam
+junctions, so even a mesh with few UV islands can stall. `auto` normally tries a new atlas on a bakeable miss.
+For a fixed texture set, try `--relax-seams` **instead of** `--textured`. It selects keep-uv without a bake
+fallback and requires UV0. It runs `seam_mode: free` directly to the requested budget:
+the sides stay welded in space, but small charts can disappear and sharp shading can change. Inspect texture
+stretch, silhouettes and back faces before shipping. This is not a texture-error guarantee; a miss still exits 4
+unless explicitly accepted. Use `--route bake` instead if you can replace the UVs and textures.
+
 Needs: the `fymesher` CLI; `blender` (5.3.0 tested) on PATH for the bake candidate and `--sheet` (through
 `orch-res run blender` when that command exists); `python3` with numpy, scipy and PIL for `--route best`
 (`--score-python`). `--out` must lie outside any git work tree (like `scripts/router/route.py`). On `SIGTERM` /
@@ -32,6 +59,13 @@ Two candidates, both made by tools already on main:
 |---|---|---|
 | `keep-uv` | `fymesher run` (`clean.t210` weld `1e-7`, no repairs + `decimate.qem` with `attributes.seam_mode: "slide"`, current default `normal_fix: "repair"` and `stall_guard: true`) `--attributes` (since `FYM-W1`, carries `TEXCOORD_0..3` and verbatim glTF materials/textures/images/samplers directly); `glb_tools.transplant_materials` skips when the output already carries textured materials and remains only as a pre-W1 fallback (verified on 4 models with an independent GLB reader: exact image bytes preserved, every texture index resolves, and on `uv0`-only outputs any `TEXCOORD_1` / `KHR_texture_transform.texCoord != 0` reference is remapped to `TEXCOORD_0` with a warning) | the original textures and UVs |
 | `bake` | `scripts/router/route.py` (arbiter, `k = 3`; exit 3 -> `fymesher decimate --target-faces N`) for the geometry, then `scripts/bake/bake.py --unwrap smart --size <--tex 1024>` (Smart UV + base colour / alpha, normal, AO, metallic-roughness, emission) | ONE new material + atlas |
+
+`--outline-fallback` (auto, bake, best) only acts when the bake router exits 3 and plain decimation succeeds.
+It tries `--crease-weight 0.05 --guard-folds` to reduce the cost of preserving creases at tight budgets.
+Both meshes must hit the exact target. The alternative must improve `bench-score` mean silhouette IoU by more
+than 0.1 percentage point without increasing visible mean distance or back-facing share. Otherwise plain wins.
+See `route.outline` in the bake candidate for scores and extra seconds. Only one mesh is baked. This comparison
+does not certify that the router's guards pass; inspect thin parts and open shells.
 
 `--route auto` (default) runs `keep-uv` first (seconds), walks the rule file `recipes/tree/lod_tree.json` (first match
 wins) and runs the bake only when a rule picks it; `after_bake` rules can turn the pick back. `keep-uv` / `bake` force
@@ -118,6 +152,13 @@ keep-UV while lit PBR bake wins by `+7..10 dB`). `tex_psnr` (kept in output) is 
 penalises bakes on hidden inner surfaces.
 
 ## `--route aggressive` (FYM-KL1): generated props, far LODs
+
+For thin walls that turn inside out, try `--source generated --guard-folds`. This passes `--guard-folds` to
+explicit decimation calls, including `--reduce-first` and handle-closed retries. It may cost time or miss a budget.
+If closing the opening tears the rim, also try `--close-reject-crossings`: clean can undo a pierced forced seal
+when fill crossings remain. That can leave an open skin, so check which attempt won in `lods.json`: the route
+still prefers watertight results and can fall back to voxel remeshing, which does not use the guard.
+Both switches are off by default and require the aggressive route without `--solid`.
 
 If the original is a thin hollow shell of something meant to be solid, try `--source generated --solid`.
 This explicitly chooses `voxel --solid --faces N` instead of cleaning and decimating the two walls for every LOD.

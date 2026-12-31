@@ -1,0 +1,15 @@
+{
+  "recipe": 1,
+  "id": "textured",
+  "load": {"weld": {"mode": "raw"}},
+  "steps": [
+    {"do": "run", "id": "clean", "module": "clean.t210", "params": {
+      "weld": 1e-7, "min_escapes": 0, "strip": false, "strip_after_seal": false,
+      "repair_k3": false, "repair_partner": false, "repair_patches": false,
+      "fix_nonmanifold": false, "fix_orientation": false, "seal": false, "passes": 1
+    }},
+    {"do": "run", "id": "decimate", "module": "decimate.qem",
+     "params": {"target_faces": 1000, "attributes": {"textured": true}}},
+    {"do": "save", "id": "save", "path": "out.glb"}
+  ]
+}

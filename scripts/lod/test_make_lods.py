@@ -834,6 +834,46 @@ def test_keep_uv_chain_ships_textures_and_reaches_budget(tmp_path, meshfile):
     assert r.returncode == 0 and {p.name: sha(p) for p in out.glob("LOD*.glb")} == first
 
 
+def test_keep_uv_recipe_rejects_conflicting_presets():
+    with pytest.raises(ValueError, match="textured.*relax.seams"):
+        make_lods.keep_uv_recipe(4, textured=True, relax_seams=True)
+
+
+@needs_cli
+def test_keep_uv_explains_locked_charts_before_accepting_a_miss(tmp_path):
+    # Independent triangular charts on a closed octahedron: no seam can slide past a junction.
+    ring = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0)]
+    verts = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        verts.extend([a, b, (0, 0, 1), b, a, (0, 0, -1)])
+    uv = [(i / 8 + u, v) for i in range(8) for u, v in ((0, 0), (.1, 0), (0, 1))]
+    m = tmp_path / "charts.glb"
+    tb._write_custom_glb(m, verts, uv, list(range(24)), tb._png_bytes())
+    r = run("--in", m, "--out", tmp_path / "out", "--faces", 4, "--route", "keep-uv", "--fymesher", BIN)
+    assert r.returncode == 4, r.stderr
+    assert "12/12 edges locked" in r.stderr and "--route bake" in r.stderr
+    assert "--relax-seams" in r.stderr and "--relax-seams alone" not in r.stderr
+    r = run("--in", m, "--out", tmp_path / "stalled", "--faces", 4, "--textured", "--fymesher", BIN)
+    assert r.returncode == 4, r.stderr
+    assert "--relax-seams instead of --textured (may lose small charts)" in r.stderr
+    out = tmp_path / "relaxed"
+    missing = textured(tmp_path, "nouv.glb", uv=False, texture=False)
+    assert "texture coordinates" in _one_line(run("--in", missing, "--out", out, "--relax-seams", "--fymesher", BIN))
+    assert "requires --route keep-uv" in _one_line(run("--in", m, "--out", out, "--relax-seams", "--route", "bake",
+                                                     "--fymesher", BIN))
+    args = ("--in", m, "--out", out, "--faces", 4, "--route", "keep-uv", "--fymesher", BIN, "--relax-seams")
+    assert run(*args, "--textured").returncode == 2
+    r = run(*args)
+    assert r.returncode == 0, r.stderr
+    entry = json.loads((out / "lods.json").read_text())["lods"][1]
+    report = entry["candidates"]["keep-uv"]["report"]
+    recipe = json.loads((out / "work" / "LOD1" / "keep_uv" / "recipe.json").read_text())
+    assert recipe["steps"][1]["params"]["attributes"] == {"seam_mode": "free"}
+    assert entry["faces"] == 4 and report["seam_mode"] == "free"
+    assert report["uv_flips_out"] == report["opened_seams"] == 0
+    assert glb_tools.texture_bytes(out / "LOD1.glb") == glb_tools.texture_bytes(m) > 0
+
+
 @needs_cli
 def test_auto_not_bakeable_and_mild_use_keep_uv_without_blender(tmp_path):
     m = textured(tmp_path, texture=False)  # no base-colour texture: bake.py would refuse -> R2
@@ -860,6 +900,21 @@ def test_auto_bake_pick_falls_back_to_keep_uv_when_blender_is_missing(tmp_path):
     e = json.loads((out / "lods.json").read_text())["lods"][1]
     assert e["route"] == "keep-uv" and e["rule"]["fallback_from"] == "bake" and "FALLBACK" in e["rule"]["why"]
     assert e["candidates"]["bake"]["ok"] is False
+
+
+@needs_cli
+def test_textured_uses_keep_uv_and_refuses_missing_coordinates(tmp_path):
+    out = tmp_path / "lods"
+    args = ("--out", out, "--lods", "50", "--textured", "--fymesher", BIN)
+    missing = textured(tmp_path, "nouv.glb", uv=False, texture=False)
+    assert "texture coordinates" in _one_line(run("--in", missing, *args))
+    assert not out.exists()
+    r = run("--in", textured(tmp_path), *args)
+    assert r.returncode == 0, r.stderr
+    entry = json.loads((out / "lods.json").read_text())["lods"][1]
+    assert entry["route"] == "keep-uv" and entry["candidates"]["bake"] is None
+    recipe = json.loads((out / "work" / entry["name"] / "keep_uv" / "recipe.json").read_text())
+    assert recipe["steps"][1]["params"]["attributes"] == {"textured": True}
 
 
 @needs_cli
@@ -1035,6 +1090,121 @@ def test_best_route_bakes_scores_and_draws_a_sheet(tmp_path):
     assert doc["sheet"]["file"] == "sheet.png" and (out / "sheet.png").stat().st_size > 1000
     js, _ = glb_tools.read_glb(out / "LOD1.glb")
     assert js["materials"][0]["pbrMetallicRoughness"].get("baseColorTexture")
+
+
+@needs_cli
+def test_outline_fallback_scores_geometry_before_baking(tmp_path, monkeypatch):
+    # Same face count, different silhouettes. Use real bench-score, not canned scores.
+    src = textured(tmp_path)
+    bad = tb.write_glb(tmp_path / "flat.glb", grid=12, z_fn=lambda x, y: 0.0)
+    real = make_lods._run
+    baked = []
+
+    def run(cmd, timeout, cwd=None):
+        if str(cmd[1]).endswith("route.py"):
+            return 3, '', '', 0.0
+        if cmd[1] == "decimate":
+            mesh = src if "--guard-folds" in cmd else bad
+            Path(cmd[cmd.index("-o") + 1]).write_bytes(mesh.read_bytes())
+            return 0, '', '', 0.0
+        if str(cmd[1]).endswith("bake.py"):
+            baked.append(Path(cmd[cmd.index("--low") + 1]).read_bytes())
+            return 9, '', 'stop after selection', 0.0
+        return real(cmd, timeout, cwd)
+
+    monkeypatch.setattr(make_lods, "_run", run)
+    res = make_lods.run_bake(BIN, src, 288, tmp_path, 256, 3, 60, outline_fallback=True)
+    assert baked == [src.read_bytes()]
+    report = res["route"]["outline"]
+    assert report["selected"] == "guarded" and report["rc"] == 0 and report["seconds"] >= 0
+    for name in ("plain", "guarded"):
+        assert report[name]["faces"] == 288
+        assert set(report[name]) == {"faces", "sil_iou_mean", "mean_vis", "back_facing_vis_share"}
+
+
+@pytest.mark.parametrize("args", [["--route", "keep-uv"], ["--route", "aggressive"], ["--source", "generated"],
+                                  ["--textured"], ["--relax-seams"]])
+def test_outline_refuses_non_bake_routes(args):
+    a = make_lods.build_parser().parse_args(["--in", "a.glb", "--out", "o", "--fymesher", sys.executable,
+                                             "--outline-fallback", *args])
+    with pytest.raises(make_lods.Refused, match="--outline-fallback requires"):
+        make_lods.make_lods(a)
+
+
+@pytest.mark.parametrize("route_rc,plain_rc", [(1, 0), (3, 4)])
+def test_outline_skipped_unless_no_candidate_and_plain_success(tmp_path, monkeypatch, route_rc, plain_rc):
+    def run(cmd, timeout):
+        if str(cmd[1]).endswith("route.py"):
+            return route_rc, '', '', 0
+        if cmd[1] == "decimate":
+            assert "--guard-folds" not in cmd
+            cmd[-1].touch()
+            return plain_rc, '', '', 0
+        assert str(cmd[1]).endswith("bake.py") and cmd[cmd.index("--low") + 1] == tmp_path / "decimated.glb"
+        return 9, '', 'stop after selection', 0
+
+    monkeypatch.setattr(make_lods, "_run", run)
+    res = make_lods.run_bake("cli", tmp_path / "src.glb", 10, tmp_path, 256, 3, 60, outline_fallback=True)
+    assert "outline" not in res["route"] and res["bake"]["rc"] == 9
+
+
+@pytest.fixture
+def outline(tmp_path, monkeypatch):
+    plain = tmp_path / "decimated.glb"
+    plain.touch()
+
+    def check(a, b, decimate_rc=0, written=True):
+        def run(cmd, timeout):
+            if cmd[1] == "decimate":
+                if written:
+                    cmd[-1].touch()
+                return decimate_rc, '', '', .1
+            assert cmd[1] == "bench-score"
+            row = a if cmd[-1] == plain else b
+            if isinstance(row, tuple):
+                return (*row, .1)
+            return 0, json.dumps(row), '', .1
+
+        monkeypatch.setattr(make_lods, "_run", run)
+        report = {}
+        assert make_lods._outline_fallback("cli", tmp_path / "src.glb", 10, plain, report) == plain
+        assert report["selected"] == "plain" and report["rc"] == decimate_rc
+        return report
+    return check
+
+
+def _outline_score(sil=.9, mean=.01, back=.02, faces=10):
+    return dict(status="ok", tris_out=faces, metrics=dict(sil_iou_mean=sil, mean_vis=mean, back_facing_vis_share=back))
+
+
+@pytest.mark.parametrize("plain,guarded", [
+    (_outline_score(.8), _outline_score(.801)), (_outline_score(.8), _outline_score(.8005)),
+    (_outline_score(.8), _outline_score(mean=.011)), (_outline_score(.8), _outline_score(back=.021)),
+    (_outline_score(.8, faces=9), _outline_score()), (_outline_score(.8), _outline_score(faces=9)),
+    (_outline_score(.8, faces=9), _outline_score(faces=9)),
+])
+def test_outline_vetoes(plain, guarded, outline):
+    report = outline(plain, guarded)
+    assert "guarded" in report and "error" not in report
+
+
+@pytest.mark.parametrize("rc,written", [(4, True), (1, False), (0, False)])
+def test_outline_decimate_failure_skips_scoring(rc, written, outline):
+    assert outline(None, None, rc, written)["seconds"] == .1
+
+
+@pytest.mark.parametrize("bad,reason", [
+    ((1, '', 'failed input'), 'exit 1: failed input'), ((0, '{', ''), 'invalid JSON'), ([], 'object'),
+    ({'status': 'empty'}, 'empty'), ({'status': 'ok'}, 'metrics'), (_outline_score(faces=True), 'tris_out'),
+    (_outline_score(True), 'sil_iou_mean'), (_outline_score(mean=False), 'mean_vis'),
+    (_outline_score(back=False), 'back_facing_vis_share'), (_outline_score(float('inf')), 'sil_iou_mean'),
+    (_outline_score(mean=None), 'mean_vis'), (_outline_score(back=float('nan')), 'back_facing_vis_share'),
+])
+@pytest.mark.parametrize("name", ["plain", "guarded"])
+def test_outline_score_failure_names_mesh_and_cause(bad, reason, name, outline):
+    report = outline(bad, _outline_score()) if name == "plain" else outline(_outline_score(.8), bad)
+    assert name in report["error"] and "bench-score" in report["error"] and reason in report["error"]
+    assert name not in report and ("plain" in report) == (name == "guarded")
 
 
 # ---------------------------------------------------------------- FYM-K1 / FYM-K1v: per-LOD inner-parts policy
@@ -1613,6 +1783,77 @@ def test_fix352_clean_has_own_stage_and_bad_surface_warns(tmp_path, monkeypatch,
     assert events[-1]["stage_count"] == 3
     lod = json.loads((out / "lods.json").read_text())["lods"][1]
     assert "p99" in lod["surface_warning"] and capsys.readouterr().err.count(lod["surface_warning"]) == 1
+
+
+@needs_cli
+def test_guard_folds_passes_through_aggressive_decimations(tmp_path, monkeypatch):
+    m = generated_prop(tmp_path / "gen.glb")
+    calls = _record_cli_and_fake_bake(monkeypatch)
+    for mode, flags in [("plain", []), ("guard", ["--guard-folds"]),
+                        ("crossings", ["--close-reject-crossings"]),
+                        ("both", ["--guard-folds", "--close-reject-crossings"])]:
+        calls.clear()
+        assert make_lods.main(["--in", str(m), "--out", str(tmp_path / mode), "--faces", "300",
+                               "--source", "generated", "--reduce-first", "1200", "--fymesher", BIN,
+                               "--allow-over-budget", *flags]) == 0
+        reductions = [c for c in calls if c[1] == "decimate"]
+        assert len(reductions) >= 2
+        assert all(("--guard-folds" in c) == ("--guard-folds" in flags) for c in reductions)
+        params = json.loads(_flag(next(c for c in calls if c[1] == "clean"), "--params"))
+        assert params.get("close_reject_crossings", False) == ("--close-reject-crossings" in flags)
+
+
+@pytest.mark.parametrize("flag", ["--guard-folds", "--close-reject-crossings"])
+def test_aggressive_guard_refusals(tmp_path, capsys, flag):
+    for args in ([], ["--route", "auto"], ["--route", "keep-uv"], ["--route", "bake"], ["--route", "best"],
+                 ["--source", "generated", "--route", "keep-uv"], ["--source", "generated", "--solid"]):
+        assert make_lods.main(["--in", "in.glb", "--out", str(tmp_path / "out"), "--fymesher", sys.executable,
+                               flag, *args]) == 2
+        assert "require --route aggressive without --solid" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("guard", [False, True])
+def test_guard_closed_retries_and_functions(tmp_path, guard):
+    calls = []
+
+    def record(cmd, timeout):
+        calls.append(cmd)
+        return 1, "", "", 0
+
+    prep = dict(dir=str(tmp_path), clean_mesh="clean.glb", solid_input="in.glb", guard_folds=guard)
+    for key in ("closed_work_r1", "closed_work_r2", "closed_work"):
+        prep[key] = {"mesh": key + ".glb"}
+    for kind in ("closed_r1", "closed_r2", "closed_r3", "closed_decimate", "voxel", "voxel_solid"):
+        aggressive._attempt(record, "cli", kind, prep, 100, tmp_path)
+        cmd, = calls
+        assert cmd[1] == ("voxel" if kind.startswith("voxel") else "decimate")
+        assert ("--guard-folds" in cmd) == (guard and cmd[1] == "decimate")
+        calls.clear()
+    aggressive.functions_candidate(record, "cli", "py", tmp_path / "in.glb", prep, {}, 100, tmp_path)
+    cmd, = calls
+    assert cmd[1] == "decimate" and ("--guard-folds" in cmd) == guard
+
+
+@pytest.mark.parametrize("policy", ["keep", "drop"])
+def test_exit3_retry_keeps_closing_disabled(tmp_path, policy):
+    params = []
+
+    def run(cmd, timeout):
+        if cmd[1] == "info":
+            return 0, '{"watertight":{"watertight":true}}', "", 0
+        if cmd[1] == "dist":
+            return 0, '{"distance":{"ref_to_cand":{"p99":0.1,"max":0.2}}}', "", 0
+        assert cmd[1] == "clean"
+        params.append(json.loads(_flag(cmd, "--params")) if "--params" in cmd else {})
+        if len(params) == 1:
+            return 3, "", "opened closed input", 0
+        Path(_flag(cmd, "-o")).touch()
+        return 0, "", "", 0
+
+    skin = aggressive._make_skin(run, "cli", tmp_path / "in.glb", tmp_path, policy, 1, close_reject_crossings=True)
+    retry = {} if policy == "keep" else {"inner_parts": "drop"}
+    assert skin["ok"] and skin["clean"]["retry"]["params"] == retry
+    assert params == [dict(retry, close="outer", close_reject_crossings=True), retry, dict(retry, keep_closed=True)]
 
 
 def test_fix352_surface_thresholds_are_relative_and_independent():

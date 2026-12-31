@@ -149,6 +149,67 @@ fn bowl_with_junction(n: usize) -> (TriMesh, WedgeAttrs) {
 }
 
 #[test]
+fn texture_weights_select_from_seam_density_and_preserve_open_parts_on_request() {
+    let (_, auto) = decimate_params_from_json(&serde_json::json!({
+        "target_faces": 80, "attributes": {"seam_mode": "slide", "texture_weights": true}
+    }))
+    .unwrap();
+    let (m, mut w) = cylinder(8, 8);
+    w.normal = m.triangles.iter().flatten().map(|&v| {
+        let [x, y, z] = m.positions[v as usize];
+        [(x / radius(z)) as f32, (y / radius(z)) as f32, 0.0]
+    }).collect();
+    let sparse = decimate_attrs(&m, &w, &dp(80), &auto).unwrap();
+    assert!(sparse.stats.crease_edges > 0);
+    assert_eq!(sparse.report.normal_weight, 0.03);
+    assert_eq!(decimate_attrs(&m, &w, &dp(80), &slide()).unwrap().report.normal_weight, 0.0);
+    for (f, uv) in w.uv0.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+        for p in uv {
+            p[0] += (f / 6) as f32;
+        }
+    }
+    let dense = decimate_attrs(&m, &w, &dp(80), &auto).unwrap();
+    assert_eq!(dense.report.normal_weight, 0.0);
+    assert_eq!(dense.stats.crease_edges, 0);
+
+    let (_, keep) = decimate_params_from_json(&serde_json::json!({
+        "target_faces": 1, "attributes": {"seam_mode": "free", "keep_parts": true}
+    }))
+    .unwrap();
+    let m = TriMesh::new(
+        vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [2., 0., 0.], [3., 0., 0.], [2., 1., 0.]],
+        vec![[0, 1, 2], [3, 4, 5]],
+    );
+    let w = WedgeAttrs { uv0: [[0., 0.], [1., 0.], [0., 1.]].repeat(2), ..Default::default() };
+    assert_eq!(decimate_attrs(&m, &w, &dp(1), &keep).unwrap().mesh.n_faces(), 2);
+    let free = AttrDecimateParams { seam_mode: SeamMode::Free, ..Default::default() };
+    assert_eq!(decimate_attrs(&m, &w, &dp(1), &free).unwrap().mesh.n_faces(), 1);
+}
+
+#[test]
+fn textured_reconsiders_a_slide_at_the_chart_floor_even_when_it_hits_target() {
+    let (m, mut w) = bowl_with_junction(16);
+    for (f, uv) in w.uv0.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+        let tile = (f / 2 % 16) / 4 + 4 * (f / 32 / 4);
+        for p in uv {
+            p[0] += 2.0 * tile as f32;
+        }
+    }
+    let floor = decimate_attrs(&m, &w, &dp(4), &slide()).unwrap().mesh.n_faces();
+    let (_, preset) = decimate_params_from_json(&serde_json::json!({
+        "target_faces": floor, "attributes": {"textured": true}
+    })).unwrap();
+    let first = decimate_attrs(&m, &w, &dp(floor), &slide()).unwrap();
+    assert!(first.report.budget_reached);
+    let picked = decimate_attrs(&m, &w, &dp(floor), &preset).unwrap();
+    assert_eq!(picked.report.slide_retry_faces, Some(floor));
+    assert!(picked.report.budget_reached);
+    assert_eq!(picked.report.uv_flips_out + picked.report.opened_seams, 0);
+    w.uv0.clear();
+    assert!(decimate_attrs(&m, &w, &dp(floor), &preset).err().unwrap().to_string().contains("texture coordinates"));
+}
+
+#[test]
 fn slide_retry_reallocates_the_stalled_face_count_without_claiming_the_budget() {
     let (m, mut w) = bowl_with_junction(16);
     // Split the grid into 4x4 charts: a single T junction alone need not stall.

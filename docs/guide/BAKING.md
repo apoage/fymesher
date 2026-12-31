@@ -1,6 +1,6 @@
 # Baking: carry the detail of a high mesh onto a low one
 
-You have a high-detail mesh (a scan, a sculpt, a generated mesh) and a low mesh with UVs. A bake writes the high mesh's
+Use your high-detail mesh (a scan, a sculpt, a generated mesh) as `high.glb` and your low mesh with UVs as `low_uv.glb`. A bake writes the high mesh's
 surface detail into textures for the low mesh: a normal map, colour, ambient occlusion and more. There are two bakers.
 
 | | `fymesher bake` (internal) | `scripts/bake/bake.py` (Blender) |
@@ -76,7 +76,7 @@ lost mid-run, it exits 2 and writes no map. `--backend cpu|gpu|auto` picks (auto
 ## `scripts/bake/bake.py` (Blender)
 
 ```bash
-python3 scripts/bake/bake.py --high source.glb --low low_uv.glb --out baked --size 2048   # (needs Blender; run for the guide check on stand-in meshes, 2026-12-27)
+python3 scripts/bake/bake.py --high high.glb --low low_uv.glb --out baked --size 2048   # (needs Blender; run for the guide check on stand-in meshes, 2026-12-27)
 ```
 
 The baked material's `alphaMode` is chosen from the baked alpha, not copied from the source: `OPAQUE`, `MASK` at 0.5

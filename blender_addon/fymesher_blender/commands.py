@@ -254,7 +254,17 @@ def structure_levels(program: dict[str, Any]) -> list[dict[str, Any]]:
     the watertight block as written."""
     out = []
     for lv in program.get("levels") or []:
+        comparison = lv.get("comparison")
+        note = ""
+        if "comparison" in lv:
+            if isinstance(comparison, dict) and comparison.get("selected") and comparison.get("why"):
+                note = f"; {comparison['selected']}: {comparison['why']}"
+            else:
+                note = "; not compared"
+        if lv.get("cook_failures"):
+            note += "; failed cooks: " + ", ".join(lv["cook_failures"])
         out.append({"level": str(lv.get("level")), "obj": lv.get("obj"), "tris": lv.get("tris"),
+                    "note": note,
                     "budget_reached": lv.get("budget_reached"), "watertight": lv.get("watertight") or {}})
     return out
 

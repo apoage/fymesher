@@ -107,6 +107,12 @@ pub struct AttrDecimateParams {
     pub seam_mode: SeamMode,
     /// Retry a stalled slide from the original mesh at its achieved count, with welded but unprotected seams.
     pub slide_retry: bool,
+    /// Choose between a carried-normal cost and dropping inferred sharp-edge penalties from the input seam density.
+    pub texture_weights: bool,
+    /// UV0 preset: slide, light texture weights and a free retry under junction pressure.
+    pub textured: bool,
+    /// Retain at least one face per input vertex-connected component, including open parts.
+    pub keep_parts: bool,
     /// FYM-A5: weight of the attribute (texture) quadric added to the collapse cost (`0..=1e6`; `None` = 0 with
     /// `locked`, 10 with `slide`).
     pub uv_weight: Option<f64>,
@@ -253,6 +259,9 @@ impl Default for AttrDecimateParams {
             normals_crease_deg: 30.0,
             seam_mode: SeamMode::Locked,
             slide_retry: false,
+            texture_weights: false,
+            textured: false,
+            keep_parts: false,
             uv_weight: None,
             seam_uv_tol: 0.004,
             seam_uv_cap: 0.016,
@@ -451,6 +460,11 @@ pub fn seam_edges(m: &TriMesh, w: &WedgeAttrs, p: &AttrDecimateParams) -> Vec<(u
 /// colour and material at both endpoints and differ only in the corner normal (a hard-shading crease); `hard` = the
 /// rest (UV / colour / material seams and edges with more than two faces). Both sorted.
 pub fn seam_edges_split(m: &TriMesh, w: &WedgeAttrs, p: &AttrDecimateParams) -> (Vec<Edge>, Vec<Edge>) {
+    let (hard, crease, _) = seam_census(m, w, p);
+    (hard, crease)
+}
+
+fn seam_census(m: &TriMesh, w: &WedgeAttrs, p: &AttrDecimateParams) -> (Vec<Edge>, Vec<Edge>, usize) {
     let et = EdgeTable::build(&m.triangles);
     let eq = Eq3::new(w, p);
     let has_attr = !w.is_empty();
@@ -485,7 +499,7 @@ pub fn seam_edges_split(m: &TriMesh, w: &WedgeAttrs, p: &AttrDecimateParams) -> 
             }
         }
     }
-    (out, crease)
+    (out, crease, et.len())
 }
 
 /// Total 3D length of the given edges.
@@ -1379,6 +1393,10 @@ impl AttrState {
     /// FYM-A5: the texture quadric term is on.
     pub(crate) fn cost_on(&self) -> bool {
         self.wq.is_some() || self.skin_k > 0.0
+    }
+
+    pub(crate) fn keep_parts(&self) -> bool {
+        self.p.keep_parts
     }
 
     /// FYM-A5: seam sliding is on.
@@ -2660,6 +2678,17 @@ pub struct AttrDecimateOut {
 pub fn decimate_attrs(m: &TriMesh, w: &WedgeAttrs, dp: &DecimateParams, ap: &AttrDecimateParams) -> Result<AttrDecimateOut> {
     ap.validate()?;
     w.validate(m.n_faces())?;
+    let preset;
+    let ap = if ap.textured {
+        if w.uv0.is_empty() {
+            return Err(Error::Invalid("decimate: textured requires texture coordinates (UV0 / TEXCOORD_0)".into()));
+        }
+        preset = AttrDecimateParams { seam_mode: SeamMode::Slide, slide_retry: true, texture_weights: true, ..ap.clone() };
+        preset.validate()?;
+        &preset
+    } else {
+        ap
+    };
     if dp.stall_recovery {
         return Err(Error::Invalid(
             "attributes: decimate: stall_recovery is not supported with attributes (its passes drop faces and fold topology); turn it off".into(),
@@ -2667,7 +2696,10 @@ pub fn decimate_attrs(m: &TriMesh, w: &WedgeAttrs, dp: &DecimateParams, ap: &Att
     }
     let first = decimate_attrs_once(m, w, dp, ap, None)?;
     let count = first.mesh.n_faces();
-    if !ap.slide_retry || first.report.budget_reached || count == m.n_faces() || first.stats.volume_floor.is_some()
+    // A slide can spend most of its remaining vertices on fixed chart junctions even just
+    // before stalling. Compare pins to *achieved* faces so crossing the target isn't a cliff.
+    let crowded = ap.textured && first.report.locked_junctions > count / 16;
+    if !ap.slide_retry || (first.report.budget_reached && !crowded) || count == m.n_faces() || first.stats.volume_floor.is_some()
         || w.uv0.is_empty() || first.report.seam_edges_in == 0
     {
         return Ok(first);
@@ -2686,7 +2718,7 @@ pub fn decimate_attrs(m: &TriMesh, w: &WedgeAttrs, dp: &DecimateParams, ap: &Att
 }
 
 fn decimate_attrs_once(m: &TriMesh, w: &WedgeAttrs, dp: &DecimateParams, ap: &AttrDecimateParams, retry_faces: Option<usize>) -> Result<AttrDecimateOut> {
-    let (hard, creases) = seam_edges_split(m, w, ap);
+    let (hard, creases, edges) = seam_census(m, w, ap);
     let mut seams = hard.clone();
     seams.extend(creases.iter().copied());
     seams.sort_unstable();
@@ -2702,6 +2734,15 @@ fn decimate_attrs_once(m: &TriMesh, w: &WedgeAttrs, dp: &DecimateParams, ap: &At
     // FYM-A5: `slide` runs ONE pass with the 3D seam tolerance `slide_curve_tol` and the stretch cap of the relaxation
     let own_tol = if slide || free { ap.slide_curve_tol } else { ap.curve_tol };
     let mut ap2 = ap.clone();
+    if ap.texture_weights && !w.uv0.is_empty() && !w.normal.is_empty() && !ap.rederive_normals {
+        // Dense charts already constrain placement. Without separate hard shading edges, avoid also
+        // spending the budget on inferred creases. Keep boundary planes and explicit crease sets.
+        if creases.is_empty() && hard.len() > edges / 20 {
+            dp2.crease_deg = 180.0;
+        } else if ap.normal_weight == 0.0 {
+            ap2.normal_weight = if ap.textured { 0.01 } else { 0.03 };
+        }
+    }
     if slide || free {
         ap2.max_stretch = ap.relax_max_stretch.max(ap.max_stretch);
     }
@@ -2985,6 +3026,9 @@ pub fn attr_params_from_json(who: &str, a: &serde_json::Value) -> Result<AttrDec
             }
             "seam_place" => ap.seam_place = x.as_bool().ok_or_else(bad)?,
             "slide_retry" => ap.slide_retry = x.as_bool().ok_or_else(bad)?,
+            "texture_weights" => ap.texture_weights = x.as_bool().ok_or_else(bad)?,
+            "textured" => ap.textured = x.as_bool().ok_or_else(bad)?,
+            "keep_parts" => ap.keep_parts = x.as_bool().ok_or_else(bad)?,
             "diagnose_floor" => ap.diagnose_floor = x.as_bool().ok_or_else(bad)?,
             "normal_fix" => match x.as_str() {
                 Some("repair") => (ap.check_normals, ap.normal_fix) = (true, NormalFix::Repair),
@@ -2998,7 +3042,7 @@ pub fn attr_params_from_json(who: &str, a: &serde_json::Value) -> Result<AttrDec
             },
             _ => {
                 return Err(Error::Invalid(format!(
-                    "{who}: params: unknown attributes key '{k}' (protect_seams, uv_eps, normal_seam_deg, color_eps, curve_tol, max_stretch, relax_to_budget, relax_max_stretch, relax_curve_tol, seam_mode, slide_retry, uv_weight, seam_uv_tol, seam_uv_cap, slide_curve_tol, seam_penalty, seam_weight, normal_creases, normal_fix, normals, normals_crease_deg, normal_weight, skin_weight, junction_rule, seam_place, diagnose_floor)"
+                    "{who}: params: unknown attributes key '{k}' (protect_seams, uv_eps, normal_seam_deg, color_eps, curve_tol, max_stretch, relax_to_budget, relax_max_stretch, relax_curve_tol, seam_mode, slide_retry, texture_weights, textured, keep_parts, uv_weight, seam_uv_tol, seam_uv_cap, slide_curve_tol, seam_penalty, seam_weight, normal_creases, normal_fix, normals, normals_crease_deg, normal_weight, skin_weight, junction_rule, seam_place, diagnose_floor)"
                 )))
             }
         }

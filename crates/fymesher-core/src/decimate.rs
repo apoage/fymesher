@@ -21,10 +21,15 @@ use crate::mesh::TriMesh;
 use serde::Serialize;
 use std::cmp::Ordering;
 
+mod folds;
+pub use folds::visible_backface_share;
+
 #[derive(Clone, Debug)]
 pub struct DecimateParams {
     /// FYM-FIX303: fill [`DecimateDetail::volume`] (a report; the output is the same either way).
     pub report_volume: bool,
+    /// Opt in to a sampled visible back-face guard during late QEM and recovery.
+    pub guard_folds: bool,
     /// FYM-FIX319 / FIX333 / FIX345 (default `None` = off): no collapse takes the signed volume of a closed, not flat
     /// vertex-connected component (with its own input sign) below this fraction of its start. The first collapse that
     /// would freezes that component (no more collapses in it); the others go on. Open and flat components are not bound;
@@ -231,6 +236,7 @@ impl Default for DecimateParams {
             locked: None,
             stall_recovery: false,
             report_volume: false,
+            guard_folds: false,
             volume_floor: None,
             volume_scale: None,
             stall_max_normal_turn_deg: 89.0,
@@ -316,11 +322,18 @@ pub struct RefusalCounts {
     pub degenerate_face: usize,
     /// Collapse would turn an incident face normal beyond `max_normal_turn_deg`.
     pub normal_flip: usize,
+    /// More visible back samples, including exposure of unchanged faces.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub visible_fold: usize,
     /// Collapse would create a face with minimum interior angle below `min_angle_deg`.
     pub min_angle: usize,
     /// FYM-WT1: a topology-changing stall-recovery collapse (passes 2-3) on a CLOSED component would leave an edge with
     /// one or 3+ faces or two faces wound the same way (it would open the closed input; [`DecimateParams::stall_keep_closed`]).
     pub opens_closed: usize,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 impl RefusalCounts {
@@ -332,6 +345,7 @@ impl RefusalCounts {
             + self.boundary_pinch
             + self.degenerate_face
             + self.normal_flip
+            + self.visible_fold
             + self.min_angle
     }
     /// Add another `RefusalCounts` into `self`.
@@ -342,6 +356,7 @@ impl RefusalCounts {
         self.boundary_pinch += other.boundary_pinch;
         self.degenerate_face += other.degenerate_face;
         self.normal_flip += other.normal_flip;
+        self.visible_fold += other.visible_fold;
         self.min_angle += other.min_angle;
         self.opens_closed += other.opens_closed;
     }
@@ -1245,7 +1260,8 @@ fn try_decimate_inner(
     let et = EdgeTable::build(&tris);
     // FYM-DC3: part labels of the input faces (stable: a collapse joins two vertices of one part, and every face it drops
     // is incident to them) and which parts are closed
-    let mut parts = (p.stall_keep_components || p.stall_track_parts).then(|| PartState::new(&pos, &tris, &et, p.stall_keep_components));
+    let keep_parts = attr.as_deref().is_some_and(|at| at.keep_parts());
+    let mut parts = (keep_parts || p.stall_keep_components || p.stall_track_parts).then(|| PartState::new(&pos, &tris, &et, p.stall_keep_components));
     let volume = p.report_volume.then(|| VolumeCensus(PartCensus::with_edges(&pos, &tris, &et)));
     let mut floor = p.volume_floor.map(|r| VolumeFloor::new(PartCensus::with_edges(&pos, &tris, &et), r, p.volume_scale.as_deref())).transpose()?;
     // only a mixed model says so: reports of wholly closed and wholly open inputs stay as they were
@@ -1572,6 +1588,7 @@ fn try_decimate_inner(
     detail.loop_counts.pushes = heap.len();
     drop(et_keys);
     let mut faces = nf;
+    let mut screen = None;
     // FYM-P1: fraction = faces removed / faces to remove (detail.done / detail.total); a tick is also a cancel checkpoint
     if !crate::progress::current_stage_starts_with("decimate.") {
         crate::progress::stage("decimate");
@@ -1827,6 +1844,12 @@ fn try_decimate_inner(
             }
             continue;
         }
+        // All shared faces belong to the same input part. The attribute path has no recovery passes.
+        if let Some(ps) = parts.as_mut().filter(|ps| keep_parts && ps.live[ps.part(shared[0])] <= shared.len()) {
+            ps.rep.refused_empties_part += 1;
+            st.refused += 1;
+            continue;
+        }
         // FYM-DC3f: the part guard from the input on: strict pass 1 may neither empty a guarded closed part nor lose its
         // volume sign (two tetrahedra at a budget of 4 were flattened here to back-to-back triangle pairs)
         if let Some(ps) = parts.as_mut().filter(|ps| ps.guard) {
@@ -1854,6 +1877,15 @@ fn try_decimate_inner(
             },
             None => None,
         };
+        if p.guard_folds && faces <= folds::MAX_FACES {
+            let view = screen.get_or_insert_with(|| folds::Screen::new(&pos, &tris, &falive));
+            if !view.accept(a, b, np, &pos, &tris, &vt, &falive, |g| shared.contains(&g)) {
+                st.refused += 1;
+                detail.refusals.visible_fold += 1;
+                g_pops -= 1; // exclude from the next stall refusal window too
+                continue;
+            }
+        }
         // FYM-E1 / FYM-E1v: the stall guard judges the collapse that is now known to be legal
         if let Some(g) = &p.stall_guard {
             let r = g_pops - g_rekeys - 1;
@@ -1916,6 +1948,7 @@ fn try_decimate_inner(
         }
         // FYM-FIX319 / FIX345: the first legal collapse of a component that would cross the volume bound freezes it
         if floor.as_mut().is_some_and(|f| !f.take(a, b, np, &pos, &tris, &vt, &falive, &|g| shared.contains(&g))) {
+            screen = None;
             if floor.as_ref().is_some_and(VolumeFloor::all_frozen) {
                 break;
             }
@@ -2527,7 +2560,7 @@ fn try_decimate_inner(
                 };
                 // FYM-DC3 / DC3f: a guarded closed part keeps its input volume sign (not flat, not inside out)
                 let part_c = shared[0];
-                let check_placement = |np: V3, min_cos: f64| -> u8 {
+                let mut check_placement = |np: V3, min_cos: f64| -> u8 {
                     let r = check_placement(np, min_cos);
                     if r == 0 {
                         if let Some(ps) = parts.as_ref() {
@@ -2537,6 +2570,12 @@ fn try_decimate_inner(
                         }
                         if !drift.allows(part_c, a, b, np, &pos, &tris, &vt, &falive, &is_dropped) {
                             return 5;
+                        }
+                        if p.guard_folds && faces <= folds::MAX_FACES {
+                            let view = screen.get_or_insert_with(|| folds::Screen::new(&pos, &tris, &falive));
+                            if !view.accept(a, b, np, &pos, &tris, &vt, &falive, is_dropped) {
+                                return 6;
+                            }
                         }
                     }
                     r
@@ -2570,6 +2609,13 @@ fn try_decimate_inner(
                 }
                 let Some(np) = chosen else {
                     st.refused += 1;
+                    // Attribute guarded retries to the last actual placement,
+                    // not a volume veto on an earlier candidate. Keep legacy
+                    // volume priority when the fold guard is off.
+                    if p.guard_folds {
+                        drift_veto = last_fail == 5;
+                        vol_veto = last_fail == 4;
+                    }
                     if drift_veto {
                         report.refused_volume_drift += 1;
                         continue;
@@ -2579,6 +2625,7 @@ fn try_decimate_inner(
                         _ => match last_fail {
                             1 => detail.recovery_refusals.degenerate_face += 1,
                             3 => detail.recovery_refusals.link_condition += 1,
+                            6 => detail.recovery_refusals.visible_fold += 1,
                             _ => detail.recovery_refusals.normal_flip += 1,
                         },
                     }
@@ -2586,6 +2633,7 @@ fn try_decimate_inner(
                 };
                 // FYM-FIX319: the bound holds in the recovery too
                 if floor.as_mut().is_some_and(|f| !f.take(a, b, np, &pos, &tris, &vt, &falive, &is_dropped)) {
+                    screen = None;
                     if floor.as_ref().is_some_and(VolumeFloor::all_frozen) {
                         break 'stages;
                     }

@@ -286,6 +286,16 @@ Exit codes and argument handling (`FYM-RT3` F4/F6):
 
 ## Guards & Comparator Rule
 
+`--exact-slivers` is an opt-in for the `static_prop` triangle arbiter. A long triangle can span
+an unchanged planar strip on a rod or blade. After widening, plain decimation alone may re-enter
+selection if only sliver limits failed, both surfaces are closed manifolds, the component count is
+unchanged and the output hits the exact budget. It requires perfect worst-view IoU, zero contour
+error, complete component coverage, no hidden area, visible backs, bake errors or pinches, area
+ratio within 1e-7 of unity, mean/max visible distances ≤ 1e-9/1e-7 and mean/p95 visible normal
+errors ≤ 1e-5 degrees. These sampled checks do not certify smooth shading or UV interpolation.
+The candidate records `waived_sliver_reasons`; it remains excluded as a comparator. Normal
+selection and inner-part protection still apply. The default and benchmark guards are unchanged.
+
 Every candidate is checked by `route.guard_reasons()` using the single set of shared thresholds and helpers in `scripts/bench/score.py`:
 - Absolute / input-anchored: `status == "ok"`, `0 < tris_out <= 1.02 * budget`, manifold & watertight preserved, `hidden_area_share <= in + 0.05`, `sliver_area_share <= in + 0.02`, `sliver_tri_share <= in + 0.05`, `boundary_edges <= 1.10 * in + 8`, **visible-area ratio** (`score.area_ratio_visible`): `area_ratio * (1 - hidden_out) / (1 - hidden_in)` in `[0.80, 1.25]` plus total `area_ratio <= 1.25` (falls back to total `area_ratio` in `[0.80, 1.25]` when `hidden_area_share` is absent), `component_coverage >= in - 0.05`, `normal_dev_vis_deg <= 45°`.
 - Comparative (`score.comparative_guard_reasons`): `haus_vis <= 1.10x`, `sil_iou_min >= -0.01`, `sil_contour_px_max <= +1.0 px`, `pinch_vertices`, `components_out`, and `normal_dev_vis_deg <= min(comp + 5°, 45°)` against `builtin:decimate`, **only when `builtin:decimate` passes its own absolute guards** (`comparator_for`).

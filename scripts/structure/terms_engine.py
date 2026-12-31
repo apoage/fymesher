@@ -244,26 +244,33 @@ def _cook(cli: Path, V: np.ndarray, F: np.ndarray, rb: int, work: Path, name: st
     work.mkdir(parents=True, exist_ok=True)
     ri = work / f"residual_{name}.obj"
     _save_obj(ri, V, F)
-    tried = []
+    tried, failures = [], []
     for method in ("decimate", "voxel"):
         ro = work / f"residual_{name}.{method}.obj"
+        ro.unlink(missing_ok=True)
         # FYM-DC1: `--stall-recovery off` keeps this guard's rule "decimate stalls -> voxel + QEM" (the CLI default
         # since DC1 contracts past a stall and can reach the budget with a broken shape)
         args = ([method, str(ri), "-o", str(ro), "--target-faces", str(rb), "--stall-recovery", "off"] if method == "decimate"
                 else [method, str(ri), "-o", str(ro), "--faces", str(rb)])
-        rc, _, err = _run_fymesher(cli, args, timeout_s)
-        if rc not in CLI_WRITTEN or not ro.is_file():
-            tried.append(f"{method}: rc {rc} {err.strip()[-120:]}")
+        try:
+            rc, _, err = _run_fymesher(cli, args, timeout_s)
+            if rc not in CLI_WRITTEN or not ro.is_file():
+                raise ValueError(f"exit {rc}, no usable output: {err.strip()[-120:]}".rstrip(": "))
+            Vc, Fc = load_any_mesh(ro, weld=False)
+            if not len(Fc):
+                raise ValueError("empty output")
+        except (OSError, ValueError, IndexError) as e:
+            failures.append(f"{name} {method} target {rb}: {e}")
+            tried.append(failures[-1])
             continue
-        Vc, Fc = load_any_mesh(ro, weld=False)
         be = boundary_edge_count(Vc, Fc)
         ok = len(Fc) <= rb and (be == 0 or not closed_in)
         tried.append(f"{method}: {len(Fc)} tris, {be} boundary edges" + ("" if ok else " (rejected)"))
         if ok:
             recipe = (f"fymesher decimate --target-faces {rb}" if method == "decimate" else
                       f"fymesher voxel --faces {rb} (voxel remesh + QEM: the decimate stalled or opened the residual)")
-            return {"ok": True, "V": Vc, "F": Fc, "recipe": recipe, "tried": tried}
-    return {"ok": False, "recipe": None, "tried": tried}
+            return {"ok": True, "V": Vc, "F": Fc, "recipe": recipe, "tried": tried, "failures": failures}
+    return {"ok": False, "recipe": None, "tried": tried, "failures": failures}
 
 
 def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str, cli: Path | None, timeout_s: int,
@@ -406,6 +413,7 @@ def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str,
             res_mask &= ~d["comp"]
         per_term.append(row)
     residual: dict[str, Any] = {"faces_in": int(res_mask.sum()), "recipe": None, "tris": 0}
+    failures = []
     declined = None
     if res_mask.any():
         res_share = float(w[res_mask].sum() / an["visible_area"])
@@ -422,6 +430,7 @@ def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str,
             pc = _partial_cook(an, cli, Vr, Fr, res_mask, rb, out_dir / "work", name, timeout_s, res_closed,
                                Level_res=lvl0.resolution)
             residual["partial"] = pc["report"]
+            failures = pc["failures"]
             if "tried" in pc:
                 residual["tried"] = pc["tried"]
             if pc["ok"]:
@@ -442,6 +451,7 @@ def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str,
         else:
             ck = _cook(cli, Vr, Fr, rb, out_dir / "work", name, timeout_s, res_closed)
             residual["tried"] = ck["tried"]
+            failures = ck["failures"]
             if ck["ok"]:
                 parts.append((ck["V"], ck["F"]))
                 residual.update(recipe=ck["recipe"], tris=int(len(ck["F"])))
@@ -464,7 +474,10 @@ def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str,
     if (declined is not None and not force_whole
             and any(d.get("mdl_level") and d["mdl_level"]["winner"] != d["r"]["program"].terms[0].family for d in drawn)):
         # FYM-FS11: a program that cannot be drawn within the budget has no finite description at this level
-        return emit_level(an, budget, out_dir, name, cli, timeout_s, fixes, force_whole=True)
+        retry = emit_level(an, budget, out_dir, name, cli, timeout_s, fixes, force_whole=True)
+        if failures:
+            retry["cook_failures"] = failures + retry.get("cook_failures", [])
+        return retry
     mesh = out_dir / f"level_{name}.obj"
     guides = out_dir / f"guides_{name}.json"
     if Vs and declined is None:
@@ -472,6 +485,7 @@ def emit_level(an: dict[str, Any], budget: int | None, out_dir: Path, name: str,
     g = T.guides_doc(T.Emission(np.zeros((0, 3)), np.zeros((0, 3)), strokes, loops), "input")
     guides.write_text(json.dumps(g, indent=1, sort_keys=True) + "\n")
     return {"level": name, "budget": "min" if budget is None else int(budget), "resolution": lvl0.resolution,
+            **({"cook_failures": failures} if failures else {}),
             "resolution_used": level_used.resolution, "term_detail_coarsened_steps": coarsened,
             "components_moved_to_residual": demoted,
             "budget_reached": bool(budget is None or n_out <= int(budget)),
@@ -505,6 +519,7 @@ def _partial_cook(an: dict[str, Any], cli: Path | None, Vr: np.ndarray, Fr: np.n
     report: dict[str, Any] = {"cooks": []}
     best = None
     tried: list[str] = []
+    failures = []
     target = int(rb)
     for it in range(PARTIAL_RECOOK):
         if len(Fr) <= target:
@@ -514,6 +529,7 @@ def _partial_cook(an: dict[str, Any], cli: Path | None, Vr: np.ndarray, Fr: np.n
                 break
             ck = _cook(cli, Vr, Fr, target, work, f"{name}_p{it}", timeout_s, res_closed)
             tried += ck["tried"]
+            failures += ck["failures"]
             if not ck["ok"]:
                 break
             Vc, Fc, recipe = ck["V"], ck["F"], ck["recipe"]
@@ -536,10 +552,10 @@ def _partial_cook(an: dict[str, Any], cli: Path | None, Vr: np.ndarray, Fr: np.n
             break
         target = min(len(Fr), int(math.floor(target * rb / max(len(Fp), 1))))
     if best is None:
-        return {"ok": False, "report": report, "tried": tried}
+        return {"ok": False, "report": report, "tried": tried, "failures": failures}
     report["final_tris"] = int(len(best[1]))
     return {"ok": True, "V": best[0], "F": best[1], "recipe": best[2], "report": report, "tried": tried,
-            "redrawn": best[3]}   # the redrawn triangles are the LAST `redrawn` faces (region_partial.apply_to_mesh)
+            "failures": failures, "redrawn": best[3]}  # the redrawn triangles are last
 
 
 def parse_levels(s: str) -> list[int | None]:

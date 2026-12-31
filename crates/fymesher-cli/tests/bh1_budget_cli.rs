@@ -796,7 +796,11 @@ fn fix283_remesh_default_recovers_chair_damask() {
     let rec = &j["budget_recovery"];
     assert_eq!(rec["kind"], "guarded-scale-filter-and-retire", "{j}");
     assert_eq!(rec["adopted"], true, "{j}");
-    assert_eq!(rec["legacy_faces"], 4950, "{j}");
+    // Reserving faces for small parts (74630d27) changed this chair from 4950 -> 3110
+    // to 4875 -> 3082, reducing flat or missing parts from two to one.
+    assert_eq!(rec["legacy_faces"], 4875, "{j}");
+    assert_eq!(faces, 3082, "{j}");
+    assert!(j["flattened_parts"]["count"].as_u64().is_some_and(|n| n <= 1), "{j}");
     assert_eq!(rec["recovered_faces"], faces as u64, "{j}");
     assert_eq!(rec["components_retired"], 35, "{j}");
     assert_eq!(rec["features"], "dihedral", "{j}");

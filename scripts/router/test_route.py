@@ -176,6 +176,30 @@ def test_shipped_tree_walks_for_both_wants():
 
 
 # ---- guards & arbiter selection (mutant killers: guard removed, arbiter picks worst)
+def test_exact_slivers_only_admits_surface_preserving_decimation(tmp_path, mesh):
+    plain = metrics(2e-15, haus_vis=3e-12, area_ratio=1.0, sil_iou_min=1.0, sil_contour_px_max=0,
+                    normal_dev_vis_deg=4e-7, normal_dev_vis_p95_deg=1.2e-6,
+                    sliver_area_share=.644, sliver_tri_share=.238)
+
+    def run(name, **options):
+        table = {"A": metrics(.003), "B": metrics(.004), "C": metrics(.005), "builtin:decimate": plain}
+        return route.route(mesh, 1000, tmp_path / name, backend=Fake(tmp_path, table), tree=tree3(), **options)
+
+    old = run("old")
+    assert old["winner"]["arm"] == "A"
+    new = run("new", exact_slivers=True)
+    assert new["winner"]["arm"] == "builtin:decimate"
+    assert new["comparator_status"] == old["comparator_status"] == "dropped_failed_abs_guards"
+    assert new["candidates"][-1]["waived_sliver_reasons"] == old["comparator_guard_reasons"]
+    for key, bad in [("haus_vis", .001), ("normal_dev_vis_p95_deg", .1), ("sil_iou_min", .999),
+                     ("back_facing_vis_share", .001), ("watertight", False), ("area_ratio", .99),
+                     ("sliver_area_share", None), ("normal_dev_vis_deg", float("nan")), ("tris_out", 1002)]:
+        value = plain[key]
+        plain[key] = bad
+        assert run(key, exact_slivers=True)["winner"]["arm"] == "A", key
+        plain[key] = value
+
+
 def test_guard_failing_candidate_cannot_win(tmp_path, mesh):
     table = {
         "A": metrics(0.001, hidden_area_share=0.5),  # best error but folds hidden pockets: guard fail

@@ -376,6 +376,7 @@ fymesher decimate <in> -o <work.glb> --target-faces N [--crease-deg 60] [--creas
                  closed and the total is below; with --prepass the whole meshes are compared, without components, and
                  --work reports `work.volume` = {ratio} the same way)                                  [FIX303]
                 [--work '{WorkParams}' | --weights weights.json] [--controls c.json]   [M2, R4b, X2] (S1b: pinch split + QEM)
+                [--guard-folds]  (plain, weights or controls; see Visible folds below)
                 [--allow-open]                                                         [WT1]
                 [--allow-over-budget]                                                  [BH1]
                 [--prepass off|on|auto] [--prepass-faces 1500000] [--prepass-threshold 4000000]  [P3]
@@ -1564,6 +1565,19 @@ stitching (lane L9); structure recovery and geometric templates (lanes L6-L8).
       synthetic adversaries).
       Diagnostic: `FYMESHER_DECIMATE_TRACE=<csv>` appends every accepted collapse of the strict loop (`call, pass,
       faces, cost, err_rel, refused_since_prev`) to that file; output bytes are unchanged.
+    - `attributes.textured: true` (off by default; requires UV0 and seam protection) selects slide, retry and
+      the texture weights below with a lighter normal cost (0.01 instead of 0.03). It also retries a successful
+      reduction if the number of locked seam junctions exceeds one per 16 output faces. This estimates when
+      fixed vertices crowd out shape detail. The same retry guards apply; this can nearly double the work and
+      can lose charts or silhouette detail. See the [textured recipe and LOD example](../scripts/lod/README.md#textured).
+    - `attributes.texture_weights: true` (off by default) adapts the cost for UV0 meshes with carried normals.
+      If more than 5% of input edges are seams and none are normal-only seams, it sets `crease_deg` to 180
+      (keep boundary penalties and explicit crease sets, not inferred sharp edges). Otherwise it raises a zero
+      `normal_weight` to 0.03. Nonzero normal weights and the UV weight are unchanged. This heuristic can lose
+      detail or change where the error bound stops; compare at the achieved counts, especially with `slide_retry`.
+    - `attributes.keep_parts: true` (off by default) rejects collapses that remove the last face of any input
+      vertex-connected component, including open ones. It applies to both passes of `slide_retry`. It can cost
+      faces elsewhere or miss the budget; it does not preserve volume, visibility, or individual UV charts.
     - `attributes.slide_retry: true` (off by default; requires `seam_mode: "slide"` and seam protection) trades
       chart retention for shape when slide reduces a textured mesh but stops above budget. It restarts from the
       original mesh in `free` mode at the slide output count, not the smaller requested target. Small charts can
@@ -1790,6 +1804,19 @@ Known limits of the L1b-4 modules (REV-FYM-L1b4):
   provided `CrossField` is per face of that mesh, not of the main surface. Only `field_dirs` saves read it today.
 - After `quad.route_a` the main surface is a polygon mesh (LOD0): triangle-only steps after it fail when they run, and
   `save surface` has no polygon writer; write the LODs with `artefact:quad_lod_dir` + `writer: quad.lod_dir`.
+
+### Visible folds (`decimate --guard-folds`)
+
+Try this on a closed, outward-wound mesh when a low face budget exposes the backs of thin surfaces.
+At 40,000 live faces or fewer, the guard rejects placements that increase the number of visible back-facing
+samples across 14 orthographic views (80 × 80 each), including during stall recovery. A ray with more than
+64 layers on either side of the comparison is ignored in both. Sampling cannot guarantee a fold-free mesh.
+The extra checks take time and memory, may leave more faces than requested and can worsen the silhouette.
+The flag is off by default, works with `--weights` and `--controls`, and conflicts with `--work` and `--keep-components`.
+
+For measurable outputs up to 40,000 faces, `visible_backface_share` is the fraction of covered samples facing
+away. By default it is reported only for closed inputs and nonzero shares; the flag includes zero and open
+inputs too. At 1% or more on closed inputs the CLI warns on stderr without changing the exit code.
 
 ### L5a visibility-weighted QEM (`decimate.qem_vis`, `builtin:decimate-vis`)
 
@@ -3904,6 +3931,17 @@ off: when strict QEM stalls above the budget, the FYM-D1 passes 2-4 run; a close
   at `RAYON 1 vs 4`, keep 0 boundary edges in the `.glb` file on closed inputs, and preserve signed volume sign; 36 / 36
   unchanged-caller invocations `cmp`-match `main`.
 
+### Equal-count check for function-search levels
+
+For numeric terms levels that draw a program or redraw a partial region (not `min`, `--split parts` or the spike),
+`scripts/structure/run.py` also runs plain `decimate` on the input file targeting the actual emitted triangle count.
+Only an exact-count result that preserves closure on closed inputs and passes FS12 can replace the program. It does so
+if the program fails FS12 or has higher `mean_vis`, lower `sil_iou_mean` or higher `back_facing_vis_share` on the same
+bench-score settings. Ties keep the program. `program.json` records `levels[].comparison` (faces, selected, why,
+available scores) and `levels[].cook_failures` on failed calls. A missing comparator is not a win: the reason is
+reported and FS12 still applies. The selected mesh is used for copies and imports; plain levels have empty guides.
+Blender shows the choice and failed calls in the level summary. Exit codes and ladder decline rules are unchanged.
+
 ## FYM-FS13: regions inside one component (`scripts/structure/run.py --regions partial`, opt-in)
 
 New option of the terms engine (`--engine terms` / `--levels`, not with `--split`): `--regions whole|partial`, default
@@ -4210,6 +4248,13 @@ emptiness guard before DC3 is global (a collapse may not empty the whole mesh).
 
 ## FYM-GM4b additions (2026-12-18): the closing is undone where it hides a seen inside; debris only when buried; caps only when small
 
+- **`clean.t210` `close_reject_crossings`** (bool, default false, omitted when off):
+  `clean --params '{"close":"outer","close_reject_crossings":true}'` keeps a snapshot before erosion on open inputs.
+  If forced sealing pierced a triangle and any surviving fill still crosses the surface after skinning, clean warns,
+  restores that snapshot and sets `close.undone` in `--report`. The result can be open. The round history describes
+  the attempt; final topology and input vertex share describe the restored skin. This skips the hidden-area check
+  below. It does not change `close: force`. Inspect subsequent reductions: try `decimate --guard-folds` as plain
+  decimation can expose more back faces on open surfaces.
 - **`clean.t210` `close_max_hidden_gain`** (f64 in [0, 1], default 0 = off; not written to the params JSON while 0; only
   with `close: outer | force`): an acceptance test on the closed result in the spirit of `keep_closed`'s put-back. The
   hidden area (visibility score 0 over the default 64 directions, `visibility::face_visibility`: the measure T210's drop

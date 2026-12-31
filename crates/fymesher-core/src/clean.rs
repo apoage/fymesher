@@ -146,9 +146,8 @@ pub struct CleanParams {
     /// after the passes ([`close_outer`]): a seal-only pass (every face kept) whose refused fills name the kept faces
     /// that pierce them; pierced loops whose piercers lie near the loop get those faces (and their vertex ring)
     /// removed and the bigger hole re-filled next round (Attene 2010, MeshFix: remove the intersecting triangles,
-    /// fill the hole, repeat); the last round accepts the least-pierced fill of every loop that is still refused,
-    /// so the surface ends closed; then `skin.outer` (Jacobson et al. 2013 winding numbers, Zhou et al. 2016 mesh
-    /// arrangements) merges or drops the closed components. `force`: no erosion rounds, one forced seal round
+    /// fill the hole, repeat); the last round tries the least-pierced fill of every loop that is still refused.
+    /// `skin.outer` merges or drops closed components. `force`: no erosion rounds, one forced seal round
     /// (comparison mode). Not written to the report's params when off (default bytes).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub close: String,
@@ -164,6 +163,10 @@ pub struct CleanParams {
     /// was. Not written when false (default bytes).
     #[serde(skip_serializing_if = "is_false")]
     pub close_resolve_fill_crossings: bool,
+    /// With `close: outer`, restore the open surface before erosion if forced sealing pierced a face
+    /// and fill crossings remain after skinning. Off by default.
+    #[serde(skip_serializing_if = "is_false")]
+    pub close_reject_crossings: bool,
     /// FYM-GM4b (opt-in, default 0 = off; only with `close: outer | force`): an acceptance test on the closed result,
     /// in the spirit of `keep_closed`'s put-back. The hidden area (visibility score 0, the default 64 directions:
     /// [`crate::visibility::face_visibility`], the measure T210's drop is built on) is measured on the surface before
@@ -314,6 +317,7 @@ impl Default for CleanParams {
             close: String::new(),
             close_skin_arrangement: false,
             close_resolve_fill_crossings: false,
+            close_reject_crossings: false,
             close_max_hidden_gain: 0.0,
             order_free: false,
             seal_collect_piercers: false,
@@ -3709,6 +3713,18 @@ fn clean_welded(
     Ok((out, rep))
 }
 
+fn restored_input_share(used: &[bool], n_input_verts: usize) -> (usize, f64) {
+    // Before skin re-indexing, seal fans append their centroids after the input vertices.
+    let count = used.iter().filter(|x| **x).count();
+    let input = used.iter().take(n_input_verts).filter(|x| **x).count();
+    (input, input as f64 / count.max(1) as f64)
+}
+
+#[test]
+fn clean_restored_share_excludes_fan_centroid_and_unused_input() {
+    assert_eq!(restored_input_share(&[true, false, true, true, true], 4), (3, 0.75));
+}
+
 fn clean_welded_once(
     n_raw_verts: usize,
     mut pos: Vec<V3>,
@@ -3949,12 +3965,13 @@ fn clean_welded_once(
         rep.keep_closed = Some(st);
     }
     if close_on {
-        // FYM-GM4b `close_max_hidden_gain`: the pre-close surface (and its trackers) is kept to put it back
-        let snap = (p.close_max_hidden_gain > 0.0)
+        // Undoing just the last cap would leave an enlarged hole. Keep the pre-erosion surface and its trackers.
+        let reject_crossings = p.close_reject_crossings && p.close == "outer" && edges::boundary_count(&cur, |_| true) > 0;
+        let snap = (p.close_max_hidden_gain > 0.0 || reject_crossings)
             .then(|| (pos.clone(), cur.clone(), attrs.as_deref().cloned(), ever_fill.clone(), ever_unresolved.clone(), parts.clone()));
         let mut cs = close_outer(&mut pos, &mut cur, p, log, attrs.as_deref_mut(), &mut ever_fill, &mut ever_unresolved, n_input_verts, &mut parts)?;
-        if let Some((pos0, cur0, attrs0, ef0, eu0, parts0)) = snap {
-            let (h0, a0) = hidden_area(&pos0, &cur0)?;
+        if let Some((pos0, cur0, ..)) = snap.as_ref().filter(|_| !cs.undone && p.close_max_hidden_gain > 0.0) {
+            let (h0, a0) = hidden_area(pos0, cur0)?;
             let (h1, _) = hidden_area(&pos, &cur)?;
             let gain = (h1 - h0) / a0.max(f64::MIN_POSITIVE);
             cs.hidden_area_before = Some(h0);
@@ -3966,15 +3983,29 @@ fn clean_welded_once(
                     gain, p.close_max_hidden_gain
                 ));
                 cs.undone = true;
-                pos = pos0;
-                cur = cur0;
-                if let (Some(a), Some(a0)) = (attrs.as_deref_mut(), attrs0) {
-                    *a = a0;
-                }
-                ever_fill = ef0;
-                ever_unresolved = eu0;
-                parts = parts0;
             }
+        }
+        if let Some((pos0, cur0, attrs0, ef0, eu0, parts0)) = snap.filter(|_| cs.undone) {
+            let restored = TriMesh::new(pos0, cur0);
+            let summary = crate::watertight::topo_summary(&restored);
+            cs.boundary_edges_after = summary.boundary_edges;
+            cs.nonmanifold_edges_after = summary.nonmanifold_edges;
+            cs.components_after = summary.components;
+            cs.watertight_after = summary.watertight;
+            cs.fill_faces = ef0.iter().filter(|x| **x).count();
+            let mut used = vec![false; restored.n_verts()];
+            for &v in restored.triangles.iter().flatten() {
+                used[v as usize] = true;
+            }
+            (cs.input_vertices, cs.input_vertex_share) = restored_input_share(&used, n_input_verts);
+            pos = restored.positions;
+            cur = restored.triangles;
+            if let (Some(a), Some(a0)) = (attrs.as_deref_mut(), attrs0) {
+                *a = a0;
+            }
+            ever_fill = ef0;
+            ever_unresolved = eu0;
+            parts = parts0;
         }
         rep.close = Some(cs);
     }
@@ -4211,13 +4242,14 @@ pub struct CloseStats {
     pub input_vertex_share: f64,
     pub seconds: f64,
     /// FYM-GM4b `close_max_hidden_gain` (absent when off): hidden area (score 0, 64 directions) before and after the
-    /// closing, their difference as a share of the area before, and whether the closing was undone
+    /// closing, and their difference as a share of the area before
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hidden_area_before: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hidden_area_after: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hidden_gain: Option<f64>,
+    /// Restored the pre-close surface because of hidden area or unresolved fill crossings.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub undone: bool,
 }
@@ -4914,7 +4946,17 @@ fn close_outer(
     let n_used = used.iter().filter(|x| **x).count();
     cs.input_vertices = (0..pos.len()).filter(|&v| used[v] && input_bits.contains(&pos[v].map(f64::to_bits))).count();
     cs.input_vertex_share = cs.input_vertices as f64 / n_used.max(1) as f64;
-    let summ = crate::watertight::topo_summary(&TriMesh::new(pos.clone(), cur.clone()));
+    let result = TriMesh::new(pos.clone(), cur.clone());
+    // A union can legitimately cut away the pierced cap (e.g. a post through a roof).
+    // Test surviving fills: self-crossings within one component never reach the pairwise union.
+    if p.close_reject_crossings && !force_only && cs.rounds.iter().any(|r| r.forced_pierced_tris > 0) {
+        let crossings = crate::skin::seed_crossing_pairs(&result, ever_fill).len();
+        if crossings > 0 {
+            log(&format!("warning: close undone: {crossings} fill crossings remain after forced sealing; leaving the opening intact"));
+            cs.undone = true;
+        }
+    }
+    let summ = crate::watertight::topo_summary(&result);
     cs.boundary_edges_after = summ.boundary_edges;
     cs.nonmanifold_edges_after = summ.nonmanifold_edges;
     cs.components_after = summ.components;

@@ -12,7 +12,7 @@ import glb_tools
 import test_bake as tb
 
 
-def palm(path, fault=None):
+def palm(path, fault=None, support_names=None):
     verts, uv, wood, leaves = [], [], [], []
 
     def add(points, faces, leaf=False):
@@ -47,10 +47,15 @@ def palm(path, fault=None):
         for k in range(1, 16):
             leaves.extend([leaves[0], leaves[k*6], leaves[k*6+1]])
     groups = [(0, wood), (1, leaves)] if leaves else [(0, wood)]
+    if support_names:
+        groups = [(0, wood[:6]), (1, leaves), (2, wood[6:])]
     tb._write_custom_glb(path, verts, uv, [], mat_prims=groups,
                          textures_list=[(tb._png_bytes(), 0), (tb._png_bytes(rgb=(30, 180, 50)), 0)])
     doc, data = glb_tools.read_glb(path)
     doc['materials'][1]['name'] = 'green'
+    if support_names:
+        doc['materials'][0]['name'] = support_names[0]
+        doc['materials'].append(dict(doc['materials'][0], name=support_names[1]))
     glb_tools.write_glb(path, doc, data)
 
 
@@ -68,6 +73,21 @@ def test_refuse_non_fronds(tmp_path):
     r = run(tmp_path, 'cut', '--uv', '.7,.24,.8,.26')
     assert r.returncode == 2 and 'cuts triangles' in r.stderr
     assert not (tmp_path / 'cut').exists()
+
+
+def test_support_names(tmp_path):
+    for folder, names in [('unique', ('Trunk', 'Fruit')), ('duplicate', ('Bark', 'Bark')),
+                          ('atlas', ('Fronds', 'Fruit'))]:
+        palm(tmp_path / 'in.glb', support_names=names)
+        r = run(tmp_path, folder, '--material', 'green')
+        assert r.returncode == 0, r.stderr
+        for level in (1, 2):
+            doc, _ = glb_tools.read_glb(tmp_path / folder / f'LOD{level}.glb')
+            actual = [m['name'] for m in doc['materials']]
+            assert len(actual) == len(set(actual)) == 3
+            assert actual[-1] == 'Fronds'
+            assert actual[:2] == {'unique': ['Trunk', 'Fruit'], 'duplicate': ['Bark', 'Bark-1'],
+                                  'atlas': ['Fronds-1', 'Fruit']}[folder]
 
 
 def test_nested_deterministic_mask(tmp_path):

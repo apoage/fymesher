@@ -530,8 +530,14 @@ def test_fsearch_failure_on_a_later_level_keeps_previous_levels(tmp_path):
 
 def test_fsearch_success_replaces_levels_with_plain_names(tmp_path):
     h, old, job = _fs_setup(tmp_path)
+    report = tmp_path / "fs" / "program.json"
+    doc = json.loads(report.read_text())
+    doc["levels"][0].update(comparison={"selected": "plain", "why": "program worse: mean_vis"},
+                            cook_failures=["decimate target 10: exit 2"])
+    report.write_text(json.dumps(doc))
     h.geo.update({"coarse.obj": 10, "fine.obj": 40})
-    h.ns["_finish_fsearch"](h.src, job, 1.5)
+    line = h.ns["_finish_fsearch"](h.src, job, 1.5)
+    assert "plain: program worse: mean_vis" in line and "failed cooks: decimate target 10: exit 2" in line
     assert all(o.removed for o in old)
     live = h.live("fsearch")
     assert [(o.name, o.data.name) for o in live] == [("ico_fs_coarse_10f", "ico_fs_coarse_10f"),
